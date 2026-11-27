@@ -1,0 +1,291 @@
+import { describe, expect, it } from 'vitest'
+import { applyAction, createGame, getLegalActions } from './engine.ts'
+import {
+	addToDeck,
+	addToField,
+	addToHand,
+	addToScrap,
+	beginTurn,
+	choose,
+	createTestGame,
+	isLane,
+	isPlayOf,
+	isResupply,
+} from './testing.ts'
+
+describe('applyAction', () => {
+	describe('lane check', () => {
+		it('claims a lane where the total reaches 10 and beats the opponent', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([true, false, false])
+		})
+
+		it('clears both sides of a claimed lane', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 1, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).lanes[0]?.stacks).toStrictEqual([[], []])
+		})
+
+		it('skips a lane at 10 that ties the opponent', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 1, 0, 'TID-L2')
+			addToField(state, 1, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([false, false, false])
+		})
+
+		it('skips a lane at 9', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'TID-C2')
+
+			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([false, false, false])
+		})
+
+		it('skips a lane at 12 in Shield Bastion', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-02', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'TID-L2')
+
+			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([false, false, false])
+		})
+
+		it('claims only the chosen lane when two lanes qualify', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 0, 2, 'TID-L2')
+			addToField(state, 0, 2, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isLane(2)).players[0].marks).toStrictEqual([false, false, true])
+		})
+
+		it('breaches a marked lane and steals the top card of the opposing deck', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			state.players[0].marks = [true, false, false]
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			const top = addToDeck(state, 1, 'SEP-C1')
+
+			expect(beginTurn(state, 0).players[0].hand).toStrictEqual([top])
+		})
+
+		it('makes a stolen card its new owner’s', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			state.players[0].marks = [true, false, false]
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			const top = addToDeck(state, 1, 'SEP-C1')
+
+			expect(beginTurn(state, 0).cards[top]?.owner).toBe(0)
+		})
+
+		it('fires win effects in the won lane before it clears', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'GOR-C1')
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).players[0].hand).toHaveLength(1)
+		})
+
+		it('draws 2 for the winner of Fuel Refinery', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).players[0].hand).toHaveLength(2)
+		})
+
+		it('ends the game when the third lane is marked', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			state.players[0].marks = [true, true, false]
+			addToField(state, 0, 2, 'TID-L2')
+			addToField(state, 0, 2, 'GOR-C2')
+
+			expect(beginTurn(state, 0).winner).toBe(0)
+		})
+	})
+
+	describe('winning turn', () => {
+		it('passes the turn without an action after winning a lane', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			addToHand(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).active).toBe(1)
+		})
+
+		it('skips start-of-turn effects on a winning turn', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 0, 1, 'SEP-C2')
+			addToHand(state, 1, 'GOR-C2')
+
+			expect(beginTurn(state, 0).players[1].hand).toHaveLength(1)
+		})
+
+		it('culls to 5 cards on a winning turn', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'TID-L2')
+			addToField(state, 0, 0, 'GOR-C2')
+			for (let i = 0; i < 6; i++) addToHand(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, () => true).players[0].hand).toHaveLength(5)
+		})
+	})
+
+	describe('normal turn', () => {
+		it('fires start-of-turn effects before the action', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 1, 'SEP-C2')
+			addToHand(state, 1, 'GOR-C2')
+
+			expect(beginTurn(state, 0).players[1].hand).toHaveLength(0)
+		})
+
+		it('draws up to 5 on Resupply', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToHand(state, 0, 'GOR-C2')
+			for (let i = 0; i < 6; i++) addToDeck(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isResupply).players[0].hand).toHaveLength(5)
+		})
+
+		it('draws 1 extra on Resupply with Ledger Clerk face-up', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'IND-C3')
+			for (let i = 0; i < 7; i++) addToDeck(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isResupply).players[0].hand).toHaveLength(6)
+		})
+
+		it('shuffles the scrap into the deck when drawing from an empty deck', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			for (let i = 0; i < 3; i++) addToScrap(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isResupply).players[0].hand).toHaveLength(3)
+		})
+
+		it('asks for a cull when the hand ends the turn above 5', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const labourer = addToHand(state, 0, 'IND-C1')
+			for (let i = 0; i < 4; i++) addToHand(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(labourer, 0)).pending?.prompt).toBe('cull')
+		})
+	})
+
+	describe('playing cards', () => {
+		it('offers face-up plays only in the lane carrying the card’s species', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const labourer = addToHand(state, 0, 'IND-C1')
+			beginTurn(state, 0)
+
+			expect(
+				state.pending?.options.filter((option) => option.kind === 'play' && option.uid === labourer && option.faceUp),
+			).toStrictEqual([{ kind: 'play', uid: labourer, lane: 0, faceUp: true }])
+		})
+
+		it('offers face-up plays of an opposing species in the lane where the opponent carries it', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const stolen = addToHand(state, 0, 'SEP-C1')
+			beginTurn(state, 0)
+
+			expect(
+				state.pending?.options.filter((option) => option.kind === 'play' && option.uid === stolen && option.faceUp),
+			).toStrictEqual([{ kind: 'play', uid: stolen, lane: 0, faceUp: true }])
+		})
+
+		it('offers face-down plays in every lane', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const card = addToHand(state, 0, 'IND-C1')
+			beginTurn(state, 0)
+
+			expect(
+				state.pending?.options.filter((option) => option.kind === 'play' && option.uid === card && !option.faceUp),
+			).toHaveLength(3)
+		})
+
+		it('offers no face-down plays in Open Ground', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-10', 'BF-10', 'BF-10'])
+			const card = addToHand(state, 0, 'IND-C1')
+			beginTurn(state, 0)
+
+			expect(
+				state.pending?.options.filter((option) => option.kind === 'play' && option.uid === card && !option.faceUp),
+			).toHaveLength(0)
+		})
+
+		it('offers no face-up play of Maw Leviathan onto a stack of 1', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 2, 'GOR-C2')
+			const maw = addToHand(state, 0, 'TID-L2')
+			beginTurn(state, 0)
+
+			expect(
+				state.pending?.options.filter((option) => option.kind === 'play' && option.uid === maw && option.faceUp),
+			).toHaveLength(0)
+		})
+	})
+
+	describe('full game', () => {
+		it('reaches game over with random legal actions', () => {
+			expect.hasAssertions()
+			let state = createGame({ seed: 42 })
+			let pick = 0
+			while (state.phase !== 'over') {
+				const actions = getLegalActions(state)
+				pick = (pick * 31 + 7) % 1009
+				state = applyAction(state, actions[pick % actions.length] ?? { player: 0, picks: [] })
+			}
+
+			expect(state.winner).not.toBeNull()
+		})
+	})
+})
