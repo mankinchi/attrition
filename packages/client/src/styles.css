@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+@theme {
+	--font-display: 'Cinzel', 'Georgia', serif;
+	--font-sans: 'Inter', system-ui, sans-serif;
+
+	--color-ink: #0e0f12;
+	--color-panel: #17191e;
+	--color-panel-raised: #1f2229;
+	--color-line: #2c3038;
+	--color-bone: #e6e1d6;
+	--color-ash: #9a978f;
+	--color-ember: #d9a441;
+	--color-blood: #c8483a;
+	--color-verdant: #6fae6a;
+
+	--color-indentured: #e8893a;
+	--color-murmur: #9b6bd6;
+	--color-tidebound: #2fb3a8;
+	--color-sepsis: #9fb35a;
+	--color-gorrak: #c4513a;
+	--color-chronoliths: #5cd6e8;
+}
+
+:root {
+	color-scheme: dark;
+}
+
+body {
+	background: radial-gradient(ellipse at top, #1b1d23 0%, var(--color-ink) 60%) fixed;
+	color: var(--color-bone);
+	font-family: var(--font-sans);
+	min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

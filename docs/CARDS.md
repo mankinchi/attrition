@@ -188,7 +188,7 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 | BF-01 | Trench Line | Cards can't be Shifted into or out of this lane. |
 | BF-02 | Shield Bastion | You need 13 or more to win this lane. |
 | BF-03 | Void Scar | Surges in this lane resolve twice. |
-| BF-04 | Ash Wastes | Stance effects don't work in this lane. |
+| BF-04 | Cinder Flats | Stance effects don't work in this lane. |
 | BF-05 | Reliquary Vault | Presence effects don't work in this lane. |
 | BF-06 | Crashed Dropship | Each player's uncovered card in this lane gets +2. |
 | BF-07 | Fuel Refinery | Whoever wins this lane draws 2. |

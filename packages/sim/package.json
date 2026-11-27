@@ -2,6 +2,9 @@
 	"name": "@attrition/sim",
 	"private": true,
 	"type": "module",
+	"exports": {
+		"./bots": "./src/bots.ts"
+	},
 	"dependencies": {
 		"@attrition/engine": "workspace:*",
 		"pure-rand": "^8.4.2"

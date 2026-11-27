@@ -9,7 +9,12 @@
 		"sim": "node --experimental-strip-types --no-warnings packages/sim/src/cli.ts",
 		"ladder": "node --experimental-strip-types --no-warnings packages/sim/src/ladder.ts",
 		"tune": "node --experimental-strip-types --no-warnings packages/sim/src/tune.ts",
-		"export-dashboard": "node --experimental-strip-types --no-warnings packages/sim/src/export-dashboard.ts"
+		"export-dashboard": "node --experimental-strip-types --no-warnings packages/sim/src/export-dashboard.ts",
+		"art": "node --experimental-strip-types --no-warnings packages/art/src/generate.ts",
+		"build": "vite build packages/client",
+		"start": "node --experimental-strip-types --no-warnings packages/server/src/main.ts",
+		"dev:server": "node --experimental-strip-types --no-warnings --watch packages/server/src/main.ts",
+		"dev:client": "vite packages/client"
 	},
 	"devDependencies": {
 		"@types/node": "^22.20.7",

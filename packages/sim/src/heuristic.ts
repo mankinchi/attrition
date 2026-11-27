@@ -72,6 +72,7 @@ const getHandQualityFor = (state: GameState, player: PlayerId) =>
 export const evaluateState = (state: GameState, player: PlayerId, weights: Weights) => {
 	if (state.winner === player) return WIN_SCORE
 	if (state.winner !== null && state.winner !== 'draw') return -WIN_SCORE
+	if (state.phase !== 'play') return 0
 	const totals = getLaneTotals(state)
 	const abilities = weights.activeAbility === 0 ? [] : listActiveAbilities(state)
 	let score = weights.handQuality * getHandQualityFor(state, player)

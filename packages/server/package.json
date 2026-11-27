@@ -1,0 +1,15 @@
+{
+	"name": "@attrition/server",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./protocol": "./src/protocol.ts"
+	},
+	"dependencies": {
+		"@attrition/engine": "workspace:*",
+		"@attrition/sim": "workspace:*",
+		"pure-rand": "^8.4.2",
+		"sirv": "^3.0.2",
+		"socket.io": "^4.8.4"
+	}
+}

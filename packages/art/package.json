@@ -1,0 +1,8 @@
+{
+	"name": "@attrition/art",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@attrition/engine": "workspace:*"
+	}
+}

@@ -88,5 +88,7 @@ export const getView = (state: GameState, viewer: PlayerId) => {
 	}
 }
 
-export const getEventsForViewer = (events: GameEvent[], viewer: PlayerId) =>
+type ViewerEvent = Omit<GameEvent, 'secret'> & { secret?: Record<string, unknown> }
+
+export const getEventsForViewer = (events: GameEvent[], viewer: PlayerId): ViewerEvent[] =>
 	events.map(({ secret, ...event }) => (secret?.for === viewer ? { ...event, secret: secret.data } : event))

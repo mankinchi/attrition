@@ -120,7 +120,7 @@ describe('getLaneTotal', () => {
 			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('TID-L2'))
 		})
 
-		it("returns Hull-Grown Drone's value plus 2 for its face-down card in Ash Wastes", () => {
+		it("returns Hull-Grown Drone's value plus 2 for its face-down card in Cinder Flats", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-04', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-B1', false)
