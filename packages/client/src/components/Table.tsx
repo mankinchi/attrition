@@ -47,7 +47,7 @@ const PlayerBar = ({ snapshot, view, side }: { snapshot: Snapshot; view: View; s
 }
 
 const EventLog = ({ snapshot, view, connection }: TableProps) => {
-	const endRef = useRef<HTMLLIElement>(null)
+	const listRef = useRef<HTMLOListElement>(null)
 	const context = {
 		viewer: view.viewer,
 		names: snapshot.seats.map((seat) => seat?.name ?? 'Opponent'),
@@ -60,19 +60,19 @@ const EventLog = ({ snapshot, view, connection }: TableProps) => {
 	})
 	const lastLineId = lines.at(-1)?.id
 	useEffect(() => {
-		endRef.current?.scrollIntoView({ block: 'nearest' })
+		const list = listRef.current
+		if (list) list.scrollTop = list.scrollHeight
 	}, [lastLineId])
 
 	return (
 		<section className="flex min-h-0 flex-1 flex-col gap-2 rounded-md border border-line bg-panel p-3">
 			<h2 className="font-display text-sm text-ash">Battle log</h2>
-			<ol className="flex min-h-40 flex-1 flex-col gap-1 overflow-y-auto text-xs leading-relaxed">
+			<ol ref={listRef} className="flex h-64 flex-col gap-1 overflow-y-auto text-xs leading-relaxed">
 				{lines.map((line) => (
 					<li key={line.id} className={line.text.startsWith('—') ? 'pt-1 text-ash' : ''}>
 						{line.text}
 					</li>
 				))}
-				<li ref={endRef} />
 			</ol>
 		</section>
 	)
@@ -80,77 +80,89 @@ const EventLog = ({ snapshot, view, connection }: TableProps) => {
 
 export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [selected, setSelected] = useState<number[]>([])
-	const [selectedHandUid, setSelectedHandUid] = useState<string | null>(null)
+	const [selectedPlayUid, setSelectedPlayUid] = useState<string | null>(null)
 	const [inspected, setInspected] = useState<string | null>(null)
 	const [draggingUid, setDraggingUid] = useState<string | null>(null)
+	const dragFrame = useRef(0)
 	const pending = view.pending
 	const laneNames = getLaneNames(view)
 
 	useEffect(() => {
 		setSelected([])
-		setSelectedHandUid(null)
+		setSelectedPlayUid(null)
+		setDraggingUid(null)
 	}, [snapshot.promptId])
 
-	const isMainAction = pending?.forViewer && pending.prompt === 'mainAction'
+	const myPending = pending?.forViewer ? pending : null
+	const isPlayChoice = Boolean(myPending?.options.some((option) => option.kind === 'play'))
+	const playUids = new Set(myPending?.options.flatMap((option) => (option.kind === 'play' ? [option.uid] : [])) ?? [])
+	const activePlayUid = isPlayChoice ? (draggingUid ?? selectedPlayUid) : null
+	const hand = view.players[view.viewer]?.hand ?? []
 
 	const targets = useMemo(() => {
 		const map = new Map<string, number>()
-		if (!pending?.forViewer || isMainAction) return map
-		pending.options.forEach((option, index) => {
+		myPending?.options.forEach((option, index) => {
 			const key = getCardKeyForOption(option)
 			if (key) map.set(key, index)
 		})
 		return map
-	}, [pending, isMainAction])
+	}, [myPending])
 
-	const activeHandUid = isMainAction ? (draggingUid ?? selectedHandUid) : null
 	const getDropZonesForLane = (lane: number): DropZones | null => {
-		if (!pending || !isMainAction) return null
+		if (!myPending || !isPlayChoice) return null
 		const findPlay = (faceUp: boolean) => {
-			const index = pending.options.findIndex(
+			if (!activePlayUid) return undefined
+			const index = myPending.options.findIndex(
 				(option) =>
-					option.kind === 'play' && option.uid === activeHandUid && option.lane === lane && option.faceUp === faceUp,
+					option.kind === 'play' && option.uid === activePlayUid && option.lane === lane && option.faceUp === faceUp,
 			)
 			return index === -1 ? undefined : index
 		}
 		return { faceUp: findPlay(true), faceDown: findPlay(false) }
 	}
 
+	const getLaneOptionIndex = (lane: number) => {
+		const index = myPending?.options.findIndex((option) => option.kind === 'lane' && option.lane === lane) ?? -1
+		return index === -1 ? undefined : index
+	}
+
 	const highlightedLanes = new Set<number>()
-	pending?.options.forEach((option) => {
-		if (!pending.forViewer) return
+	myPending?.options.forEach((option) => {
 		if (option.kind === 'lane') highlightedLanes.add(option.lane)
-		if (option.kind === 'play' && option.uid === activeHandUid) highlightedLanes.add(option.lane)
+		if (option.kind === 'play' && option.uid === activePlayUid) highlightedLanes.add(option.lane)
 	})
 
 	const submit = (picks: number[]) => {
 		connection.sendMove(picks)
 		setSelected([])
-		setSelectedHandUid(null)
+		setSelectedPlayUid(null)
 	}
 
 	const toggle = (index: number) => {
-		if (!pending) return
-		if (pending.min === 1 && pending.max === 1) {
+		if (!myPending) return
+		if (myPending.min === 1 && myPending.max === 1) {
 			submit([index])
 			return
 		}
 		setSelected((current) =>
 			current.includes(index)
 				? current.filter((entry) => entry !== index)
-				: current.length < pending.max
+				: current.length < myPending.max
 					? [...current, index]
 					: current,
 		)
 	}
 
-	const hand = view.players[view.viewer]?.hand ?? []
+	const inspectCard = (defId: string | null) => {
+		if (defId) setInspected(defId)
+	}
+	const selectPlayCard = (uid: string) => setSelectedPlayUid((current) => (current === uid ? null : uid))
 	const winner = view.winner
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
 
 	return (
-		<div className="grid min-h-screen gap-4 p-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
-			<main className="flex min-w-0 flex-col gap-3">
+		<div className="grid min-h-screen lg:h-screen lg:grid-cols-[minmax(0,1fr)_24rem]">
+			<main className="flex min-w-0 flex-col gap-3 p-3 lg:overflow-y-auto">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} />
 				<div className="overflow-x-auto">
 					<div className="grid min-w-150 grid-cols-3 gap-3">
@@ -163,64 +175,77 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								targets={targets}
 								selected={selected}
 								highlighted={highlightedLanes.has(lane)}
+								laneOptionIndex={getLaneOptionIndex(lane)}
 								dropZones={getDropZonesForLane(lane)}
 								onPick={toggle}
-								onInspect={setInspected}
+								onInspect={inspectCard}
 							/>
 						))}
 					</div>
 				</div>
 				<PlayerBar snapshot={snapshot} view={view} side={view.viewer} />
+			</main>
+
+			<aside className="flex min-h-0 flex-col gap-3 border-line bg-ink/40 p-3 lg:overflow-y-auto lg:border-l">
 				{pending && winner === null && (
 					<PromptBar
+						view={view}
 						pending={pending}
 						laneNames={laneNames}
 						selected={selected}
-						selectedHandUid={selectedHandUid}
+						activePlayUid={activePlayUid}
 						waitingFor={opponentName}
 						onToggle={toggle}
 						onSubmit={submit}
+						onSelectPlayCard={selectPlayCard}
 					/>
 				)}
 				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
-				<div className="flex flex-wrap justify-center gap-2" aria-label="Your hand">
-					{hand.map((card) => {
-						const optionIndex = targets.get(card.uid)
-						const onClick = isMainAction
-							? () => setSelectedHandUid(card.uid === selectedHandUid ? null : card.uid)
-							: optionIndex === undefined
-								? undefined
-								: () => toggle(optionIndex)
-						return (
-							<Card
-								key={card.uid}
-								defId={card.defId}
-								faceUp
-								targetable={optionIndex !== undefined}
-								selected={card.uid === activeHandUid || (optionIndex !== undefined && selected.includes(optionIndex))}
-								draggable={Boolean(isMainAction)}
-								onDragStart={(event) => {
-									event.dataTransfer.setData('text/plain', card.uid)
-									event.dataTransfer.effectAllowed = 'move'
-									setDraggingUid(card.uid)
-								}}
-								onDragEnd={() => setDraggingUid(null)}
-								onClick={onClick}
-								onInspect={setInspected}
-							/>
-						)
-					})}
-				</div>
-			</main>
-
-			<aside className="flex flex-col gap-3 lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)]">
-				<div className="flex min-h-64 items-start justify-center rounded-md border border-line bg-panel p-3">
+				<section className="flex flex-col gap-2" aria-label="Your hand">
+					<h2 className="font-display text-sm text-ash">Your hand · {hand.length}</h2>
+					<div className="grid grid-cols-2 justify-items-center gap-2">
+						{hand.map((card) => {
+							const optionIndex = targets.get(card.uid)
+							const playable = playUids.has(card.uid)
+							const onClick = playable
+								? () => selectPlayCard(card.uid)
+								: optionIndex === undefined
+									? undefined
+									: () => toggle(optionIndex)
+							return (
+								<Card
+									key={card.uid}
+									defId={card.defId}
+									faceUp
+									targetable={optionIndex !== undefined || (playable && !activePlayUid)}
+									selected={card.uid === activePlayUid || (optionIndex !== undefined && selected.includes(optionIndex))}
+									draggable={playable}
+									onDragStart={(event) => {
+										event.dataTransfer.setData('text/plain', card.uid)
+										event.dataTransfer.effectAllowed = 'move'
+										dragFrame.current = requestAnimationFrame(() => setDraggingUid(card.uid))
+									}}
+									onDragEnd={() => {
+										cancelAnimationFrame(dragFrame.current)
+										setDraggingUid(null)
+									}}
+									onClick={onClick}
+									onInspect={inspectCard}
+								/>
+							)
+						})}
+					</div>
+				</section>
+				<section
+					className="flex min-h-64 justify-center rounded-md border border-line bg-panel p-3"
+					aria-label="Card detail"
+				>
 					{inspected ? (
 						<Card defId={inspected} faceUp size="lg" />
 					) : (
 						<p className="self-center text-center text-xs text-ash">Point at a card to read it here.</p>
 					)}
-				</div>
+				</section>
 				<EventLog snapshot={snapshot} view={view} connection={connection} />
 			</aside>
 

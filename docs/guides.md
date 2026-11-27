@@ -233,7 +233,7 @@ Notes:
 - **Determinism:** all randomness (draft order, battlefield draw, shuffles, "random card" effects) comes from one seeded RNG in the game state.
 - **Data-driven:** cards and battlefields are data files. Effects are built from a fixed set of effect primitives so tuning needs no code changes.
 - **Hidden-info views:** the engine produces a per-player view of the state. The server only ever sends views.
-- **Forced choices** with exactly one legal answer resolve automatically. The main action is always asked, even when Resupply is the only option.
+- **Forced choices** with exactly one legal answer resolve automatically. The main action and the lane win are always asked, even when there is only one option.
 
 ## 15. ❓ Open decisions
 - **Trigger order:** first-in, first-out (current) vs newest-first. They only differ when one effect exposes two cards at once.

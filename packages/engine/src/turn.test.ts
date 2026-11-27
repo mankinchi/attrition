@@ -21,7 +21,15 @@ describe('applyAction', () => {
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addFaceDownCards(state, 0, 0, 5)
 
-			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([true, false, false])
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].marks).toStrictEqual([true, false, false])
+		})
+
+		it('asks which lane to win when only one lane qualifies', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addFaceDownCards(state, 0, 0, 5)
+
+			expect(beginTurn(state, 0).pending?.prompt).toBe('winLane')
 		})
 
 		it('clears both sides of a claimed lane', () => {
@@ -30,7 +38,7 @@ describe('applyAction', () => {
 			addFaceDownCards(state, 0, 0, 5)
 			addToField(state, 1, 0, 'GOR-C2')
 
-			expect(beginTurn(state, 0).lanes[0]?.stacks).toStrictEqual([[], []])
+			expect(choose(beginTurn(state, 0), isLane(0)).lanes[0]?.stacks).toStrictEqual([[], []])
 		})
 
 		it('skips a lane at 10 that ties the opponent', () => {
@@ -75,7 +83,7 @@ describe('applyAction', () => {
 			addFaceDownCards(state, 0, 0, 5)
 			const top = addToDeck(state, 1, 'SEP-C1')
 
-			expect(beginTurn(state, 0).players[0].hand).toStrictEqual([top])
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toStrictEqual([top])
 		})
 
 		it('makes a stolen card its new owner’s', () => {
@@ -85,7 +93,7 @@ describe('applyAction', () => {
 			addFaceDownCards(state, 0, 0, 5)
 			const top = addToDeck(state, 1, 'SEP-C1')
 
-			expect(beginTurn(state, 0).cards[top]?.owner).toBe(0)
+			expect(choose(beginTurn(state, 0), isLane(0)).cards[top]?.owner).toBe(0)
 		})
 
 		it('fires win effects in the won lane before it clears', () => {
@@ -95,7 +103,7 @@ describe('applyAction', () => {
 			addFaceDownCards(state, 0, 0, 5)
 			addToDeck(state, 0, 'GOR-C2')
 
-			expect(beginTurn(state, 0).players[0].hand).toHaveLength(1)
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toHaveLength(1)
 		})
 
 		it('draws 2 for the winner of Fuel Refinery', () => {
@@ -105,7 +113,7 @@ describe('applyAction', () => {
 			addToDeck(state, 0, 'GOR-C2')
 			addToDeck(state, 0, 'GOR-C2')
 
-			expect(beginTurn(state, 0).players[0].hand).toHaveLength(2)
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toHaveLength(2)
 		})
 
 		it('ends the game when the third lane is marked', () => {
@@ -114,7 +122,7 @@ describe('applyAction', () => {
 			state.players[0].marks = [true, true, false]
 			addFaceDownCards(state, 0, 2, 5)
 
-			expect(beginTurn(state, 0).winner).toBe(0)
+			expect(choose(beginTurn(state, 0), isLane(2)).winner).toBe(0)
 		})
 	})
 
@@ -125,7 +133,7 @@ describe('applyAction', () => {
 			addFaceDownCards(state, 0, 0, 5)
 			addToHand(state, 0, 'GOR-C2')
 
-			expect(beginTurn(state, 0).active).toBe(1)
+			expect(choose(beginTurn(state, 0), isLane(0)).active).toBe(1)
 		})
 
 		it('skips start-of-turn effects on a winning turn', () => {
@@ -135,7 +143,7 @@ describe('applyAction', () => {
 			addToField(state, 0, 1, 'SEP-C2')
 			addToHand(state, 1, 'GOR-C2')
 
-			expect(beginTurn(state, 0).players[1].hand).toHaveLength(1)
+			expect(choose(beginTurn(state, 0), isLane(0)).players[1].hand).toHaveLength(1)
 		})
 
 		it('culls to 5 cards on a winning turn', () => {
@@ -145,7 +153,7 @@ describe('applyAction', () => {
 			for (let i = 0; i < 6; i++) addToHand(state, 0, 'GOR-C2')
 			beginTurn(state, 0)
 
-			expect(choose(state, () => true).players[0].hand).toHaveLength(5)
+			expect(choose(choose(state, isLane(0)), () => true).players[0].hand).toHaveLength(5)
 		})
 	})
 

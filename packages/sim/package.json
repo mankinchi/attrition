@@ -3,7 +3,10 @@
 	"private": true,
 	"type": "module",
 	"exports": {
-		"./bots": "./src/bots.ts"
+		"./bots": "./src/bots.ts",
+		"./heuristic": "./src/heuristic.ts",
+		"./world": "./src/world.ts",
+		"./tuned-weights": "./src/tuned-weights.json"
 	},
 	"dependencies": {
 		"@attrition/engine": "workspace:*",

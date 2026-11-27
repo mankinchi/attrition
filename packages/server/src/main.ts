@@ -1,14 +1,14 @@
 import type { Action, GameState, PlayerId } from '@attrition/engine'
 import type { BotName } from '@attrition/sim/bots'
 import { randomInt } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import sirv from 'sirv'
 import { Server } from 'socket.io'
 import type { AckResult, ClientToServer, Joined, ServerToClient } from './protocol.ts'
-import { createRoomManager, RoomError } from './rooms.ts'
+import { createRoomManager, type GameLog, RoomError } from './rooms.ts'
 
 /* oxlint-disable eslint(no-magic-numbers) -- port and timings */
 const PORT = Number(process.env.PORT ?? 3001)
@@ -16,6 +16,13 @@ const BOT_DELAY_MS = 700
 const IDLE_ROOM_MS = 12 * 60 * 60 * 1000
 const CLEANUP_EVERY_MS = 10 * 60 * 1000
 /* oxlint-enable eslint(no-magic-numbers) */
+
+const gamesDir = new URL('../data/games/', import.meta.url)
+mkdirSync(gamesDir, { recursive: true })
+const saveGameLog = (log: GameLog) => {
+	const fileName = `${log.startedAt.replaceAll(':', '-').slice(0, 19)}-${log.code}.json`
+	writeFileSync(new URL(fileName, gamesDir), JSON.stringify(log))
+}
 
 const clientDir = fileURLToPath(new URL('../../client/dist/', import.meta.url))
 const serveClient = existsSync(clientDir) ? sirv(clientDir, { single: true }) : null
@@ -56,6 +63,7 @@ const getSeatChannel = (code: string, seat: PlayerId) => `${code}:${seat}`
 const rooms = createRoomManager({
 	botDelayMs: BOT_DELAY_MS,
 	chooseBotAction,
+	onGameLog: saveGameLog,
 	onUpdate: ({ code, seat, snapshot }) => {
 		io.to(getSeatChannel(code, seat)).emit('game:update', snapshot)
 	},

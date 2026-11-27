@@ -4,6 +4,8 @@ import { getBattlefieldInfo, getSpeciesName, SPECIES_COLOR } from '../cards.ts'
 import type { View } from '../prompts.ts'
 import { Card, CARD_HEIGHT, COVERED_REVEAL } from './Card.tsx'
 
+const PANEL_CLASS = 'flex flex-col items-center gap-0.5 rounded-md border bg-ink/70 px-2 py-1.5 text-center'
+
 export type DropZones = { faceUp: number | undefined; faceDown: number | undefined }
 
 type LaneProps = {
@@ -13,6 +15,7 @@ type LaneProps = {
 	targets: Map<string, number>
 	selected: number[]
 	highlighted: boolean
+	laneOptionIndex: number | undefined
 	dropZones: DropZones | null
 	onPick: (optionIndex: number) => void
 	onInspect: (defId: string | null) => void
@@ -115,6 +118,7 @@ export const Lane = ({
 	targets,
 	selected,
 	highlighted,
+	laneOptionIndex,
 	dropZones,
 	onPick,
 	onInspect,
@@ -126,6 +130,19 @@ export const Lane = ({
 	const [ownTotal, theirTotal] = [laneView.totals[viewer] ?? 0, laneView.totals[opponent] ?? 0]
 	const getMarkSymbol = (side: PlayerId) => (view.players[side]?.marks[lane] ? '◆' : '◇')
 	const stackProps = { view, lane, targets, selected, onPick, onInspect }
+	const battlefieldPanel = (
+		<>
+			<span className="text-[10px] tracking-widest text-ash uppercase">{laneName}</span>
+			<span className="font-display text-sm">{battlefield.name}</span>
+			<span className="text-[11px] leading-snug text-ash">{battlefield.rule}</span>
+			<span className="mt-1 font-display text-lg tabular-nums">
+				<span className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'}>{theirTotal}</span>
+				<span className="mx-2 text-xs text-ash">vs</span>
+				<span className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'}>{ownTotal}</span>
+				<span className="ml-2 text-xs text-ash">/ {laneView.threshold}</span>
+			</span>
+		</>
+	)
 
 	return (
 		<section
@@ -137,17 +154,20 @@ export const Lane = ({
 				<span title="Opponent's mark">{getMarkSymbol(opponent)}</span>
 			</div>
 			<Stack {...stackProps} side={opponent} />
-			<div className="flex flex-col items-center gap-0.5 rounded-md border border-line bg-ink/70 px-2 py-1.5 text-center">
-				<span className="text-[10px] tracking-widest text-ash uppercase">{laneName}</span>
-				<span className="font-display text-sm">{battlefield.name}</span>
-				<span className="text-[11px] leading-snug text-ash">{battlefield.rule}</span>
-				<span className="mt-1 font-display text-lg tabular-nums">
-					<span className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'}>{theirTotal}</span>
-					<span className="mx-2 text-xs text-ash">vs</span>
-					<span className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'}>{ownTotal}</span>
-					<span className="ml-2 text-xs text-ash">/ {laneView.threshold}</span>
-				</span>
-			</div>
+			{laneOptionIndex === undefined ? (
+				<div className={`${PANEL_CLASS} border-line`}>{battlefieldPanel}</div>
+			) : (
+				<button
+					type="button"
+					onClick={() => onPick(laneOptionIndex)}
+					aria-pressed={selected.includes(laneOptionIndex)}
+					className={`${PANEL_CLASS} cursor-pointer ${
+						selected.includes(laneOptionIndex) ? 'border-ember bg-ember/20' : 'border-ember hover:bg-ember/10'
+					}`}
+				>
+					{battlefieldPanel}
+				</button>
+			)}
 			{dropZones && (
 				<div className="flex gap-2">
 					<DropZone label="Face-up" laneName={laneName} optionIndex={dropZones.faceUp} onPick={onPick} />

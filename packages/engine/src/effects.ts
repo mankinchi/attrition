@@ -38,7 +38,7 @@ type Question = Omit<Choice, 'resume' | 'ordered' | 'revealsOptions'> & {
 
 const getAutoAnswer = (question: Question) => {
 	const { options, min, max } = question
-	if (question.prompt === 'mainAction') return null
+	if (question.prompt === 'mainAction' || question.prompt === 'winLane') return null
 	if (options.length === 0) return []
 	if (min === max && max === options.length && (!question.ordered || options.length === 1)) return options
 	if (min === 1 && max === 1 && options.length === 1) return options

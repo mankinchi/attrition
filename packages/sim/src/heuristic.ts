@@ -1,4 +1,5 @@
 import {
+	applyAction,
 	type GameState,
 	FACE_DOWN_VALUE,
 	getDef,
@@ -69,10 +70,17 @@ const getHandQualityFor = (state: GameState, player: PlayerId) =>
 		return sum + Math.max(FACE_DOWN_VALUE, playableFaceUp ? def.value : 0)
 	}, 0)
 
-export const evaluateState = (state: GameState, player: PlayerId, weights: Weights) => {
+export const evaluateState = (state: GameState, player: PlayerId, weights: Weights): number => {
 	if (state.winner === player) return WIN_SCORE
 	if (state.winner !== null && state.winner !== 'draw') return -WIN_SCORE
 	if (state.phase !== 'play') return 0
+	const pending = state.pending
+	if (pending?.prompt === 'winLane') {
+		const outcomes = pending.options.map((_option, index) =>
+			evaluateState(applyAction(state, { player: pending.player, picks: [index] }), player, weights),
+		)
+		return pending.player === player ? Math.max(...outcomes) : Math.min(...outcomes)
+	}
 	const totals = getLaneTotals(state)
 	const abilities = weights.activeAbility === 0 ? [] : listActiveAbilities(state)
 	let score = weights.handQuality * getHandQualityFor(state, player)

@@ -10,6 +10,7 @@ import {
 } from '@attrition/engine'
 import type { BotName } from '@attrition/sim/bots'
 import { randomInt, randomUUID } from 'node:crypto'
+import { DATA_VERSION } from './data-version.ts'
 import { CODE_LENGTH, type Difficulty, type Joined, NAME_LIMIT, type Snapshot } from './protocol.ts'
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -27,13 +28,25 @@ type Room = {
 	promptId: number
 	lastActive: number
 	botRunning: boolean
+	gameLog: GameLog | null
 }
 
 export type RoomUpdate = { code: string; seat: PlayerId; snapshot: Snapshot }
 
+export type GameLog = {
+	code: string
+	dataVersion: string
+	startedAt: string
+	seed: number
+	seats: { name: string; bot: BotName | null }[]
+	moves: Action[]
+	winner: PlayerId | 'draw' | null
+}
+
 type RoomManagerOptions = {
 	onUpdate: (update: RoomUpdate) => void
 	chooseBotAction: (state: GameState, bot: BotName) => Promise<Action>
+	onGameLog: (log: GameLog) => void
 	botDelayMs: number
 	now?: () => number
 }
@@ -42,7 +55,13 @@ export class RoomError extends Error {}
 
 const cleanName = (name: string) => String(name).trim().slice(0, NAME_LIMIT) || 'Commander'
 
-export const createRoomManager = ({ onUpdate, chooseBotAction, botDelayMs, now = Date.now }: RoomManagerOptions) => {
+export const createRoomManager = ({
+	onUpdate,
+	chooseBotAction,
+	onGameLog,
+	botDelayMs,
+	now = Date.now,
+}: RoomManagerOptions) => {
 	const rooms = new Map<string, Room>()
 
 	const createCode = () => {
@@ -84,11 +103,16 @@ export const createRoomManager = ({ onUpdate, chooseBotAction, botDelayMs, now =
 		}
 	}
 
-	const record = (room: Room, state: GameState) => {
+	const record = (room: Room, state: GameState, move: Action | null) => {
 		room.state = state
 		room.promptId += 1
 		room.history.push(...state.events)
 		room.lastActive = now()
+		if (room.gameLog) {
+			if (move) room.gameLog.moves.push(move)
+			room.gameLog.winner = state.winner
+			onGameLog(room.gameLog)
+		}
 		broadcast(room, state.events)
 	}
 
@@ -104,7 +128,7 @@ export const createRoomManager = ({ onUpdate, chooseBotAction, botDelayMs, now =
 				if (!state?.pending || rooms.get(room.code) !== room) return
 				const action = await chooseBotAction(state, bot)
 				if (room.state !== state) return
-				record(room, applyAction(state, action))
+				record(room, applyAction(state, action), action)
 			} catch (error) {
 				console.error(`Bot failed in room ${room.code}`, error)
 			} finally {
@@ -115,7 +139,17 @@ export const createRoomManager = ({ onUpdate, chooseBotAction, botDelayMs, now =
 	}
 
 	const startGame = (room: Room) => {
-		record(room, createGame({ seed: randomInt(2 ** 31) }))
+		const seed = randomInt(2 ** 31)
+		room.gameLog = {
+			code: room.code,
+			dataVersion: DATA_VERSION,
+			startedAt: new Date(now()).toISOString(),
+			seed,
+			seats: room.seats.map((entry) => ({ name: entry?.name ?? '', bot: entry?.bot ?? null })),
+			moves: [],
+			winner: null,
+		}
+		record(room, createGame({ seed }), null)
 		scheduleBots(room)
 	}
 
@@ -132,6 +166,7 @@ export const createRoomManager = ({ onUpdate, chooseBotAction, botDelayMs, now =
 			promptId: 0,
 			lastActive: now(),
 			botRunning: false,
+			gameLog: null,
 		}
 		rooms.set(code, room)
 		if (difficulty) {
@@ -190,13 +225,14 @@ export const createRoomManager = ({ onUpdate, chooseBotAction, botDelayMs, now =
 		const seat = getSeatOfToken(room, token)
 		if (promptId !== room.promptId) throw new RoomError('That choice is out of date.')
 		if (!room.state?.pending || room.state.pending.player !== seat) throw new RoomError('It is not your move.')
+		const move: Action = { player: seat, picks }
 		let next: GameState
 		try {
-			next = applyAction(room.state, { player: seat, picks })
+			next = applyAction(room.state, move)
 		} catch {
 			throw new RoomError('That move is not allowed.')
 		}
-		record(room, next)
+		record(room, next, move)
 		scheduleBots(room)
 	}
 
