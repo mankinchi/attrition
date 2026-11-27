@@ -7,6 +7,7 @@ import {
 	getOpponent,
 	getThreshold,
 	HAND_SIZE,
+	isQualifyingLane,
 	type LaneIndex,
 	LANES,
 	listActiveAbilities,
@@ -49,7 +50,7 @@ const scoreLaneFor = (
 	state: GameState,
 	lane: LaneIndex,
 	side: PlayerId,
-	totals: readonly (readonly [number, number])[],
+	totals: ReturnType<typeof getLaneTotals>,
 	weights: Weights,
 ) => {
 	const own = totals[lane]?.[side] ?? 0
@@ -57,7 +58,7 @@ const scoreLaneFor = (
 	const threshold = getThreshold(state, lane)
 	let score =
 		Math.min(own, threshold) * weights.progress + Math.max(-threshold, Math.min(threshold, own - theirs)) * weights.lead
-	if (own >= threshold && own > theirs) score += weights.qualifying
+	if (isQualifyingLane(state, lane, side, totals)) score += weights.qualifying
 	return state.players[side].marks[lane] ? score * weights.breachLane : score
 }
 

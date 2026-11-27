@@ -12,7 +12,7 @@ const PROMPT_TITLE: Record<Pending['prompt'], string> = {
 	chooseLane: 'Choose a lane',
 	chooseDiscard: 'Choose cards to discard',
 	chooseFromScrap: 'Choose a card from your scrap',
-	chooseToKeep: 'Choose cards to keep',
+	chooseFromDeck: 'Play a card from your deck',
 	chooseDeckTop: 'Order these cards, first goes on top',
 	chooseToGive: 'Choose a card to give away',
 	chooseFromHand: 'Choose a card',

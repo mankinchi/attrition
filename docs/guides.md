@@ -74,7 +74,7 @@ Face-down cards have no active slots.
 3. **Reveal battlefields.** Draw 3 battlefields at random from the pool, all different, and place one in each lane (left, centre, right).
 4. **Assign Banners.** Each player secretly assigns their 3 species to their 3 lanes, one each. Both reveal at the same time.
 5. **Shuffle and draw.** Each player shuffles their deck and draws 5 **[tune]**. There is no mulligan **[tune]**.
-6. **First turn.** The player who drafted second takes the first turn **[tune: measure first-player advantage]**.
+6. **First turn.** The player who drafted second takes the first turn and is the **first player** for the rest of the game. The other player is the **second player**.
 
 Decklists are public after step 2. Scrap piles are public at all times. Hands, deck order and face-down cards are hidden (§11).
 
@@ -83,6 +83,7 @@ Decklists are public after step 2. Scrap piles are public at all times. Hands, d
 ### 5.1 Lane check
 At the very start of the active player's turn, before anything else:
 - A lane **qualifies** if the active player's total there is at least the lane's threshold (10 **[tune]**, changed by battlefields) **and** strictly higher than the opponent's total.
+- On the second player's turn, a total **equal** to the opponent's also qualifies, as long as it reaches the threshold.
 - If one or more lanes qualify, the active player must win **exactly one** of them, choosing which (§8).
 - Winning a lane **is the whole turn**. Then:
   1. Event effects from winning still happen ("whenever you win a lane", "whoever wins this lane").
@@ -239,5 +240,4 @@ Notes:
 - **Trigger order:** first-in, first-out (current) vs newest-first. They only differ when one effect exposes two cards at once.
 - **Turn cap** value and tiebreak.
 - **Mulligan** or not.
-- **First-player compensation**, if the sim shows an advantage.
 - **Threshold**, **face-down value**, **hand size**: all **[tune]**.

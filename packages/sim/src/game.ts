@@ -3,6 +3,7 @@ import {
 	BATTLEFIELDS,
 	createGame,
 	getLaneTotal,
+	getOpponent,
 	type LaneIndex,
 	LANES,
 	type Loadout,
@@ -22,9 +23,17 @@ export type GameRecord = {
 	winner: PlayerId | 'draw'
 	turns: number
 	firstPlayer: PlayerId
+	battlefields: string[]
 	decks: { species: SpeciesId[]; subfactions: Partial<Record<SpeciesId, string>> }[]
 	plays: { player: PlayerId; defId: string; faceUp: boolean }[]
-	laneWins: { species: SpeciesId; kind: 'claim' | 'breach'; turnsSinceClear: number }[]
+	laneWins: {
+		species: SpeciesId
+		opposingSpecies: SpeciesId
+		player: PlayerId
+		lane: LaneIndex
+		kind: 'claim' | 'breach'
+		turnsSinceClear: number
+	}[]
 	swings: number
 	loopGuards: number
 }
@@ -63,6 +72,7 @@ export const playGame = ({ seed, bots }: GameSpec): GameRecord => {
 		winner: 'draw',
 		turns: 0,
 		firstPlayer: loadout.firstPlayer,
+		battlefields: loadout.battlefields,
 		decks: loadout.players.map((player) => ({ species: player.species, subfactions: player.subfactions })),
 		plays: [],
 		laneWins: [],
@@ -93,8 +103,16 @@ export const playGame = ({ seed, bots }: GameSpec): GameRecord => {
 			}
 			if ((event.kind === 'claim' || event.kind === 'breach') && event.player !== undefined) {
 				const species = state.players[event.player].banners[lane]
-				if (!species) throw new Error(`No Banner in lane ${lane}`)
-				record.laneWins.push({ species, kind: event.kind, turnsSinceClear: currentTurn - (lastClearTurns[lane] ?? 0) })
+				const opposingSpecies = state.players[getOpponent(event.player)].banners[lane]
+				if (!species || !opposingSpecies) throw new Error(`No Banner in lane ${lane}`)
+				record.laneWins.push({
+					species,
+					opposingSpecies,
+					player: event.player,
+					lane,
+					kind: event.kind,
+					turnsSinceClear: currentTurn - (lastClearTurns[lane] ?? 0),
+				})
 			}
 			if (event.kind === 'clear') {
 				lastClearTurns[lane] = currentTurn

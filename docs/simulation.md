@@ -10,6 +10,7 @@ corepack pnpm sim --games 8000 --bots tuned,tuned --label "Round 7"
 
 - Deals a random loadout each game: species split, sub-factions, Banners, battlefields, first player.
 - Prints win rates per species and sub-faction (target 45–55%), first-player win rate, game length, lane wins and card stats.
+- Also prints the species matchup matrix, per-battlefield stats (first-player win rate, share of contested lanes each Banner species wins) and the best and worst 3-species decks. ⚠ marks a matchup outside 40–60%, a species winning over 60% of its contested lanes on a battlefield, or a first player winning over 58% of games on one.
 - Saves the summary to `packages/sim/results/`. A `--label` marks the run as a balance round for the dashboard's history.
 
 ## Bots
@@ -17,7 +18,7 @@ corepack pnpm sim --games 8000 --bots tuned,tuned --label "Round 7"
 | Bot | Plays by |
 |---|---|
 | `random` | Any legal move |
-| `greedy` | The move with the best board score one step ahead |
+| `greedy` | The move with the best board score one step ahead, after its own follow-up choices (targets, cards to keep) |
 | `cardAware` | Greedy, also scoring hand quality and active Presence/Stance effects |
 | `tuned` | Greedy with weights learned by `tune` |
 | `rusher`, `spreader`, `bluffer`, `hoarder` | Greedy with a style bias: one lane, all lanes, face-down cards, hand size |
@@ -48,12 +49,11 @@ Mutates the `tuned` weights and keeps a mutant only if it beats the current weig
 corepack pnpm export-dashboard
 ```
 
-Writes the latest labelled round, the round history, bot ratings and card stats to `packages/sim/dashboard/`. The dashboard reads uploaded copies of those files.
+Writes the latest labelled round, the round history, bot ratings, card stats, species matchups, battlefield stats and 3-species decks to `packages/sim/dashboard/`. The dashboard reads uploaded copies of those files.
 
 ## Timing (16 threads)
 
 | Run | Time |
 |---|---|
-| 8000 `tuned` games | ~20 s |
-| 200-game ladder of 8 greedy-style bots | ~11 s |
-| 600 `ismcts` games | ~10 min |
+| 8000 `tuned` games | ~40 s |
+| 1200 `ismcts` games | ~14 min |

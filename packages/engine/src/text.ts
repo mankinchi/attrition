@@ -1,5 +1,14 @@
 import { LANE_THRESHOLD } from './data/rules.ts'
-import type { Ability, BattlefieldRule, CardDef, CardFilter, Condition, Effect, GameEventTrigger } from './types.ts'
+import type {
+	Ability,
+	BattlefieldRule,
+	CardDef,
+	CardFilter,
+	Condition,
+	Effect,
+	GameEventTrigger,
+	ValueAmount,
+} from './types.ts'
 
 const pluralise = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
@@ -77,14 +86,14 @@ const describeEffect = (effect: Effect): string => {
 			return 'Steal a random card from your opponent’s hand. Then give them a card from your hand.'
 		case 'stealFromField':
 			return `Steal ${describeFilter(effect.target)} into your hand.`
-		case 'seerTop':
-			return `Look at the top ${effect.look} cards of your deck. Put ${effect.keep} into your hand and the rest back in any order.`
+		case 'playFromDeckTop':
+			return `Look at the top ${effect.look} cards of your deck. You may play ${effect.sameSpecies ? 'a card of this species' : 'one of them'} face-up. Put the rest back in any order.`
 		case 'shift':
 			return `Shift ${describeFilter(effect.target)}.`
 		case 'realign':
 			return 'Swap two of your Banners.'
 		case 'recall':
-			return `Recall ${describeFilter(effect.target)}.`
+			return `Recall ${describeFilter(effect.target)}.${effect.resolveSurge ? ' Then resolve its Surge.' : ''}`
 		case 'copySurge':
 			return `Resolve the Surge of ${describeFilter(effect.target)}.`
 		case 'lookAt':
@@ -110,12 +119,24 @@ const EVENT_TEXT: Record<GameEventTrigger, string> = {
 	selfDestroyed: 'When this card is destroyed',
 }
 
+const describeScaling = (amount: ValueAmount) => {
+	if (typeof amount === 'number') return ''
+	switch (amount.per) {
+		case 'cardsUnderSelf':
+			return ' for each card under it'
+		case 'ownScrap':
+			return ` for every ${amount.every} cards in your scrap`
+		case 'ownHand':
+			return ` for every ${amount.every} cards in your hand`
+	}
+}
+
 const describeAbility = (ability: Ability): string => {
 	switch (ability.kind) {
 		case 'modifyValue': {
 			const amount = typeof ability.amount === 'number' ? ability.amount : ability.amount.amount
 			const sign = amount >= 0 ? `+${amount}` : `${amount}`
-			const per = typeof ability.amount === 'number' ? '' : ' for each card under it'
+			const per = describeScaling(ability.amount)
 			const condition = ability.condition ? ` ${describeCondition(ability.condition, 'while')}` : ''
 			if (ability.applies === 'self') return `This card gets ${sign}${per}${condition}.`
 			return `${capitalise(describeFilter(ability.applies, true))} get ${sign}${condition}.`

@@ -17,12 +17,26 @@ export const pickBest = (scored: { action: Action; score: number }[]) => {
 	return best.action
 }
 
+const FOLLOW_UP_DEPTH = 3
+
+const scoreFollowUps = (state: GameState, player: PlayerId, weights: Weights, depth: number): number => {
+	const pending = state.pending
+	if (depth === 0 || !pending || pending.player !== player || pending.prompt === 'mainAction') {
+		return evaluateState(state, player, weights)
+	}
+	return Math.max(
+		...getLegalActions(state).map((action) => scoreFollowUps(applyAction(state, action), player, weights, depth - 1)),
+	)
+}
+
 export const rankActions = (state: GameState, generator: RandomGenerator, weights: Weights) => {
 	const player = getActingPlayer(state)
 	const world = sampleWorld(state, player, generator)
 	const rankedActions = getLegalActions(state).map((action) => ({
 		action,
-		score: evaluateState(applyAction(world, action), player, weights) + uniformInt(generator, 0, 99) / 1000,
+		score:
+			scoreFollowUps(applyAction(world, action), player, weights, FOLLOW_UP_DEPTH) +
+			uniformInt(generator, 0, 99) / 1000,
 	}))
 	return rankedActions.toSorted((a, b) => b.score - a.score)
 }

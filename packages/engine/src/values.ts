@@ -56,7 +56,14 @@ const getValueWith = (state: GameState, location: FieldLocation, abilities: Acti
 			continue
 		}
 		if (ability.condition && !isConditionMet(state, ability.condition, getContextForLocation(owner))) continue
-		value += typeof ability.amount === 'number' ? ability.amount : ability.amount.amount * owner.index
+		const { amount } = ability
+		if (typeof amount === 'number') value += amount
+		else if (amount.per === 'cardsUnderSelf') value += amount.amount * owner.index
+		else {
+			const ownerState = state.players[owner.side]
+			const count = amount.per === 'ownScrap' ? ownerState.scrap.length : ownerState.hand.length
+			value += Math.floor(count / amount.every) * amount.amount
+		}
 	}
 	return Math.max(0, value)
 }
@@ -98,10 +105,18 @@ export const getLaneTotals = (state: GameState) => {
 	)
 }
 
+export const isQualifyingLane = (
+	state: GameState,
+	lane: LaneIndex,
+	side: PlayerId,
+	totals: ReturnType<typeof getLaneTotals>,
+) => {
+	const own = totals[lane]?.[side] ?? 0
+	const theirs = totals[lane]?.[getOpponent(side)] ?? 0
+	return own >= getThreshold(state, lane) && (own > theirs || (own === theirs && side !== state.firstPlayer))
+}
+
 export const getQualifyingLanes = (state: GameState, side: PlayerId) => {
 	const totals = getLaneTotals(state)
-	return LANES.filter((lane) => {
-		const own = totals[lane]?.[side] ?? 0
-		return own >= getThreshold(state, lane) && own > (totals[lane]?.[getOpponent(side)] ?? 0)
-	})
+	return LANES.filter((lane) => isQualifyingLane(state, lane, side, totals))
 }

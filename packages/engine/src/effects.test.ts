@@ -84,18 +84,38 @@ describe('applyAction', () => {
 			expect(choose(state, isPlayOf(ossuary, 0)).players[1].scrap).toStrictEqual([ossuary])
 		})
 
-		it('draws 1 for each own card destroyed while Censer of Rot is face-up', () => {
+		it('draws 1 for an own card destroyed while Censer of Rot is face-up', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 1, 2, 'SEP-C3')
 			const brute = addToField(state, 1, 1, 'GOR-C2')
 			addToDeck(state, 1, 'GOR-C2')
-			addToDeck(state, 1, 'GOR-C2')
-			addToDeck(state, 1, 'GOR-C2')
+			const ossuary = addToHand(state, 1, 'SEP-P3')
+			beginTurn(state, 1)
+
+			expect(choose(choose(state, isPlayOf(ossuary, 0)), isCard(brute)).players[1].hand).toHaveLength(1)
+		})
+
+		it('destroys an opposing face-down card after Sore-Bearer destroys one of its owner’s cards', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const brute = addToField(state, 1, 1, 'GOR-C2')
+			addToField(state, 0, 2, 'GOR-C2', false)
 			const bearer = addToHand(state, 1, 'SEP-C1')
 			beginTurn(state, 1)
 
-			expect(choose(choose(state, isPlayOf(bearer, 0)), isCard(brute)).players[1].hand).toHaveLength(3)
+			expect(choose(choose(state, isPlayOf(bearer, 0)), isCard(brute)).lanes[2]?.stacks[0]).toStrictEqual([])
+		})
+
+		it('leaves opposing cards alone when Sore-Bearer destroys none of its owner’s cards', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 1, 1, 'GOR-C2')
+			addToField(state, 0, 2, 'GOR-C2', false)
+			const bearer = addToHand(state, 1, 'SEP-C1')
+			beginTurn(state, 1)
+
+			expect(choose(choose(state, isPlayOf(bearer, 0))).lanes[2]?.stacks[0]).toHaveLength(1)
 		})
 
 		it('destroys the card under Self-Flayer, then an opposing card of equal or lower value', () => {
@@ -107,6 +127,63 @@ describe('applyAction', () => {
 			beginTurn(state, 1)
 
 			expect(choose(state, isPlayOf(flayer, 0)).lanes[0]?.stacks[0]).toHaveLength(0)
+		})
+	})
+
+	describe('flip', () => {
+		it('flips Carrier face-down after its Surge draws 1', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToDeck(state, 0, 'GOR-C2')
+			const carrier = addToHand(state, 0, 'MUR-C1')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(carrier, 1)).lanes[1]?.stacks[0]).toStrictEqual([{ uid: carrier, faceUp: false }])
+		})
+	})
+
+	describe('deck top', () => {
+		it('plays a Chronolith card from the top 3 of the deck face-up with Shard Seer', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToDeck(state, 1, 'GOR-C2')
+			const future = addToDeck(state, 1, 'CHR-P3')
+			addToDeck(state, 1, 'GOR-C2')
+			const seer = addToHand(state, 1, 'CHR-C1')
+			beginTurn(state, 1)
+
+			expect(choose(choose(state, isPlayOf(seer, 2)), isPlayOf(future, 2)).lanes[2]?.stacks[1].at(-1)).toStrictEqual({
+				uid: future,
+				faceUp: true,
+			})
+		})
+
+		it('offers Shard Seer only the Chronolith cards among the top 3 of the deck', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToDeck(state, 1, 'GOR-C2')
+			const future = addToDeck(state, 1, 'CHR-P3')
+			addToDeck(state, 1, 'GOR-C2')
+			const seer = addToHand(state, 1, 'CHR-C1')
+			beginTurn(state, 1)
+
+			expect(choose(state, isPlayOf(seer, 2)).pending?.options).toStrictEqual([
+				{ kind: 'play', uid: future, lane: 2, faceUp: true },
+			])
+		})
+
+		it('puts the cards Shard Seer looked at back on the deck in the chosen order', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const first = addToDeck(state, 1, 'GOR-C2')
+			const second = addToDeck(state, 1, 'GOR-B1')
+			const seer = addToHand(state, 1, 'CHR-C1')
+			beginTurn(state, 1)
+
+			expect(choose(choose(state, isPlayOf(seer, 2)), isCard(first), isCard(second)).players[1].deck).toStrictEqual([
+				second,
+				first,
+			])
 		})
 	})
 
@@ -124,6 +201,18 @@ describe('applyAction', () => {
 	})
 
 	describe('copy', () => {
+		it('resolves the Surge of the card Echo Fragment recalls', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 1, 0, 'IND-C1')
+			addToDeck(state, 1, 'GOR-C2')
+			addToDeck(state, 1, 'GOR-C2')
+			const echo = addToHand(state, 1, 'CHR-E1')
+			beginTurn(state, 1)
+
+			expect(choose(state, isPlayOf(echo, 2)).players[1].hand).toHaveLength(2)
+		})
+
 		it('resolves another card’s Surge again with Recursion Engine', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
@@ -132,7 +221,7 @@ describe('applyAction', () => {
 			const engine = addToHand(state, 1, 'CHR-E2')
 			beginTurn(state, 1)
 
-			expect(choose(state, isPlayOf(engine, 2)).players[1].hand).toHaveLength(2)
+			expect(choose(state, isPlayOf(engine, 2)).players[1].hand).toHaveLength(1)
 		})
 	})
 

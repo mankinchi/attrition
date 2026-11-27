@@ -30,7 +30,7 @@ Face-down cards are worth 2 and do nothing. Only you know what yours are.
 The simple rule: **if a card's middle goes from hidden to visible, it fires.** A buried card that gets flipped face-up doesn't fire yet. It waits until it's on top.
 
 ## 🔄 Your turn
-1. **Check lanes.** If any lane has your total at 10 or more and higher than your opponent's, you win one of them (your pick). **That's your whole turn**: no other effects, no play. Discard down to 5 and pass.
+1. **Check lanes.** If any lane has your total at 10 or more and higher than your opponent's, you win one of them (your pick). If you took the second turn of the game, a tie at 10 or more is enough. **That's your whole turn**: no other effects, no play. Discard down to 5 and pass.
 2. Otherwise, **start-of-turn effects** happen.
 3. **Do one thing:**
    - **Play** a card on top of one of your stacks. Face-up only in a lane carrying that card's species. Face-down anywhere.

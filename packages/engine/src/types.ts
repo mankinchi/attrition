@@ -40,17 +40,20 @@ export type Effect =
 	| { kind: 'stealTopDeck' }
 	| { kind: 'stealFromHandThenGive' }
 	| { kind: 'stealFromField'; target: CardFilter }
-	| { kind: 'seerTop'; look: number; keep: number }
+	| { kind: 'playFromDeckTop'; look: number; sameSpecies: boolean }
 	| { kind: 'shift'; target: CardFilter }
 	| { kind: 'realign' }
-	| { kind: 'recall'; target: CardFilter }
+	| { kind: 'recall'; target: CardFilter; resolveSurge?: boolean }
 	| { kind: 'copySurge'; target: CardFilter }
 	| { kind: 'lookAt'; target: CardFilter }
 	| { kind: 'lookHandShuffleOne' }
 	| { kind: 'lookOpponentHand' }
 	| { kind: 'millTopOptional' }
 
-export type ValueAmount = number | { per: 'cardsUnderSelf'; amount: number }
+export type ValueAmount =
+	| number
+	| { per: 'cardsUnderSelf'; amount: number }
+	| { per: 'ownScrap' | 'ownHand'; every: number; amount: number }
 
 export type LaneTotalCount = 'ownStackCards' | 'faceDownInLane'
 
@@ -139,7 +142,7 @@ type StepKind =
 	| { kind: 'chooseSubfactions'; player: PlayerId }
 	| { kind: 'revealBattlefields' }
 	| { kind: 'assignBanners'; player: PlayerId }
-	| { kind: 'deal'; firstPlayer: PlayerId }
+	| { kind: 'deal' }
 	| { kind: 'laneCheck' }
 	| { kind: 'winLane'; lane: LaneIndex }
 	| { kind: 'clearLane'; lane: LaneIndex }
@@ -172,7 +175,7 @@ export type ChoicePrompt =
 	| 'chooseLane'
 	| 'chooseDiscard'
 	| 'chooseFromScrap'
-	| 'chooseToKeep'
+	| 'chooseFromDeck'
 	| 'chooseDeckTop'
 	| 'chooseToGive'
 	| 'chooseFromHand'
@@ -203,6 +206,7 @@ export type GameState = {
 	phase: 'draft' | 'subfactions' | 'banners' | 'play' | 'over'
 	turn: number
 	active: PlayerId
+	firstPlayer: PlayerId
 	cards: Record<string, CardInstance>
 	players: [PlayerState, PlayerState]
 	lanes: Lane[]
