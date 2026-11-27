@@ -30,6 +30,15 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2
 
+  packages/sim:
+    dependencies:
+      '@attrition/engine':
+        specifier: workspace:*
+        version: link:../engine
+      pure-rand:
+        specifier: ^8.4.2
+        version: 8.4.2
+
 packages:
 
   '@jridgewell/resolve-uri@3.1.3':

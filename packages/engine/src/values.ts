@@ -64,8 +64,12 @@ const getValueWith = (state: GameState, location: FieldLocation, abilities: Acti
 export const getCardValue = (state: GameState, location: FieldLocation) =>
 	getValueWith(state, location, listActiveAbilities(state))
 
-export const getLaneTotal = (state: GameState, lane: LaneIndex, side: PlayerId) => {
-	const abilities = listActiveAbilities(state)
+export const getLaneTotal = (
+	state: GameState,
+	lane: LaneIndex,
+	side: PlayerId,
+	abilities = listActiveAbilities(state),
+) => {
 	const stack = getStack(state, lane, side)
 	let total = 0
 	stack.forEach((card, index) => {
@@ -87,8 +91,17 @@ export const getThreshold = (state: GameState, lane: LaneIndex) => {
 	return LANE_THRESHOLD + (rule.kind === 'thresholdBonus' ? rule.amount : 0)
 }
 
-export const getQualifyingLanes = (state: GameState, side: PlayerId) =>
-	LANES.filter((lane) => {
-		const total = getLaneTotal(state, lane, side)
-		return total >= getThreshold(state, lane) && total > getLaneTotal(state, lane, getOpponent(side))
+export const getLaneTotals = (state: GameState) => {
+	const abilities = listActiveAbilities(state)
+	return LANES.map(
+		(lane) => [getLaneTotal(state, lane, 0, abilities), getLaneTotal(state, lane, 1, abilities)] as const,
+	)
+}
+
+export const getQualifyingLanes = (state: GameState, side: PlayerId) => {
+	const totals = getLaneTotals(state)
+	return LANES.filter((lane) => {
+		const own = totals[lane]?.[side] ?? 0
+		return own >= getThreshold(state, lane) && own > (totals[lane]?.[getOpponent(side)] ?? 0)
 	})
+}

@@ -9,11 +9,15 @@ const canPlayFaceUp = (state: GameState, player: PlayerId, uid: string, lane: La
 	return getStack(state, lane, player).length >= (def.restriction?.minOwnStack ?? 0)
 }
 
-const canPlayFaceDown = (state: GameState, player: PlayerId, lane: LaneIndex) => {
-	if (getRuleForLane(state, lane).kind === 'noFaceDown') return false
-	return !listActiveAbilities(state).some(
-		({ location, ability }) =>
-			ability.kind === 'forbidOpposingFaceDown' && location.side !== player && location.lane === lane,
+const listFaceDownLanes = (state: GameState, player: PlayerId) => {
+	const abilities = listActiveAbilities(state)
+	return LANES.filter(
+		(lane) =>
+			getRuleForLane(state, lane).kind !== 'noFaceDown' &&
+			!abilities.some(
+				({ location, ability }) =>
+					ability.kind === 'forbidOpposingFaceDown' && location.side !== player && location.lane === lane,
+			),
 	)
 }
 
@@ -24,12 +28,13 @@ export const listPlays = (
 	facings: { faceUp: boolean; faceDown: boolean },
 ) => {
 	const options: Option[] = []
+	const faceDownLanes = facings.faceDown ? listFaceDownLanes(state, player) : []
 	for (const uid of uids) {
 		for (const lane of LANES) {
 			if (facings.faceUp && canPlayFaceUp(state, player, uid, lane)) {
 				options.push({ kind: 'play', uid, lane, faceUp: true })
 			}
-			if (facings.faceDown && canPlayFaceDown(state, player, lane)) {
+			if (faceDownLanes.includes(lane)) {
 				options.push({ kind: 'play', uid, lane, faceUp: false })
 			}
 		}

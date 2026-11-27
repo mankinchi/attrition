@@ -13,6 +13,7 @@ import { BATTLEFIELDS } from './data/battlefields.ts'
 import { CARDS } from './data/cards.ts'
 import { DRAFT_ORDER, HAND_SIZE, RESOLUTION_LIMIT, STARTING_HAND, TURN_CAP } from './data/rules.ts'
 import { SPECIES } from './data/species.ts'
+import { cloneState } from './clone.ts'
 import { askQuestion, runEffect } from './effects.ts'
 import {
 	clearLane,
@@ -445,7 +446,7 @@ const isValidPick = (state: GameState, action: Action) => {
 
 export const applyAction = (state: GameState, action: Action) => {
 	if (!isValidPick(state, action)) throw new Error('Illegal action')
-	const next = structuredClone(state)
+	const next = cloneState(state)
 	next.events = []
 	const pending = next.pending
 	if (!pending) throw new Error('Nothing to answer')

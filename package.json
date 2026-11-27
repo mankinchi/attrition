@@ -5,7 +5,8 @@
 	"scripts": {
 		"test": "vitest run",
 		"format": "oxfmt",
-		"lint": "oxlint ."
+		"lint": "oxlint .",
+		"sim": "pnpm --filter @attrition/sim sim --"
 	},
 	"devDependencies": {
 		"@types/node": "^22.20.7",

@@ -3,3 +3,4 @@ dist/
 coverage/
 *.log
 .env
+packages/sim/results/
