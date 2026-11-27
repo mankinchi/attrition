@@ -99,6 +99,24 @@ describe('getLaneTotal', () => {
 			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('MUR-X2') + 4)
 		})
 
+		it("returns Contract Labourer's value plus 2 while its owner holds 5 cards", () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'IND-C1')
+			for (let i = 0; i < 5; i++) addToHand(state, 0, 'GOR-C2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('IND-C1') + 2)
+		})
+
+		it("returns Contract Labourer's value with 5 cards in the opposing hand", () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'IND-C1')
+			for (let i = 0; i < 5; i++) addToHand(state, 1, 'GOR-C2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('IND-C1'))
+		})
+
 		it("returns Grave-Picker's value plus 2 with 7 cards in its owner's scrap", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])

@@ -11,7 +11,7 @@ describe('applyAction', () => {
 			addToDeck(state, 0, 'GOR-C2')
 			beginTurn(state, 0)
 
-			expect(choose(state, isPlayOf(labourer, 0)).players[0].hand).toHaveLength(2)
+			expect(choose(state, isPlayOf(labourer, 0)).players[0].hand).toHaveLength(1)
 		})
 
 		it('skips the Surge of a card played face-down', () => {
@@ -32,7 +32,7 @@ describe('applyAction', () => {
 			for (let i = 0; i < 4; i++) addToDeck(state, 0, 'GOR-C2')
 			beginTurn(state, 0)
 
-			expect(choose(state, isPlayOf(labourer, 0)).players[0].hand).toHaveLength(4)
+			expect(choose(state, isPlayOf(labourer, 0)).players[0].hand).toHaveLength(2)
 		})
 	})
 
@@ -47,7 +47,7 @@ describe('applyAction', () => {
 			const matriarch = addToHand(state, 0, 'IND-A1')
 			beginTurn(state, 0)
 
-			expect(choose(state, isPlayOf(matriarch, 0)).players[1].hand).toHaveLength(2)
+			expect(choose(state, isPlayOf(matriarch, 0)).players[1].hand).toHaveLength(1)
 		})
 
 		it('fires the uncovered card after the Surge that shifted its cover away finishes', () => {
@@ -116,7 +116,7 @@ describe('applyAction', () => {
 			const wake = addToHand(state, 0, 'MUR-S2')
 			beginTurn(state, 0)
 
-			expect(choose(state, isPlayOf(wake, 1)).players[0].hand).toHaveLength(2)
+			expect(choose(state, isPlayOf(wake, 1)).players[0].hand).toHaveLength(1)
 		})
 	})
 })

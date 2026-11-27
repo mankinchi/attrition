@@ -59,7 +59,11 @@ const getValueWith = (state: GameState, location: FieldLocation, abilities: Acti
 		const { amount } = ability
 		if (typeof amount === 'number') value += amount
 		else if (amount.per === 'cardsUnderSelf') value += amount.amount * owner.index
-		else value += Math.floor(state.players[owner.side].scrap.length / amount.every) * amount.amount
+		else {
+			const ownerState = state.players[owner.side]
+			const count = amount.per === 'ownScrap' ? ownerState.scrap.length : ownerState.hand.length
+			value += Math.floor(count / amount.every) * amount.amount
+		}
 	}
 	return Math.max(0, value)
 }

@@ -210,7 +210,7 @@ describe('applyAction', () => {
 			const echo = addToHand(state, 1, 'CHR-E1')
 			beginTurn(state, 1)
 
-			expect(choose(state, isPlayOf(echo, 2)).players[1].hand).toHaveLength(3)
+			expect(choose(state, isPlayOf(echo, 2)).players[1].hand).toHaveLength(2)
 		})
 
 		it('resolves another card’s Surge again with Recursion Engine', () => {
@@ -221,7 +221,7 @@ describe('applyAction', () => {
 			const engine = addToHand(state, 1, 'CHR-E2')
 			beginTurn(state, 1)
 
-			expect(choose(state, isPlayOf(engine, 2)).players[1].hand).toHaveLength(2)
+			expect(choose(state, isPlayOf(engine, 2)).players[1].hand).toHaveLength(1)
 		})
 	})
 

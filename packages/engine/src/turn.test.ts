@@ -210,7 +210,7 @@ describe('applyAction', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			const labourer = addToHand(state, 0, 'IND-C1')
-			for (let i = 0; i < 4; i++) addToHand(state, 0, 'GOR-C2')
+			for (let i = 0; i < 5; i++) addToHand(state, 0, 'GOR-C2')
 			addToDeck(state, 0, 'GOR-C2')
 			addToDeck(state, 0, 'GOR-C2')
 			beginTurn(state, 0)

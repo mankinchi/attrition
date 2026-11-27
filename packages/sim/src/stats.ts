@@ -33,18 +33,8 @@ export const summarise = (records: GameRecord[]) => {
 	const firstPlayer: Tally = { games: 0, points: 0 }
 	const battlefields = new Map<
 		string,
-		{ firstPlayer: Tally; banners: Map<string, Tally>; laneWins: number; firstPlayerLaneWins: number }
+		{ firstPlayer: Tally; laneShares: Map<string, Tally>; laneWins: number; firstPlayerLaneWins: number }
 	>()
-	const getBattlefieldEntry = (id: string) => {
-		const entry = battlefields.get(id) ?? {
-			firstPlayer: { games: 0, points: 0 },
-			banners: new Map(),
-			laneWins: 0,
-			firstPlayerLaneWins: 0,
-		}
-		battlefields.set(id, entry)
-		return entry
-	}
 	const cardPlays = new Map<string, { faceUp: number; faceDown: number; decks: number }>()
 	const playedFaceUp = new Map<string, Tally>()
 	const notPlayedFaceUp = new Map<string, Tally>()
@@ -54,15 +44,17 @@ export const summarise = (records: GameRecord[]) => {
 	for (const record of records) {
 		firstPlayer.games += 1
 		firstPlayer.points += getPointsFor(record, record.firstPlayer)
-		record.battlefields.forEach((id, lane) => {
-			const entry = getBattlefieldEntry(id)
+		for (const id of record.battlefields) {
+			const entry = battlefields.get(id) ?? {
+				firstPlayer: { games: 0, points: 0 },
+				laneShares: new Map(),
+				laneWins: 0,
+				firstPlayerLaneWins: 0,
+			}
+			battlefields.set(id, entry)
 			entry.firstPlayer.games += 1
 			entry.firstPlayer.points += getPointsFor(record, record.firstPlayer)
-			record.decks.forEach((deck, index) => {
-				const banner = deck.banners[lane]
-				if (banner) addResult(entry.banners, banner, getPointsFor(record, index as PlayerId))
-			})
-		})
+		}
 		record.decks.forEach((deck, index) => {
 			const player = index as PlayerId
 			const points = getPointsFor(record, player)
@@ -102,6 +94,8 @@ export const summarise = (records: GameRecord[]) => {
 			if (battlefield) {
 				battlefield.laneWins += 1
 				if (win.player === record.firstPlayer) battlefield.firstPlayerLaneWins += 1
+				addResult(battlefield.laneShares, win.species, 1)
+				addResult(battlefield.laneShares, win.opposingSpecies, 0)
 			}
 		}
 	}
@@ -134,7 +128,7 @@ export const summarise = (records: GameRecord[]) => {
 					firstPlayerWinRate: entry.firstPlayer.points / entry.firstPlayer.games,
 					laneWinsPerGame: entry.laneWins / entry.firstPlayer.games,
 					firstPlayerLaneWinShare: entry.firstPlayerLaneWins / Math.max(1, entry.laneWins),
-					banners: toRates(entry.banners),
+					laneShares: toRates(entry.laneShares),
 				},
 			]
 		}),
@@ -164,6 +158,10 @@ type Summary = ReturnType<typeof summarise>
 const getFlagForWinRate = (winRate: number) => (winRate < 0.45 || winRate > 0.55 ? ' ⚠' : '')
 
 export const isLopsided = (winRate: number) => Math.abs(winRate - 0.5) > 0.1
+
+export const isFirstPlayerFavoured = (winRate: number) => winRate > 0.58
+
+export const isLaneShareLopsided = (share: number) => share > 0.6
 
 const formatPercent = (value: number | undefined) => (value === undefined ? '-' : `${(value * 100).toFixed(1)}%`)
 
@@ -201,13 +199,15 @@ export const formatSummary = (summary: Summary) => {
 	for (const row of summary.speciesMatchups.filter((matchup) => matchup.winRate > 0.5 && isLopsided(matchup.winRate))) {
 		lines.push(`⚠ ${row.key} ${formatPercent(row.winRate)}  (${row.games})`)
 	}
-	pushSection('Battlefields: first player win rate, lane wins, starting Banner species win rate (⚠ outside 40%–60%)')
+	pushSection(
+		'Battlefields: first player win rate, lane wins, share of contested lanes won by Banner species (⚠ species above 60%, first player above 58%)',
+	)
 	for (const row of summary.battlefields) {
-		const best = row.banners[0]
-		const worst = row.banners.at(-1)
+		const best = row.laneShares[0]
+		const worst = row.laneShares.at(-1)
 		const flags = [
-			...(isLopsided(row.firstPlayerWinRate) ? ['first player'] : []),
-			...row.banners.filter((banner) => isLopsided(banner.winRate)).map((banner) => banner.key),
+			...(isFirstPlayerFavoured(row.firstPlayerWinRate) ? ['first player'] : []),
+			...row.laneShares.filter((share) => isLaneShareLopsided(share.winRate)).map((share) => share.key),
 		]
 		lines.push(
 			`${row.id} ${row.name.padEnd(17)} first ${formatPercent(row.firstPlayerWinRate).padStart(6)}  lanes ${row.laneWinsPerGame.toFixed(2)}/game, first ${formatPercent(row.firstPlayerLaneWinShare).padStart(6)}  best ${best?.key} ${formatPercent(best?.winRate)}  worst ${worst?.key} ${formatPercent(worst?.winRate)}${flags.length > 0 ? `  ⚠ ${flags.join(', ')}` : ''}`,

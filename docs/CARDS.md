@@ -17,7 +17,7 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| IND-C1 | Contract Labourer | 1 | — | Draw 2. | — |
+| IND-C1 | Contract Labourer | 1 | This card gets +1 for every 2 cards in your hand. | Draw 1. | — |
 | IND-C2 | Shift Foreman | 2 | — | — | End of your turn: if you have 2 or fewer cards in hand, draw 1. |
 | IND-C3 | Ledger Clerk | 2 | When you Resupply, draw 1 more card. | — | — |
 
@@ -89,7 +89,7 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 ### Remora Choir: buried, still singing
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| TID-R1 | Remora Cantor | 2 | Your uncovered face-up card in this lane gets +1. | — | — |
+| TID-R1 | Remora Cantor | 3 | Your uncovered face-up card in this lane gets +1. | — | — |
 | TID-R2 | Gill-Singer | 3 | When this card becomes covered, draw 1. | — | — |
 | TID-R3 | Deepwater Hymnal | 2 | Your opponent can't play cards face-down in this lane. | — | — |
 
@@ -145,7 +145,7 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 ### Reavers: everything you own is ours
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| GOR-R1 | Cutpurse Raider | 2 | — | Steal the top card of your opponent's deck into your hand. | — |
+| GOR-R1 | Cutpurse Raider | 3 | — | Steal the top card of your opponent's deck into your hand. | — |
 | GOR-R2 | Plunder Chief | 3 | — | Steal a random card from your opponent's hand. Then give them a card from your hand. | — |
 | GOR-R3 | Slaver Barge | 2 | — | Steal an opposing face-down card into your hand. | — |
 
@@ -167,8 +167,8 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | CHR-E1 | Echo Fragment | 3 | — | Recall any other face-up card of yours. Then resolve its Surge as if it were this card's. | — |
-| CHR-E2 | Recursion Engine | 4 | — | Resolve the Surge of another of your face-up cards. | — |
-| CHR-E3 | Loop Warden | 3 | Whenever you Recall one of your cards, draw 1. | — | — |
+| CHR-E2 | Recursion Engine | 3 | — | Resolve the Surge of another of your face-up cards. | — |
+| CHR-E3 | Loop Warden | 2 | Whenever you Recall one of your cards, draw 1. | — | — |
 
 ### Prophecy Lattice: the future is a known quantity
 | ID | Name | Val | Presence | Surge | Stance |
@@ -200,7 +200,7 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 
 ## 🔍 Notes for review
 - **Card names** are drafts. Replace any you don't like.
-- **Value curve by species** (sum of all 9 printed values): Indentured 20, Murmur 17, Tidebound 22, Sepsis 27, Gorrak 26, Chronoliths 25.
+- **Value curve by species** (sum of all 9 printed values): Indentured 20, Murmur 17, Tidebound 23, Sepsis 27, Gorrak 27, Chronoliths 23.
 
 ### 🎯 Path to 10 per species
 | Species | Sub-faction | How it reaches 10 |

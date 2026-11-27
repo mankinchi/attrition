@@ -1,7 +1,7 @@
 import { CARDS, SPECIES } from '@attrition/engine'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { RESULTS_DIR } from './results.ts'
-import { isLopsided } from './stats.ts'
+import { isFirstPlayerFavoured, isLaneShareLopsided, isLopsided } from './stats.ts'
 import TUNED_WEIGHTS from './tuned-weights.json' with { type: 'json' }
 
 type Rate = { key: string; games: number; winRate: number }
@@ -24,7 +24,7 @@ type RunFile = {
 			firstPlayerWinRate: number
 			laneWinsPerGame: number
 			firstPlayerLaneWinShare: number
-			banners: Rate[]
+			laneShares: Rate[]
 		}[]
 		cards: {
 			id: string
@@ -163,20 +163,24 @@ writeRows(
 		{
 			battlefield: battlefield.name,
 			subject: 'First player',
+			measure: 'games won',
 			winRate: battlefield.firstPlayerWinRate,
 			games: battlefield.games,
 			laneWinsPerGame: battlefield.laneWinsPerGame,
 			firstPlayerLaneWinShare: battlefield.firstPlayerLaneWinShare,
-			lopsided: isLopsided(battlefield.firstPlayerWinRate),
+			lanes: null,
+			lopsided: isFirstPlayerFavoured(battlefield.firstPlayerWinRate),
 		},
-		...battlefield.banners.map((row) => ({
+		...battlefield.laneShares.map((row) => ({
 			battlefield: battlefield.name,
 			subject: getSpeciesName(row.key),
+			measure: 'contested lanes won',
 			winRate: row.winRate,
-			games: row.games,
+			games: null,
+			lanes: row.games,
 			laneWinsPerGame: null,
 			firstPlayerLaneWinShare: null,
-			lopsided: isLopsided(row.winRate),
+			lopsided: isLaneShareLopsided(row.winRate),
 		})),
 	]),
 )

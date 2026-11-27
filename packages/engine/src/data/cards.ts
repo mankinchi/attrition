@@ -7,7 +7,8 @@ export const CARDS: CardDef[] = [
 		species: 'indentured',
 		group: 'core',
 		value: 1,
-		surge: [{ kind: 'draw', count: 2 }],
+		presence: [{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownHand', every: 2, amount: 1 } }],
+		surge: [{ kind: 'draw', count: 1 }],
 	},
 	{
 		id: 'IND-C2',
@@ -221,7 +222,7 @@ export const CARDS: CardDef[] = [
 		name: 'Remora Cantor',
 		species: 'tidebound',
 		group: 'remora',
-		value: 2,
+		value: 3,
 		presence: [
 			{
 				kind: 'modifyValue',
@@ -403,7 +404,7 @@ export const CARDS: CardDef[] = [
 		name: 'Cutpurse Raider',
 		species: 'gorrak',
 		group: 'reavers',
-		value: 2,
+		value: 3,
 		surge: [{ kind: 'stealTopDeck' }],
 	},
 	{
@@ -467,7 +468,7 @@ export const CARDS: CardDef[] = [
 		name: 'Recursion Engine',
 		species: 'chronoliths',
 		group: 'echo',
-		value: 4,
+		value: 3,
 		surge: [{ kind: 'copySurge', target: { side: 'own', other: true, facing: 'up' } }],
 	},
 	{
@@ -475,7 +476,7 @@ export const CARDS: CardDef[] = [
 		name: 'Loop Warden',
 		species: 'chronoliths',
 		group: 'echo',
-		value: 3,
+		value: 2,
 		presence: [{ kind: 'onEvent', event: 'youRecall', effects: [{ kind: 'draw', count: 1 }] }],
 	},
 	{

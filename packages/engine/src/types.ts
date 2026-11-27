@@ -53,7 +53,7 @@ export type Effect =
 export type ValueAmount =
 	| number
 	| { per: 'cardsUnderSelf'; amount: number }
-	| { per: 'ownScrap'; every: number; amount: number }
+	| { per: 'ownScrap' | 'ownHand'; every: number; amount: number }
 
 export type LaneTotalCount = 'ownStackCards' | 'faceDownInLane'
 

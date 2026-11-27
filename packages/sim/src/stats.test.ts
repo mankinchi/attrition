@@ -8,8 +8,8 @@ const RECORD: GameRecord = {
 	firstPlayer: 0,
 	battlefields: [],
 	decks: [
-		{ species: [], subfactions: {}, banners: [] },
-		{ species: [], subfactions: {}, banners: [] },
+		{ species: [], subfactions: {} },
+		{ species: [], subfactions: {} },
 	],
 	plays: [],
 	laneWins: [],
@@ -38,8 +38,8 @@ describe('summarise', () => {
 					...RECORD,
 					winner: 'draw',
 					decks: [
-						{ species: ['sepsis'], subfactions: { sepsis: 'pyre' }, banners: [] },
-						{ species: [], subfactions: {}, banners: [] },
+						{ species: ['sepsis'], subfactions: { sepsis: 'pyre' } },
+						{ species: [], subfactions: {} },
 					],
 				},
 			]).subfactions,
@@ -55,8 +55,8 @@ describe('summarise', () => {
 					...RECORD,
 					winner: 0,
 					decks: [
-						{ species: ['sepsis'], subfactions: { sepsis: 'pyre' }, banners: [] },
-						{ species: ['gorrak'], subfactions: { gorrak: 'breakers' }, banners: [] },
+						{ species: ['sepsis'], subfactions: { sepsis: 'pyre' } },
+						{ species: ['gorrak'], subfactions: { gorrak: 'breakers' } },
 					],
 				},
 			]).speciesMatchups,
@@ -71,7 +71,6 @@ describe('summarise', () => {
 		const opposingDeck: GameRecord['decks'][number] = {
 			species: ['indentured', 'tidebound', 'chronoliths'],
 			subfactions: { indentured: 'syndics', tidebound: 'herd', chronoliths: 'echo' },
-			banners: [],
 		}
 
 		expect(
@@ -83,7 +82,6 @@ describe('summarise', () => {
 						{
 							species: ['murmur', 'gorrak', 'sepsis'],
 							subfactions: { murmur: 'sleepers', gorrak: 'breakers', sepsis: 'pyre' },
-							banners: [],
 						},
 						opposingDeck,
 					],
@@ -95,7 +93,6 @@ describe('summarise', () => {
 						{
 							species: ['murmur', 'gorrak', 'sepsis'],
 							subfactions: { murmur: 'contagion', gorrak: 'reavers', sepsis: 'synod' },
-							banners: [],
 						},
 						opposingDeck,
 					],
@@ -118,24 +115,24 @@ describe('summarise', () => {
 		).toMatchObject({ games: 2, firstPlayerWinRate: 0.5 })
 	})
 
-	it('returns the win rate of each species whose Banner sits on the battlefield', () => {
+	it('returns the share of contested lanes each Banner species won on the battlefield', () => {
 		expect.hasAssertions()
 
 		expect(
 			summarise([
 				{
 					...RECORD,
-					winner: 1,
 					battlefields: ['BF-01', 'BF-02', 'BF-03'],
-					decks: [
-						{ species: [], subfactions: {}, banners: ['sepsis', 'murmur', 'gorrak'] },
-						{ species: [], subfactions: {}, banners: ['tidebound', 'indentured', 'chronoliths'] },
+					laneWins: [
+						{ species: 'murmur', opposingSpecies: 'gorrak', player: 0, lane: 1, kind: 'claim', turnsSinceClear: 9 },
+						{ species: 'murmur', opposingSpecies: 'gorrak', player: 0, lane: 1, kind: 'claim', turnsSinceClear: 9 },
+						{ species: 'gorrak', opposingSpecies: 'murmur', player: 1, lane: 1, kind: 'claim', turnsSinceClear: 9 },
 					],
 				},
-			]).battlefields.find((row) => row.id === 'BF-02')?.banners,
+			]).battlefields.find((row) => row.id === 'BF-02')?.laneShares,
 		).toStrictEqual([
-			{ key: 'indentured', games: 1, winRate: 1 },
-			{ key: 'murmur', games: 1, winRate: 0 },
+			{ key: 'murmur', games: 3, winRate: 2 / 3 },
+			{ key: 'gorrak', games: 3, winRate: 1 / 3 },
 		])
 	})
 
@@ -148,8 +145,8 @@ describe('summarise', () => {
 					...RECORD,
 					battlefields: ['BF-01', 'BF-02', 'BF-03'],
 					laneWins: [
-						{ species: 'gorrak', player: 1, lane: 2, kind: 'claim', turnsSinceClear: 9 },
-						{ species: 'sepsis', player: 0, lane: 2, kind: 'claim', turnsSinceClear: 9 },
+						{ species: 'gorrak', opposingSpecies: 'sepsis', player: 1, lane: 2, kind: 'claim', turnsSinceClear: 9 },
+						{ species: 'sepsis', opposingSpecies: 'gorrak', player: 0, lane: 2, kind: 'claim', turnsSinceClear: 9 },
 					],
 				},
 			]).battlefields.find((row) => row.id === 'BF-03')?.laneWinsPerGame,
@@ -166,9 +163,9 @@ describe('summarise', () => {
 					firstPlayer: 1,
 					battlefields: ['BF-01', 'BF-02', 'BF-03'],
 					laneWins: [
-						{ species: 'gorrak', player: 1, lane: 2, kind: 'claim', turnsSinceClear: 9 },
-						{ species: 'sepsis', player: 0, lane: 2, kind: 'claim', turnsSinceClear: 9 },
-						{ species: 'gorrak', player: 1, lane: 2, kind: 'claim', turnsSinceClear: 9 },
+						{ species: 'gorrak', opposingSpecies: 'sepsis', player: 1, lane: 2, kind: 'claim', turnsSinceClear: 9 },
+						{ species: 'sepsis', opposingSpecies: 'gorrak', player: 0, lane: 2, kind: 'claim', turnsSinceClear: 9 },
+						{ species: 'gorrak', opposingSpecies: 'sepsis', player: 1, lane: 2, kind: 'claim', turnsSinceClear: 9 },
 					],
 				},
 			]).battlefields.find((row) => row.id === 'BF-03')?.firstPlayerLaneWinShare,
@@ -183,8 +180,8 @@ describe('summarise', () => {
 				{
 					...RECORD,
 					decks: [
-						{ species: ['indentured'], subfactions: { indentured: 'syndics' }, banners: [] },
-						{ species: [], subfactions: {}, banners: [] },
+						{ species: ['indentured'], subfactions: { indentured: 'syndics' } },
+						{ species: [], subfactions: {} },
 					],
 					plays: [
 						{ player: 0, defId: 'IND-C1', faceUp: true },
@@ -198,8 +195,8 @@ describe('summarise', () => {
 	it('returns the win rate of decks that played the card face-up, ignoring face-down and opposing plays', () => {
 		expect.hasAssertions()
 		const decks: GameRecord['decks'] = [
-			{ species: ['indentured'], subfactions: { indentured: 'syndics' }, banners: [] },
-			{ species: ['indentured'], subfactions: { indentured: 'syndics' }, banners: [] },
+			{ species: ['indentured'], subfactions: { indentured: 'syndics' } },
+			{ species: ['indentured'], subfactions: { indentured: 'syndics' } },
 		]
 
 		expect(
@@ -218,7 +215,16 @@ describe('summarise', () => {
 			summarise([
 				{
 					...RECORD,
-					laneWins: [{ species: 'tidebound', player: 0, lane: 0, kind: 'breach', turnsSinceClear: 12 }],
+					laneWins: [
+						{
+							species: 'tidebound',
+							opposingSpecies: 'murmur',
+							player: 0,
+							lane: 0,
+							kind: 'breach',
+							turnsSinceClear: 12,
+						},
+					],
 				},
 			]).laneWinsBySpecies,
 		).toStrictEqual([{ species: 'tidebound', winsPerGame: 1, breachShare: 1, turnsPerWin: 12 }])
