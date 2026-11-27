@@ -55,6 +55,5 @@ export const cloneState = (state: GameState): GameState => ({
 		trigger.kind === 'ability' ? { ...trigger, ctx: cloneContext(trigger.ctx) } : { ...trigger },
 	),
 	pending: state.pending && { ...state.pending, resume: state.pending.resume && cloneWorkItem(state.pending.resume) },
-	surgesThisTurn: [...state.surgesThisTurn],
 	events: [...state.events],
 })

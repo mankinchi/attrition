@@ -11,14 +11,7 @@ import {
 } from './board.ts'
 import { BATTLEFIELDS } from './data/battlefields.ts'
 import { CARDS } from './data/cards.ts'
-import {
-	DRAFT_ORDER,
-	HAND_SIZE,
-	RESOLUTION_LIMIT,
-	STARTING_HAND,
-	SURGES_PER_CARD_PER_TURN,
-	TURN_CAP,
-} from './data/rules.ts'
+import { DRAFT_ORDER, HAND_SIZE, RESOLUTION_LIMIT, STARTING_HAND, TURN_CAP } from './data/rules.ts'
 import { SPECIES } from './data/species.ts'
 import { cloneState } from './clone.ts'
 import { askQuestion, runEffect } from './effects.ts'
@@ -323,7 +316,6 @@ const runStep = (state: GameState, step: Step): 'done' | 'waiting' => {
 			}
 			state.turn += 1
 			state.active = getOpponent(active)
-			state.surgesThisTurn = []
 			state.events.push({ kind: 'turnStart', player: state.active, data: { turn: state.turn } })
 			state.steps.unshift({ kind: 'laneCheck' })
 			return 'done'
@@ -346,13 +338,11 @@ export const continueGame = (state: GameState) => {
 				} else {
 					const location = findOnField(state, trigger.uid)
 					const exposed = location && isExposed(state, location)
-					const timesResolved = state.surgesThisTurn.filter((uid) => uid === trigger.uid).length
-					if (exposed && timesResolved < SURGES_PER_CARD_PER_TURN) {
-						state.surgesThisTurn.push(trigger.uid)
+					if (exposed) {
 						state.events.push({ kind: 'surge', player: location.side, data: { uid: trigger.uid } })
 						pushEffects(state, getDef(state, trigger.uid).surge ?? [], getContextForLocation(location))
 					} else {
-						state.events.push({ kind: 'fizzle', data: { uid: trigger.uid, ...(exposed ? { reason: 'limit' } : {}) } })
+						state.events.push({ kind: 'fizzle', data: { uid: trigger.uid } })
 					}
 				}
 			} else {
@@ -388,7 +378,6 @@ export const createGame = ({ seed, loadout }: GameConfig) => {
 		queue: [],
 		pending: null,
 		resolutions: 0,
-		surgesThisTurn: [],
 		winner: null,
 		events: [],
 	}

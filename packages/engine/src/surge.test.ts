@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { addToDeck, addToField, addToHand, beginTurn, choose, createTestGame, isLane, isPlayOf } from './testing.ts'
+import {
+	addToDeck,
+	addToField,
+	addToHand,
+	beginTurn,
+	choose,
+	createTestGame,
+	isCard,
+	isLane,
+	isPlayOf,
+} from './testing.ts'
 
 describe('applyAction', () => {
 	describe('Surge on play', () => {
@@ -53,34 +63,36 @@ describe('applyAction', () => {
 		it('fires the uncovered card after the Surge that shifted its cover away finishes', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[1].banners = ['sepsis', 'gorrak', 'drowned']
 			const uncovered = addToField(state, 1, 0, 'IND-C1')
-			addToField(state, 1, 0, 'GOR-C2')
+			const cover = addToField(state, 1, 0, 'GOR-C2')
 			addToDeck(state, 1, 'GOR-C2')
 			addToDeck(state, 1, 'GOR-C2')
-			const sentinel = addToHand(state, 1, 'CHR-C2')
+			const herald = addToHand(state, 1, 'DRC-H3')
 			beginTurn(state, 1)
 
-			const afterPlay = choose(state, isPlayOf(sentinel, 2))
-			const afterShift = choose(afterPlay, isLane(2))
+			const afterPlay = choose(state, isPlayOf(herald, 2))
+			const afterShift = choose(choose(afterPlay, isCard(cover)), isLane(2))
 
 			expect(
 				[...afterPlay.events, ...afterShift.events]
 					.filter((event) => event.kind === 'surge')
 					.map((event) => event.data?.uid),
-			).toStrictEqual([sentinel, uncovered])
+			).toStrictEqual([herald, uncovered])
 		})
 
 		it('covers the shifting card when its Surge moves a card onto its own stack', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[1].banners = ['sepsis', 'gorrak', 'drowned']
 			addToField(state, 1, 0, 'IND-C1')
 			const cover = addToField(state, 1, 0, 'GOR-C2')
-			const sentinel = addToHand(state, 1, 'CHR-C2')
+			const herald = addToHand(state, 1, 'DRC-H3')
 			beginTurn(state, 1)
 
-			const next = choose(choose(state, isPlayOf(sentinel, 2)), isLane(2))
+			const next = choose(choose(choose(state, isPlayOf(herald, 2)), isCard(cover)), isLane(2))
 
-			expect(next.lanes[2]?.stacks[1].map((card) => card.uid)).toStrictEqual([sentinel, cover])
+			expect(next.lanes[2]?.stacks[1].map((card) => card.uid)).toStrictEqual([herald, cover])
 		})
 	})
 
@@ -117,31 +129,6 @@ describe('applyAction', () => {
 			beginTurn(state, 0)
 
 			expect(choose(state, isPlayOf(wake, 1)).players[0].hand).toHaveLength(1)
-		})
-	})
-
-	describe('per-turn limit', () => {
-		it('skips a Surge that already resolved twice this turn', () => {
-			expect.hasAssertions()
-			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
-			state.players[0].banners = ['unbound', 'murmur', 'tidebound']
-			addToDeck(state, 0, 'GOR-C2')
-			addToDeck(state, 0, 'GOR-C2')
-			const prime = addToHand(state, 0, 'UNB-M3')
-			beginTurn(state, 0)
-			state.surgesThisTurn = [prime, prime]
-
-			expect(choose(state, isPlayOf(prime, 0)).players[0].hand).toStrictEqual([])
-		})
-
-		it('clears the Surge count when the turn passes', () => {
-			expect.hasAssertions()
-			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
-			const filler = addToHand(state, 0, 'GOR-C2')
-			beginTurn(state, 0)
-			state.surgesThisTurn = ['t-any']
-
-			expect(choose(state, isPlayOf(filler, 0, false)).surgesThisTurn).toStrictEqual([])
 		})
 	})
 })

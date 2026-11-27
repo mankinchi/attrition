@@ -71,11 +71,6 @@ export const askQuestion = (state: GameState, item: WorkItem | null, question: Q
 	return null
 }
 
-const isCopier = (state: GameState, uid: string) =>
-	getDef(state, uid).surge?.some(
-		(effect) => effect.kind === 'copySurge' || (effect.kind === 'recall' && effect.resolveSurge),
-	) ?? false
-
 const toCardOptions = (uids: string[]): Option[] => uids.map((uid) => ({ kind: 'card', uid }))
 
 const toUids = (options: Option[]) => options.flatMap((option) => (option.kind === 'card' ? [option.uid] : []))
@@ -443,10 +438,7 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			return
 		}
 		case 'recall': {
-			const targets = findTargets(state, effect.target, ctx).filter(
-				(target) => !effect.resolveSurge || !isCopier(state, target.uid),
-			)
-			const target = pickTarget(state, item, targets, false)
+			const target = pickTarget(state, item, findTargets(state, effect.target, ctx), false)
 			if (!target) return
 			const listeners = collectListeners(state, 'youRecall', (owner) => owner.side === ctx.controller)
 			takeFromField(state, target, listeners)
@@ -464,9 +456,7 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			return
 		}
 		case 'copySurge': {
-			const targets = findTargets(state, effect.target, ctx).filter(
-				(target) => getDef(state, target.uid).surge && !isCopier(state, target.uid),
-			)
+			const targets = findTargets(state, effect.target, ctx).filter((target) => getDef(state, target.uid).surge)
 			const target = pickTarget(state, item, targets, false)
 			if (!target) return
 			pushEffects(

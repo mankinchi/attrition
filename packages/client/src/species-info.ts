@@ -45,7 +45,7 @@ export const SPECIES_INFO: Record<SpeciesId, SpeciesInfo> = {
 	},
 	chronoliths: {
 		tagline: 'We have already lost. We are here to change that.',
-		summary: 'Crystal minds outside time. Information, deck order, moving cards and Banners.',
+		summary: 'Crystal minds outside time. Information, deck order and replaying Surges.',
 		subfactions: {
 			echo: 'Recall cards and replay them to fire their Surges again.',
 			prophecy: 'Look at deck tops and hidden cards; reorder fate.',

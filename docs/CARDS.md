@@ -154,13 +154,13 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ## 💎 The Chronoliths: crystal minds living through time out of order
 *"We have already lost. We are here to change that."*
 **Values:** mid (1–4). Their strength is knowing, not mass.
-**Owns:** information, deck order, Recall and replay. Also moving cards and Banners for now.
+**Owns:** information, deck order, Recall and replay.
 
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | CHR-C1 | Shard Seer | 2 | — | Look at the top 3 cards of your deck. You may play a Chronolith card from among them face-up. Put the rest back in any order. | — |
-| CHR-C2 | Refracted Sentinel | 2 | — | Shift another of your cards. | — |
+| CHR-C2 | Refracted Sentinel | 2 | — | Look at the top card of your deck. You may put it into your scrap. Draw 1. | — |
 | CHR-C3 | Prism Arbiter | 3 | Your other face-up Chronolith cards in this lane get +1. | Realign two of your Banners. | — |
 
 ### Echo Lattice: again, and again
@@ -252,7 +252,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Face-Takers: wear the enemy's face
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| WEA-F1 | Face-Taker | 3 | — | Resolve the Surge of an opposing face-up card as if it were this card's. | — |
+| WEA-F1 | Face-Taker | 3 | — | Resolve the Surge of an opposing face-up card of another species as if it were this card's. | — |
 | WEA-F2 | Mirror Flesh | 3 | This card gets a bonus equal to the printed value of the opposing uncovered face-up card in this lane. | — | — |
 | WEA-F3 | Skin-Swap | 2 | — | Swap this card with the opposing uncovered card in this lane. Each of you takes the other's card, and this card goes face-down. | — |
 
@@ -299,7 +299,7 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 | Sepsis | Pyre-Mendicants | Ossuary Saint at 6; destroying your own cards refills your hand to replay. |
 | Sepsis | Carrion Synod | Recursion replays cards from scrap for free; Grave-Picker grows with the scrap pile. |
 | Gorrak | both | Solid mid values (3–4) plus stealing. |
-| Chronoliths | both | Prism Arbiter lifts other Chronoliths by +1; Shard Seer plays a Chronolith from the deck for free; Shift concentrates cards from other lanes into one. |
+| Chronoliths | both | Prism Arbiter lifts other Chronoliths by +1; Shard Seer plays a Chronolith from the deck for free; Refracted Sentinel filters the deck. |
 
 ⚠️ Weakest paths: Murmur and Chronoliths each lean on a single core card (Hollow-Eyed Host, Prism Arbiter). The sim will report turns-to-10 per species to confirm.
 

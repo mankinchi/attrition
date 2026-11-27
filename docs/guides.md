@@ -158,13 +158,11 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 - **One thing at a time.** An action, or a single effect, resolves fully before anything else.
 - **A Surge that has started always finishes**, even if its card becomes covered or face-down partway through.
 - **Trigger queue.** Surges and event effects caused during a resolution go into a first-in, first-out queue. When several are caused at the same moment, they enter in this order: active player's first; within a player, lanes left to right, then stacks bottom to top.
-- **Twice per turn:** a card's Surge resolves at most twice per turn. A further queued Surge of that card fizzles.
 - **Re-check before resolving.** When a queued **Surge** reaches the front, it resolves only if its card is still exposed. Otherwise it fizzles. Queued event effects resolve regardless.
 - **Slot activity is continuous.** A Presence or Stance turns on or off the instant the card's state changes, including partway through another effect.
 - **Choices** are made by the controller of the effect when it resolves, unless the text names another player.
 - **"May"** is optional. Everything else is mandatory: do as much as possible. If no legal target exists, that part does nothing.
 - **Partial impossibility:** "Discard 1, then draw 2" with an empty hand still draws 2, unless the text says "if you do".
-- **No copying a copier:** an effect that resolves another card's Surge can't pick a card whose Surge itself resolves another card's Surge.
 - **Loop guard:** at most 100 effect resolutions per step **[engine safeguard]**. Beyond that, the remaining effects and queue are dropped.
 
 **Worked example.** Card A (face-up, with a Surge) is covered by card X. B is played face-up in another lane. B's Surge shifts X onto B's stack.

@@ -438,7 +438,7 @@ export const CARDS: CardDef[] = [
 		species: 'chronoliths',
 		group: 'core',
 		value: 2,
-		surge: [{ kind: 'shift', target: { side: 'own', other: true } }],
+		surge: [{ kind: 'millTopOptional' }, { kind: 'draw', count: 1 }],
 	},
 	{
 		id: 'CHR-C3',
@@ -696,7 +696,7 @@ export const CARDS: CardDef[] = [
 		species: 'wearers',
 		group: 'faces',
 		value: 3,
-		surge: [{ kind: 'copySurge', target: { side: 'opposing', facing: 'up' }, asOwn: true }],
+		surge: [{ kind: 'copySurge', target: { side: 'opposing', facing: 'up', species: 'other' }, asOwn: true }],
 	},
 	{
 		id: 'WEA-F2',

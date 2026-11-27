@@ -412,25 +412,16 @@ describe('applyAction', () => {
 	})
 
 	describe('copying an opposing Surge', () => {
-		it('leaves an opposing Echo Fragment alone when Face-Taker looks for a Surge to resolve', () => {
+		it('skips an opposing Wearer when Face-Taker looks for a Surge to resolve', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
 			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
-			const echo = addToField(state, 1, 0, 'CHR-E1')
+			addToField(state, 1, 0, 'WEA-C3')
+			addToDeck(state, 0, 'GOR-C2')
 			const taker = addToHand(state, 0, 'WEA-F1')
 			beginTurn(state, 0)
 
-			expect(choose(state, isPlayOf(taker, 0)).lanes[0]?.stacks[1]).toStrictEqual([{ uid: echo, faceUp: true }])
-		})
-
-		it('keeps Recursion Engine on the field when Echo Fragment looks for a card to recall', () => {
-			expect.hasAssertions()
-			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
-			const engine = addToField(state, 1, 1, 'CHR-E2')
-			const echo = addToHand(state, 1, 'CHR-E1')
-			beginTurn(state, 1)
-
-			expect(choose(state, isPlayOf(echo, 2)).lanes[1]?.stacks[1]).toStrictEqual([{ uid: engine, faceUp: true }])
+			expect(choose(state, isPlayOf(taker, 0)).players[0].hand).toStrictEqual([])
 		})
 
 		it('draws for you when Face-Taker resolves an opposing draw Surge', () => {

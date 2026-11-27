@@ -52,8 +52,6 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 		case 'surge':
 			return `${nameCard({ uid: String(data.uid) }, context)} surges.`
 		case 'fizzle':
-			if (data.reason === 'limit')
-				return `${nameCard({ uid: String(data.uid) }, context)} already surged twice this turn.`
 			return `${nameCard({ uid: String(data.uid) }, context)} is covered before its Surge resolves.`
 		case 'destroy':
 			return `${nameCard(data.card as CardRef, context)} is destroyed.`
