@@ -2,7 +2,16 @@ export type PlayerId = 0 | 1
 export type LaneIndex = 0 | 1 | 2
 export type Facing = 'up' | 'down'
 
-export type SpeciesId = 'indentured' | 'murmur' | 'tidebound' | 'sepsis' | 'gorrak' | 'chronoliths'
+export type SpeciesId =
+	| 'indentured'
+	| 'murmur'
+	| 'tidebound'
+	| 'sepsis'
+	| 'gorrak'
+	| 'chronoliths'
+	| 'unbound'
+	| 'drowned'
+	| 'wearers'
 
 export type SpeciesDef = {
 	id: SpeciesId
@@ -16,18 +25,22 @@ export type CardFilter = {
 	reach?: 'uncovered' | 'any'
 	facing?: Facing
 	other?: boolean
-	sameSpecies?: boolean
+	species?: 'same' | 'other'
 	printedMax?: number
 	maxValue?: number | 'lastValue'
 }
 
-export type Condition = { kind: 'selfCovered' } | { kind: 'handAtMost'; count: number } | { kind: 'aheadInLane' }
+export type Condition =
+	| { kind: 'selfCovered' }
+	| { kind: 'handAtMost'; count: number }
+	| { kind: 'aheadInLane' }
+	| { kind: 'speciesFaceUpAtLeast'; count: number }
 
 export type Effect =
 	| { kind: 'draw'; count: number; condition?: Condition }
 	| { kind: 'discard'; count: number; discarder: 'self' | 'opponent' }
 	| { kind: 'discardThenDraw'; max: number; bonus: number }
-	| { kind: 'playFromHand'; facing: Facing; optional: boolean }
+	| { kind: 'playFromHand'; facing: Facing; optional: boolean; species?: 'same' | 'other' }
 	| { kind: 'playFromScrap'; facing: Facing; printedMax: number }
 	| { kind: 'scrapToHand' }
 	| { kind: 'destroy'; target: CardFilter; optional?: boolean; andThen?: Effect[]; otherwise?: Effect[] }
@@ -40,11 +53,13 @@ export type Effect =
 	| { kind: 'stealTopDeck' }
 	| { kind: 'stealFromHandThenGive' }
 	| { kind: 'stealFromField'; target: CardFilter }
-	| { kind: 'playFromDeckTop'; look: number; sameSpecies: boolean }
-	| { kind: 'shift'; target: CardFilter }
-	| { kind: 'realign' }
+	| { kind: 'playFromDeckTop'; look: number; species?: 'same' }
+	| { kind: 'shift'; target: CardFilter | 'self'; optional?: boolean }
+	| { kind: 'collapse' }
+	| { kind: 'swapWithOpposing' }
+	| { kind: 'realign'; whose?: 'opposing' }
 	| { kind: 'recall'; target: CardFilter; resolveSurge?: boolean }
-	| { kind: 'copySurge'; target: CardFilter }
+	| { kind: 'copySurge'; target: CardFilter; asOwn?: boolean }
 	| { kind: 'lookAt'; target: CardFilter }
 	| { kind: 'lookHandShuffleOne' }
 	| { kind: 'lookOpponentHand' }
@@ -53,9 +68,12 @@ export type Effect =
 export type ValueAmount =
 	| number
 	| { per: 'cardsUnderSelf'; amount: number }
-	| { per: 'ownScrap' | 'ownHand'; every: number; amount: number }
+	| { per: 'opposingUncoveredPrinted' }
+	| { per: ValueCount; every: number; amount: number }
 
-export type LaneTotalCount = 'ownStackCards' | 'faceDownInLane'
+export type ValueCount = 'ownScrap' | 'ownHand' | 'otherOwnSpeciesFaceUp' | 'faceUpNonSpeciesInStack' | 'emptyOwnLanes'
+
+export type LaneTotalCount = 'ownStackCards' | 'faceDownInLane' | 'ownSpeciesFaceUp'
 
 export type GameEventTrigger =
 	| 'ownFaceDownFlippedUp'
@@ -63,6 +81,7 @@ export type GameEventTrigger =
 	| 'opponentDiscards'
 	| 'youWinLane'
 	| 'youRecall'
+	| 'youShift'
 	| 'selfCovered'
 	| 'selfDestroyed'
 
@@ -72,6 +91,7 @@ export type Ability =
 	| { kind: 'laneTotal'; count: LaneTotalCount; every: number; amount: number }
 	| { kind: 'protect'; applies: 'self' | 'ownCoveredInLane' }
 	| { kind: 'forbidOpposingFaceDown' }
+	| { kind: 'allowFaceUpOthers' }
 	| { kind: 'resupplyBonus'; amount: number }
 	| { kind: 'seeTopOfDeck' }
 	| { kind: 'timed'; timing: 'startOfTurn' | 'endOfTurn'; effects: Effect[]; condition?: Condition }
@@ -216,6 +236,7 @@ export type GameState = {
 	queue: QueuedTrigger[]
 	pending: Choice | null
 	resolutions: number
+	surgesThisTurn: string[]
 	winner: PlayerId | 'draw' | null
 	events: GameEvent[]
 }

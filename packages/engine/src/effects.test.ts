@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { addToDeck, addToField, addToHand, beginTurn, choose, createTestGame, isCard, isPlayOf } from './testing.ts'
+import {
+	addToDeck,
+	addToField,
+	addToHand,
+	beginTurn,
+	choose,
+	createTestGame,
+	isCard,
+	isLane,
+	isPlayOf,
+} from './testing.ts'
 
 describe('applyAction', () => {
 	describe('reach', () => {
@@ -234,6 +244,233 @@ describe('applyAction', () => {
 			beginTurn(state, 1)
 
 			expect(choose(state, isPlayOf(barge, 1)).players[1].hand).toStrictEqual([hidden])
+		})
+	})
+
+	describe('playing a card of the same or another species', () => {
+		it('offers only Unbound cards from hand with Fork Daemon', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['unbound', 'murmur', 'tidebound']
+			const node = addToHand(state, 0, 'UNB-S1')
+			addToHand(state, 0, 'GOR-C2')
+			const daemon = addToHand(state, 0, 'UNB-C2')
+			beginTurn(state, 0)
+
+			expect(
+				choose(state, isPlayOf(daemon, 0)).pending?.options.map((option) => option.kind === 'play' && option.uid),
+			).toStrictEqual([node])
+		})
+
+		it('offers only cards that aren’t Wearers from hand with Hollow Puppeteer', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
+			addToHand(state, 0, 'WEA-C1')
+			const whisper = addToHand(state, 0, 'MUR-C2')
+			const puppeteer = addToHand(state, 0, 'WEA-T3')
+			beginTurn(state, 0)
+
+			expect(
+				choose(state, isPlayOf(puppeteer, 0)).pending?.options.map((option) => option.kind === 'play' && option.uid),
+			).toStrictEqual([whisper])
+		})
+	})
+
+	describe('species count', () => {
+		it('draws at the end of the turn with Root Directive when three Unbound cards are face-up', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'UNB-C3')
+			addToField(state, 0, 1, 'UNB-S1')
+			addToField(state, 0, 2, 'UNB-S2')
+			const drawn = addToDeck(state, 0, 'GOR-C2')
+			const filler = addToHand(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(filler, 1, false)).players[0].hand).toStrictEqual([drawn])
+		})
+	})
+
+	describe('hosted plays', () => {
+		it('lets a card of another species be played face-up in the lane with Mimic Host', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 2, 'WEA-C2')
+			const brute = addToHand(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+
+			expect(state.pending?.options.some(isPlayOf(brute, 2))).toBe(true)
+		})
+
+		it('keeps a Wearer off a lane without its Banner despite Mimic Host', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 2, 'WEA-C2')
+			const face = addToHand(state, 0, 'WEA-C1')
+			beginTurn(state, 0)
+
+			expect(state.pending?.options.some(isPlayOf(face, 2))).toBe(false)
+		})
+	})
+
+	describe('shift', () => {
+		it('moves Drift Pilgrim to the chosen lane', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['drowned', 'murmur', 'tidebound']
+			const pilgrim = addToHand(state, 0, 'DRC-C1')
+			beginTurn(state, 0)
+
+			expect(choose(choose(state, isPlayOf(pilgrim, 0)), isLane(2)).lanes[2]?.stacks[0]).toStrictEqual([
+				{ uid: pilgrim, faceUp: true },
+			])
+		})
+
+		it('fires the Surge of the face-up card left uncovered when Drift Pilgrim moves away', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['drowned', 'murmur', 'tidebound']
+			addToField(state, 0, 0, 'UNB-M3')
+			addToDeck(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			const pilgrim = addToHand(state, 0, 'DRC-C1')
+			beginTurn(state, 0)
+
+			expect(choose(choose(state, isPlayOf(pilgrim, 0)), isLane(2)).players[0].hand).toHaveLength(2)
+		})
+
+		it('draws with Choir of the Rim when you Shift a card', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['drowned', 'murmur', 'tidebound']
+			addToField(state, 0, 1, 'DRC-C3')
+			const drawn = addToDeck(state, 0, 'GOR-C2')
+			const pilgrim = addToHand(state, 0, 'DRC-C1')
+			beginTurn(state, 0)
+
+			expect(choose(choose(state, isPlayOf(pilgrim, 0)), isLane(2)).players[0].hand).toStrictEqual([drawn])
+		})
+
+		it('moves an opposing card to another opposing lane with Undertow', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['drowned', 'murmur', 'tidebound']
+			const brute = addToField(state, 1, 0, 'GOR-C2')
+			const undertow = addToHand(state, 0, 'DRC-H1')
+			beginTurn(state, 0)
+
+			expect(choose(choose(state, isPlayOf(undertow, 0)), isLane(2)).lanes[2]?.stacks[1]).toStrictEqual([
+				{ uid: brute, faceUp: true },
+			])
+		})
+	})
+
+	describe('realign', () => {
+		it('swaps two of the opponent’s Banners with Pull of the Abyss', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['drowned', 'murmur', 'tidebound']
+			const pull = addToHand(state, 0, 'DRC-H2')
+			beginTurn(state, 0)
+
+			expect(choose(choose(state, isPlayOf(pull, 0)), isLane(0), isLane(1)).players[1].banners).toStrictEqual([
+				'gorrak',
+				'sepsis',
+				'chronoliths',
+			])
+		})
+	})
+
+	describe('collapse', () => {
+		it('moves your cards from another lane under the stack with Collapse Rite', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['drowned', 'murmur', 'tidebound']
+			const bottom = addToField(state, 0, 1, 'GOR-C2', false)
+			const top = addToField(state, 0, 1, 'GOR-C2')
+			const rite = addToHand(state, 0, 'DRC-G1')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(rite, 0)).lanes[0]?.stacks[0]).toStrictEqual([
+				{ uid: bottom, faceUp: false },
+				{ uid: top, faceUp: true },
+				{ uid: rite, faceUp: true },
+			])
+		})
+
+		it('leaves a Trench Line lane in place with Collapse Rite', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-01', 'BF-07'])
+			state.players[0].banners = ['drowned', 'murmur', 'tidebound']
+			addToField(state, 0, 1, 'GOR-C2')
+			const rite = addToHand(state, 0, 'DRC-G1')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(rite, 0)).lanes[1]?.stacks[0]).toHaveLength(1)
+		})
+	})
+
+	describe('copying an opposing Surge', () => {
+		it('leaves an opposing Echo Fragment alone when Face-Taker looks for a Surge to resolve', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
+			const echo = addToField(state, 1, 0, 'CHR-E1')
+			const taker = addToHand(state, 0, 'WEA-F1')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(taker, 0)).lanes[0]?.stacks[1]).toStrictEqual([{ uid: echo, faceUp: true }])
+		})
+
+		it('keeps Recursion Engine on the field when Echo Fragment looks for a card to recall', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			const engine = addToField(state, 1, 1, 'CHR-E2')
+			const echo = addToHand(state, 1, 'CHR-E1')
+			beginTurn(state, 1)
+
+			expect(choose(state, isPlayOf(echo, 2)).lanes[1]?.stacks[1]).toStrictEqual([{ uid: engine, faceUp: true }])
+		})
+
+		it('draws for you when Face-Taker resolves an opposing draw Surge', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
+			addToField(state, 1, 0, 'UNB-M3')
+			addToDeck(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			const taker = addToHand(state, 0, 'WEA-F1')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(taker, 0)).players[0].hand).toHaveLength(2)
+		})
+	})
+
+	describe('swap', () => {
+		it('puts the opposing uncovered card on your stack and Skin-Swap face-down on theirs', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
+			const brute = addToField(state, 1, 0, 'GOR-C2')
+			const swap = addToHand(state, 0, 'WEA-F3')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(swap, 0)).lanes[0]?.stacks).toStrictEqual([
+				[{ uid: brute, faceUp: true }],
+				[{ uid: swap, faceUp: false }],
+			])
+		})
+
+		it('makes you the owner of the card Skin-Swap takes', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
+			const brute = addToField(state, 1, 0, 'GOR-C2')
+			const swap = addToHand(state, 0, 'WEA-F3')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(swap, 0)).cards[brute]?.owner).toBe(0)
 		})
 	})
 })

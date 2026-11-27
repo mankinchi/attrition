@@ -15,7 +15,7 @@ import {
 	matchesFilter,
 } from './board.ts'
 import { FACE_DOWN_VALUE, LANE_THRESHOLD } from './data/rules.ts'
-import type { Condition, EffectContext, GameState, LaneIndex, PlayerId } from './types.ts'
+import type { Condition, EffectContext, GameState, LaneIndex, PlayerId, SpeciesId, ValueCount } from './types.ts'
 
 const getFaceDownBase = (state: GameState, location: FieldLocation, abilities: ActiveAbility[]) => {
 	const rule = getRuleForLane(state, location.lane)
@@ -29,12 +29,40 @@ const getFaceDownBase = (state: GameState, location: FieldLocation, abilities: A
 	return Math.max(...candidates)
 }
 
+const countFaceUpOfSpecies = (state: GameState, side: PlayerId, species: SpeciesId) =>
+	listFieldCards(state).filter(
+		(location) => location.side === side && location.card.faceUp && getDef(state, location.uid).species === species,
+	).length
+
+const getCountForValueAmount = (state: GameState, per: ValueCount, owner: FieldLocation) => {
+	const ownerState = state.players[owner.side]
+	const species = getDef(state, owner.uid).species
+	switch (per) {
+		case 'ownScrap':
+			return ownerState.scrap.length
+		case 'ownHand':
+			return ownerState.hand.length
+		case 'otherOwnSpeciesFaceUp':
+			return countFaceUpOfSpecies(state, owner.side, species) - 1
+		case 'faceUpNonSpeciesInStack':
+			return getStack(state, owner.lane, owner.side).filter(
+				(card) => card.faceUp && getDef(state, card.uid).species !== species,
+			).length
+		case 'emptyOwnLanes':
+			return LANES.filter((lane) => lane !== owner.lane && getStack(state, lane, owner.side).length === 0).length
+	}
+}
+
 export const isConditionMet = (state: GameState, condition: Condition, ctx: EffectContext) => {
 	if (condition.kind === 'selfCovered') {
 		const owner = ctx.source ? findOnField(state, ctx.source) : null
 		return owner !== null && !isUncovered(state, owner)
 	}
 	if (condition.kind === 'handAtMost') return state.players[ctx.controller].hand.length <= condition.count
+	if (condition.kind === 'speciesFaceUpAtLeast') {
+		if (!ctx.source) return false
+		return countFaceUpOfSpecies(state, ctx.controller, getDef(state, ctx.source).species) >= condition.count
+	}
 	if (ctx.lane === undefined) return false
 	return getLaneTotal(state, ctx.lane, ctx.controller) > getLaneTotal(state, ctx.lane, getOpponent(ctx.controller))
 }
@@ -59,11 +87,10 @@ const getValueWith = (state: GameState, location: FieldLocation, abilities: Acti
 		const { amount } = ability
 		if (typeof amount === 'number') value += amount
 		else if (amount.per === 'cardsUnderSelf') value += amount.amount * owner.index
-		else {
-			const ownerState = state.players[owner.side]
-			const count = amount.per === 'ownScrap' ? ownerState.scrap.length : ownerState.hand.length
-			value += Math.floor(count / amount.every) * amount.amount
-		}
+		else if (amount.per === 'opposingUncoveredPrinted') {
+			const top = getStack(state, owner.lane, getOpponent(owner.side)).at(-1)
+			if (top?.faceUp) value += getDef(state, top.uid).value
+		} else value += Math.floor(getCountForValueAmount(state, amount.per, owner) / amount.every) * amount.amount
 	}
 	return Math.max(0, value)
 }
@@ -87,7 +114,9 @@ export const getLaneTotal = (
 		const count =
 			ability.count === 'ownStackCards'
 				? stack.length
-				: listFieldCards(state).filter((other) => other.lane === lane && !other.card.faceUp).length
+				: ability.count === 'ownSpeciesFaceUp'
+					? countFaceUpOfSpecies(state, side, getDef(state, owner.uid).species)
+					: listFieldCards(state).filter((other) => other.lane === lane && !other.card.faceUp).length
 		total += Math.floor(count / ability.every) * ability.amount
 	}
 	return Math.max(0, total)

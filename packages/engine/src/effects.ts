@@ -5,6 +5,7 @@ import {
 	getDef,
 	getOpponent,
 	getRuleForLane,
+	getStack,
 	isProtectedFrom,
 	LANES,
 	listActiveAbilities,
@@ -12,6 +13,7 @@ import {
 	matchesFilter,
 } from './board.ts'
 import {
+	collapseStack,
 	collectListeners,
 	describeCards,
 	destroyCard,
@@ -23,12 +25,14 @@ import {
 	peekDeck,
 	placeOnStack,
 	pushEffects,
+	queueListeners,
+	swapAcross,
 	takeFromField,
 	takeTopOfDeck,
 } from './mutations.ts'
 import { listPlays, playCard } from './plays.ts'
 import { randomInt, shuffleInPlace } from './rng.ts'
-import type { CardFilter, Choice, EffectContext, GameState, Option, WorkItem } from './types.ts'
+import type { CardFilter, Choice, EffectContext, GameState, LaneIndex, Option, WorkItem } from './types.ts'
 import { getCardValue, isConditionMet } from './values.ts'
 
 type Question = Omit<Choice, 'resume' | 'ordered' | 'revealsOptions'> & {
@@ -67,6 +71,11 @@ export const askQuestion = (state: GameState, item: WorkItem | null, question: Q
 	return null
 }
 
+const isCopier = (state: GameState, uid: string) =>
+	getDef(state, uid).surge?.some(
+		(effect) => effect.kind === 'copySurge' || (effect.kind === 'recall' && effect.resolveSurge),
+	) ?? false
+
 const toCardOptions = (uids: string[]): Option[] => uids.map((uid) => ({ kind: 'card', uid }))
 
 const toUids = (options: Option[]) => options.flatMap((option) => (option.kind === 'card' ? [option.uid] : []))
@@ -97,6 +106,8 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 	const opponent = getOpponent(ctx.controller)
 	const sourceLocation = ctx.source ? findOnField(state, ctx.source) : null
 	if (sourceLocation) ctx.lane = sourceLocation.lane
+	const allowsShift = (lane: LaneIndex) => getRuleForLane(state, lane).kind !== 'noShift'
+	const queueShiftListeners = () => queueListeners(state, 'youShift', (owner) => owner.side === ctx.controller)
 
 	switch (effect.kind) {
 		case 'draw': {
@@ -136,9 +147,14 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 		case 'playFromHand':
 		case 'playFromScrap': {
 			const zone = effect.kind === 'playFromHand' ? 'hand' : 'scrap'
-			const candidates = state.players[ctx.controller][zone].filter(
-				(uid) => effect.kind === 'playFromHand' || getDef(state, uid).value <= effect.printedMax,
-			)
+			const sourceSpecies = ctx.source ? getDef(state, ctx.source).species : null
+			const candidates = state.players[ctx.controller][zone].filter((uid) => {
+				const def = getDef(state, uid)
+				if (effect.kind === 'playFromScrap') return def.value <= effect.printedMax
+				if (effect.species === 'same') return def.species === sourceSpecies
+				if (effect.species === 'other') return def.species !== sourceSpecies
+				return true
+			})
 			const chosen = askQuestion(state, item, {
 				player: ctx.controller,
 				prompt: zone === 'hand' ? 'chooseFromHand' : 'chooseFromScrap',
@@ -302,7 +318,7 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			if (item.stage === 1) {
 				const species = ctx.source ? getDef(state, ctx.source).species : null
 				const candidates = (item.memo ?? []).filter(
-					(uid) => !effect.sameSpecies || getDef(state, uid).species === species,
+					(uid) => effect.species !== 'same' || getDef(state, uid).species === species,
 				)
 				const chosen = askQuestion(state, item, {
 					player: ctx.controller,
@@ -335,14 +351,16 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			return
 		}
 		case 'shift': {
-			const canShiftFrom = (location: FieldLocation) => getRuleForLane(state, location.lane).kind !== 'noShift'
 			const listDestinationsFor = (from: FieldLocation) =>
-				LANES.filter((lane) => lane !== from.lane && getRuleForLane(state, lane).kind !== 'noShift')
+				LANES.filter((lane) => lane !== from.lane && allowsShift(lane))
+			const isSelf = effect.target === 'self'
 			if (item.stage === 0) {
-				const targets = findTargets(state, effect.target, ctx).filter(
-					(target) => canShiftFrom(target) && listDestinationsFor(target).length > 0,
+				const candidates =
+					effect.target === 'self' ? (sourceLocation ? [sourceLocation] : []) : findTargets(state, effect.target, ctx)
+				const targets = candidates.filter(
+					(target) => allowsShift(target.lane) && listDestinationsFor(target).length > 0,
 				)
-				const target = pickTarget(state, item, targets, false)
+				const target = isSelf ? targets[0] : pickTarget(state, item, targets, effect.optional ?? false)
 				if (!target) return
 				item.memo = [target.uid]
 				item.stage = 1
@@ -353,7 +371,7 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 				player: ctx.controller,
 				prompt: 'chooseLane',
 				options: listDestinationsFor(target).map((lane) => ({ kind: 'lane', lane })),
-				min: 1,
+				min: isSelf && effect.optional ? 0 : 1,
 				max: 1,
 			})
 			const [destination] = chosen ?? []
@@ -363,6 +381,44 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 				kind: 'shift',
 				player: target.side,
 				data: { from: target.lane, to: destination.lane, index: target.index },
+			})
+			queueShiftListeners()
+			return
+		}
+		case 'collapse': {
+			if (!sourceLocation || !allowsShift(sourceLocation.lane)) return
+			const chosen = askQuestion(state, item, {
+				player: ctx.controller,
+				prompt: 'chooseLane',
+				options: LANES.filter(
+					(lane) =>
+						lane !== sourceLocation.lane && allowsShift(lane) && getStack(state, lane, sourceLocation.side).length > 0,
+				).map((lane) => ({ kind: 'lane', lane })),
+				min: 1,
+				max: 1,
+			})
+			const [from] = chosen ?? []
+			if (from?.kind !== 'lane') return
+			collapseStack(state, sourceLocation.side, from.lane, sourceLocation.lane)
+			state.events.push({
+				kind: 'collapse',
+				player: sourceLocation.side,
+				data: { from: from.lane, to: sourceLocation.lane },
+			})
+			return
+		}
+		case 'swapWithOpposing': {
+			if (!sourceLocation) return
+			const target = pickTarget(state, item, findTargets(state, { side: 'opposing', lane: 'this' }, ctx), false)
+			if (!target) return
+			swapAcross(state, sourceLocation, target)
+			state.events.push({
+				kind: 'swap',
+				player: ctx.controller,
+				data: target.card.faceUp
+					? { lane: target.lane, card: describeCards(state, [target.uid])[0] }
+					: { lane: target.lane },
+				secret: { for: ctx.controller, data: { card: describeCards(state, [target.uid])[0] } },
 			})
 			return
 		}
@@ -377,13 +433,20 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			const lanes = (chosen ?? []).flatMap((option) => (option.kind === 'lane' ? [option.lane] : []))
 			const [first, second] = lanes
 			if (first === undefined || second === undefined) return
-			const banners = state.players[ctx.controller].banners
+			const banners = state.players[effect.whose === 'opposing' ? opponent : ctx.controller].banners
 			;[banners[first], banners[second]] = [banners[second], banners[first]]
-			state.events.push({ kind: 'realign', player: ctx.controller, data: { lanes } })
+			state.events.push({
+				kind: 'realign',
+				player: ctx.controller,
+				data: { lanes, opposing: effect.whose === 'opposing' },
+			})
 			return
 		}
 		case 'recall': {
-			const target = pickTarget(state, item, findTargets(state, effect.target, ctx), false)
+			const targets = findTargets(state, effect.target, ctx).filter(
+				(target) => !effect.resolveSurge || !isCopier(state, target.uid),
+			)
+			const target = pickTarget(state, item, targets, false)
 			if (!target) return
 			const listeners = collectListeners(state, 'youRecall', (owner) => owner.side === ctx.controller)
 			takeFromField(state, target, listeners)
@@ -401,13 +464,16 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			return
 		}
 		case 'copySurge': {
-			const targets = findTargets(state, effect.target, ctx).filter((target) => getDef(state, target.uid).surge)
+			const targets = findTargets(state, effect.target, ctx).filter(
+				(target) => getDef(state, target.uid).surge && !isCopier(state, target.uid),
+			)
 			const target = pickTarget(state, item, targets, false)
 			if (!target) return
-			pushEffects(state, getDef(state, target.uid).surge ?? [], {
-				...getContextForLocation(target),
-				controller: ctx.controller,
-			})
+			pushEffects(
+				state,
+				getDef(state, target.uid).surge ?? [],
+				effect.asOwn ? ctx : { ...getContextForLocation(target), controller: ctx.controller },
+			)
 			state.events.push({ kind: 'copySurge', player: ctx.controller, data: { uid: target.uid } })
 			return
 		}

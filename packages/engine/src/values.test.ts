@@ -134,6 +134,98 @@ describe('getLaneTotal', () => {
 
 			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('SEP-S1'))
 		})
+		it('returns Swarm Node’s value plus 2 with two other face-up Unbound cards in other lanes', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'UNB-S1')
+			addToField(state, 0, 1, 'UNB-C2')
+			addToField(state, 0, 2, 'UNB-C3')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('UNB-S1') + 2)
+		})
+
+		it('returns Swarm Node’s printed value when the other Unbound card is face-down', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'UNB-S1')
+			addToField(state, 0, 1, 'UNB-C2', false)
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('UNB-S1'))
+		})
+
+		it('returns Distributed Mind’s value plus 1 with two face-up Unbound cards', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'UNB-M2')
+			addToField(state, 0, 1, 'UNB-C2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('UNB-M2') + 1)
+		})
+
+		it('returns Infall Choir’s value plus 4 when your other two lanes are empty', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'DRC-G2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('DRC-G2') + 4)
+		})
+
+		it('returns Infall Choir’s value plus 2 when one other lane holds a card', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'DRC-G2')
+			addToField(state, 0, 1, 'GOR-C2', false)
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('DRC-G2') + 2)
+		})
+
+		it('returns Borrowed Face’s value plus 1 on top of one face-up and one face-down card of other species', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'GOR-C2', false)
+			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 0, 0, 'WEA-C1')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(2 + getPrintedValue('GOR-C2') + getPrintedValue('WEA-C1') + 1)
+		})
+
+		it('returns +1 for each face-up card of another species in the lane with Many-Faced', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'GOR-C2', false)
+			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 0, 0, 'WEA-T2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(2 + getPrintedValue('GOR-C2') + 1 + getPrintedValue('WEA-T2'))
+		})
+
+		it('returns the opposing total less 1 per opposing card with The Black Sun', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'DRC-G3')
+			addToField(state, 1, 0, 'GOR-C2')
+			addToField(state, 1, 0, 'GOR-C2', false)
+
+			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('GOR-C2') - 1 + 2 - 1)
+		})
+
+		it('returns Mirror Flesh’s value plus the printed value of the opposing uncovered face-up card', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'WEA-F2')
+			addToField(state, 1, 0, 'GOR-B2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('WEA-F2') + getPrintedValue('GOR-B2'))
+		})
+
+		it('returns Mirror Flesh’s printed value facing a face-down card', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 0, 0, 'WEA-F2')
+			addToField(state, 1, 0, 'GOR-B2', false)
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('WEA-F2'))
+		})
 	})
 
 	describe('Stance', () => {

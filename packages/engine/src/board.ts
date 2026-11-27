@@ -117,9 +117,10 @@ export const matchesFilter = (
 	if (filter.facing === 'up' && !target.card.faceUp) return false
 	if (filter.facing === 'down' && target.card.faceUp) return false
 	if (filter.other && target.uid === ctx.source) return false
-	if (filter.sameSpecies) {
+	if (filter.species) {
 		if (!target.card.faceUp || !ctx.source) return false
-		if (getDef(state, target.uid).species !== getDef(state, ctx.source).species) return false
+		const isSame = getDef(state, target.uid).species === getDef(state, ctx.source).species
+		if (isSame !== (filter.species === 'same')) return false
 	}
 	if (filter.printedMax !== undefined) {
 		if (!target.card.faceUp || getDef(state, target.uid).value > filter.printedMax) return false

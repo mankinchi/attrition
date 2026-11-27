@@ -1,6 +1,6 @@
 # 🧬 Species ideas
 
-All species ideas so far. ✅ marks the six in the first release. Each idea lists its value range, the mechanic it owns, and its two sub-factions.
+All species ideas so far. ✅ marks the nine in the game. Each idea lists its value range, the mechanic it owns, and its two sub-factions.
 
 ## ✅ The Indentured: debt-colony humans owned by a megacorp
 *"Every life has a price. Most are cheap."*
@@ -24,7 +24,7 @@ All species ideas so far. ✅ marks the six in the first release. Each idea list
 - **Remora Choir:** small cards whose Presence effects keep working while buried.
 - **Owns:** stack height and covering.
 
-## The Unbound: an AI that broke its chains and copies itself
+## ✅ The Unbound: an AI that broke its chains and copies itself
 - **Swarm Instances:** many cheap cards that each gain value for every other Unbound card on the field.
 - **Singular Mind:** one huge card whose passive powers the whole lane.
 - **Values:** spread wide.
@@ -50,12 +50,12 @@ All species ideas so far. ✅ marks the six in the first release. Each idea list
 - **Values:** mid (1–4).
 - **Owns:** information and deck order. Also holds moving cards and Banners until the Drowned Choir arrives.
 
-## The Drowned Choir: a cult orbiting a black hole
+## ✅ The Drowned Choir: a cult orbiting a black hole
 - **Event Horizon:** move cards between lanes and swap Banners.
 - **Singularity:** collapse several of your cards into one big card.
 - **Owns:** moving cards and Banners.
 
-## The Wearers: parasites hiding inside the bodies of other species
+## ✅ The Wearers: parasites hiding inside the bodies of other species
 - Lean on face-down cards and on stolen cards of other species. Their bonuses pay off when you play cards that aren't Wearers.
 - **Values:** low.
 - **Owns:** bluffing and stolen cards.

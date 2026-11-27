@@ -8,7 +8,7 @@ Slots are named **Presence** (top), **Surge** (middle) and **Stance** (bottom).
 
 ## 1. 🧱 Components
 
-- **Species:** 6 in the first release. Each has 9 cards: 3 **core** cards and two **sub-factions** of 3 cards each.
+- **Species:** 9. Each has 9 cards: 3 **core** cards and two **sub-factions** of 3 cards each.
 - **Battlefields:** a neutral pool of 10 cards. Each has one rule that applies to both sides of its lane.
 - **Lanes:** 3. Each lane has one battlefield and two sides, one per player.
 
@@ -33,6 +33,7 @@ Slots are named **Presence** (top), **Surge** (middle) and **Stance** (bottom).
 | **Recall** | Move a card from the field to its owner's hand. |
 | **Shift** | Move a card on the field to the top of another stack on the same side. |
 | **Realign** | Swap the Banners of two of a player's lanes. Cards stay where they are. |
+| **Collapse** | Move all your cards from another of your lanes, in order, under your stack in this lane. |
 | **Look at** | See a hidden card privately. Only the player named by the effect sees it. |
 | **Declare** | Show a hidden card to both players, then return it to its previous state. It has no other effect. |
 | **Resupply** | Draw until you have 5 cards in hand **[tune]**. |
@@ -96,7 +97,7 @@ At the very start of the active player's turn, before anything else:
 1. **Start-of-turn effects.** First battlefield effects, left to right. Then the active player's timed "Start of your turn" effects: lanes left to right, and within a stack bottom to top. A card's slot must be active when its turn comes. The opponent's start-of-turn effects never fire on this player's turn.
 2. **Action.** Take exactly one:
    - **Play:** put one card from hand on top of one of your stacks.
-     - **Face-up:** only into a lane where the card's species matches **either** Banner in that lane. Your own species only match your own Banners. A stolen card matches the lane where your opponent carries its species. Its Restriction must be met.
+     - **Face-up:** only into a lane where the card's species matches **either** Banner in that lane, or where an effect allows it (e.g. Mimic Host). Your own species only match your own Banners. A stolen card matches the lane where your opponent carries its species. Its Restriction must be met.
      - **Face-down:** into any lane, unless a rule forbids it.
    - **Resupply:** draw until you have 5 cards. This is allowed with 5 or more cards in hand, and then does nothing.
    - If you have no cards in hand, you must Resupply.
@@ -157,11 +158,13 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 - **One thing at a time.** An action, or a single effect, resolves fully before anything else.
 - **A Surge that has started always finishes**, even if its card becomes covered or face-down partway through.
 - **Trigger queue.** Surges and event effects caused during a resolution go into a first-in, first-out queue. When several are caused at the same moment, they enter in this order: active player's first; within a player, lanes left to right, then stacks bottom to top.
+- **Twice per turn:** a card's Surge resolves at most twice per turn. A further queued Surge of that card fizzles.
 - **Re-check before resolving.** When a queued **Surge** reaches the front, it resolves only if its card is still exposed. Otherwise it fizzles. Queued event effects resolve regardless.
 - **Slot activity is continuous.** A Presence or Stance turns on or off the instant the card's state changes, including partway through another effect.
 - **Choices** are made by the controller of the effect when it resolves, unless the text names another player.
 - **"May"** is optional. Everything else is mandatory: do as much as possible. If no legal target exists, that part does nothing.
 - **Partial impossibility:** "Discard 1, then draw 2" with an empty hand still draws 2, unless the text says "if you do".
+- **No copying a copier:** an effect that resolves another card's Surge can't pick a card whose Surge itself resolves another card's Surge.
 - **Loop guard:** at most 100 effect resolutions per step **[engine safeguard]**. Beyond that, the remaining effects and queue are dropped.
 
 **Worked example.** Card A (face-up, with a Surge) is covered by card X. B is played face-up in another lane. B's Surge shifts X onto B's stack.
@@ -175,6 +178,8 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 - **Destroyed, recalled, shifted or stolen from the top:** the card below becomes uncovered. If it's face-up, its Surge fires.
 - **Removed from the middle** ("any card"): the stack closes the gap. Nothing becomes uncovered.
 - **Shift** moves a card to the top of another stack on the **same side**, never to the same lane.
+- **Collapse** puts the moved cards under the existing stack, so nothing becomes exposed. The moved cards' top card becomes covered if the stack already had cards. A lane that forbids Shift also forbids Collapse into or out of it.
+- **Swap** (Skin-Swap) exchanges two uncovered cards across sides. Each card changes owner. A card that was exposed and stays exposed doesn't fire its Surge.
 - **Recall** and **Destroy** always send a card to its **owner's** hand or scrap.
 - A card that leaves the field loses all modifiers. Cards in hand, deck and scrap have no facing.
 
@@ -184,7 +189,7 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 - A face-up card that doesn't match the Banner where it sits is fine. Banner matching only matters when playing from hand face-up.
 
 ### 7.6 Realign
-- Swap the Banners of two of your lanes. Cards stay in their lanes. From then on, face-up plays follow the new Banners.
+- Swap the Banners of two of a player's lanes. Cards stay in their lanes. From then on, face-up plays follow the new Banners.
 
 ## 8. 🏁 Winning lanes
 

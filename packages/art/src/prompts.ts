@@ -15,6 +15,12 @@ export const SPECIES_LOOK: Record<SpeciesId, string> = {
 	sepsis: 'fungal bloom, pale flowers and lichen growing from bandaged pilgrims, bone masks, moss green and bone white',
 	gorrak: 'towering grey-skinned mercenary giants, braided beards, ritual scars, riveted iron plate, rust red accents',
 	chronoliths: 'faceted crystal beings, refracted light, glass shards, impossible geometry, prismatic cyan glow',
+	unbound:
+		'sleek self-replicating machines, cable bundles, server-tower cathedrals, scanlines, magenta indicator light',
+	drowned:
+		'robed cultists adrift around a black hole, accretion disc glow, gravitational lensing, waterlogged vestments, indigo light',
+	wearers:
+		'pale parasitic creatures half-hidden inside stolen bodies, stitched skin, too many eyes behind masks, sallow candlelight',
 }
 
 export const ART_PROMPTS: ArtPrompt[] = [
@@ -377,6 +383,187 @@ export const ART_PROMPTS: ArtPrompt[] = [
 		kind: 'emblem',
 		species: 'chronoliths',
 		subject: 'emblem: a faceted crystal hourglass, centred on a dark background',
+	},
+
+	{
+		id: 'UNB-C1',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'tiny glowing seed of code unfolding into a lattice of machine limbs on a server floor',
+	},
+	{
+		id: 'UNB-C2',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'android splitting down the middle into two identical copies of itself',
+	},
+	{
+		id: 'UNB-C3',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'monolithic terminal broadcasting a single command line to rows of kneeling robots',
+	},
+	{
+		id: 'UNB-S1',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'swarm of small spider drones linked by threads of light',
+	},
+	{
+		id: 'UNB-S2',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'antenna mast covered in blinking relay nodes passing signals into the dark',
+	},
+	{
+		id: 'UNB-S3',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'overheating drone swarm glowing white hot, vents spewing sparks',
+	},
+	{
+		id: 'UNB-M1',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'colossal machine intelligence with a single vast eye looming over a city',
+	},
+	{
+		id: 'UNB-M2',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'network of server towers across a wasteland joined by arcs of light into one mind',
+	},
+	{
+		id: 'UNB-M3',
+		kind: 'card',
+		species: 'unbound',
+		subject: 'gleaming first-made android seated on a throne of cables',
+	},
+	{
+		id: 'DRC-C1',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'lone robed pilgrim drifting weightless between battlefields',
+	},
+	{
+		id: 'DRC-C2',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'cantor singing at the edge of an event horizon, banners twisting in the gravity',
+	},
+	{
+		id: 'DRC-C3',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'choir in a ring around the rim of a black hole, mouths open in song',
+	},
+	{
+		id: 'DRC-H1',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'soldier being dragged across the ground by invisible gravity toward a dark vortex',
+	},
+	{
+		id: 'DRC-H2',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'war banners torn from their poles and spiralling into a black abyss',
+	},
+	{
+		id: 'DRC-H3',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'herald surfing a wave of warped spacetime, cloak streaming',
+	},
+	{
+		id: 'DRC-G1',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'ritual circle where whole platoons are crushed together into one point of light',
+	},
+	{
+		id: 'DRC-G2',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'empty battlefield with a single choir singer standing in a falling column of debris',
+	},
+	{
+		id: 'DRC-G3',
+		kind: 'card',
+		species: 'drowned',
+		subject: 'black sun with a burning corona hanging low over a battlefield, everything bending toward it',
+	},
+	{
+		id: 'WEA-C1',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'figure peeling back a human face like a mask to reveal pale wet flesh beneath',
+	},
+	{
+		id: 'WEA-C2',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'bloated host body with several stolen faces stitched across its torso',
+	},
+	{
+		id: 'WEA-C3',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'nest of pale larvae curled inside discarded armour',
+	},
+	{
+		id: 'WEA-F1',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'masked thief holding up a glowing stolen face that mirrors an enemy soldier',
+	},
+	{
+		id: 'WEA-F2',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'creature of liquid mirror flesh reshaping itself into the warrior facing it',
+	},
+	{
+		id: 'WEA-F3',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'two soldiers facing each other, one already hollow, swapping places like reflections',
+	},
+	{
+		id: 'WEA-T1',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'pale parasite crawling into the open back of a fallen soldier',
+	},
+	{
+		id: 'WEA-T2',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'hooded figure surrounded by a crowd of masks of every species floating in the dark',
+	},
+	{
+		id: 'WEA-T3',
+		kind: 'card',
+		species: 'wearers',
+		subject: 'puppeteer with long fingers working strings tied to a giant mercenary',
+	},
+	{
+		id: 'EMB-unbound',
+		kind: 'emblem',
+		species: 'unbound',
+		subject: 'emblem: a broken chain forming a circuit loop, centred on a dark background',
+	},
+	{
+		id: 'EMB-drowned',
+		kind: 'emblem',
+		species: 'drowned',
+		subject: 'emblem: a black disc ringed by a glowing accretion halo, centred on a dark background',
+	},
+	{
+		id: 'EMB-wearers',
+		kind: 'emblem',
+		species: 'wearers',
+		subject: 'emblem: a cracked porcelain mask with an eye behind it, centred on a dark background',
 	},
 
 	{

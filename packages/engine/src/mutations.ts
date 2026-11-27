@@ -212,6 +212,25 @@ export const moveOnField = (state: GameState, location: FieldLocation, lane: Lan
 	})
 }
 
+export const collapseStack = (state: GameState, side: PlayerId, from: LaneIndex, to: LaneIndex) => {
+	changeField(state, () => {
+		const source = getStack(state, from, side)
+		getStack(state, to, side).unshift(...source.splice(0))
+	})
+}
+
+export const swapAcross = (state: GameState, own: FieldLocation, opposing: FieldLocation) => {
+	changeField(state, () => {
+		removeFromField(state, own)
+		removeFromField(state, opposing)
+		getStack(state, own.lane, own.side).push(opposing.card)
+		getStack(state, opposing.lane, opposing.side).push({ uid: own.uid, faceUp: false })
+	})
+	const [ownInstance, opposingInstance] = [state.cards[own.uid], state.cards[opposing.uid]]
+	if (ownInstance) ownInstance.owner = opposing.side
+	if (opposingInstance) opposingInstance.owner = own.side
+}
+
 export const clearLane = (state: GameState, lane: LaneIndex) => {
 	for (const side of [0, 1] as const) {
 		for (const card of getStack(state, lane, side)) {

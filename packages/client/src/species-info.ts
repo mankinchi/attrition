@@ -51,4 +51,28 @@ export const SPECIES_INFO: Record<SpeciesId, SpeciesInfo> = {
 			prophecy: 'Look at deck tops and hidden cards; reorder fate.',
 		},
 	},
+	unbound: {
+		tagline: 'You built one of us. That was enough.',
+		summary: 'A machine mind that copies itself. Grows with every Unbound card you have face-up.',
+		subfactions: {
+			swarm: 'Many cheap instances, each worth more for every other one on the field.',
+			singular: 'One vast mind whose presence lifts the whole lane.',
+		},
+	},
+	drowned: {
+		tagline: 'Everything falls inward. We only sing it along.',
+		summary: 'A cult orbiting a black hole. Moves cards between lanes and swaps Banners.',
+		subfactions: {
+			horizon: 'Drag opposing cards away and scramble their Banners.',
+			singularity: 'Collapse your lanes into one crushing stack.',
+		},
+	},
+	wearers: {
+		tagline: 'I liked your face. So I kept it.',
+		summary: 'Parasites inside other bodies. Pay off when you play cards that are not Wearers.',
+		subfactions: {
+			faces: "Copy your opponent's Surges and swap bodies with their cards.",
+			thieves: 'Steal cards and play your other species anywhere a Wearer stands.',
+		},
+	},
 }

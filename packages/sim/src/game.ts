@@ -55,7 +55,7 @@ export const createRandomLoadout = (generator: RandomGenerator): Loadout => {
 			BATTLEFIELDS.map((battlefield) => battlefield.id),
 			generator,
 		).slice(0, LANES.length),
-		players: [buildPlayer(species.slice(0, 3)), buildPlayer(species.slice(3))],
+		players: [buildPlayer(species.slice(0, 3)), buildPlayer(species.slice(3, 6))],
 		firstPlayer: uniformInt(generator, 0, 1) as PlayerId,
 	}
 }

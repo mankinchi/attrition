@@ -52,6 +52,8 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 		case 'surge':
 			return `${nameCard({ uid: String(data.uid) }, context)} surges.`
 		case 'fizzle':
+			if (data.reason === 'limit')
+				return `${nameCard({ uid: String(data.uid) }, context)} already surged twice this turn.`
 			return `${nameCard({ uid: String(data.uid) }, context)} is covered before its Surge resolves.`
 		case 'destroy':
 			return `${nameCard(data.card as CardRef, context)} is destroyed.`
@@ -64,7 +66,11 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 		case 'shift':
 			return `A card shifts to ${context.laneNames[Number(data.to)] ?? 'another lane'}.`
 		case 'realign':
-			return `${who} swapped two Banners.`
+			return data.opposing ? `${who} swapped two of the other side’s Banners.` : `${who} swapped two Banners.`
+		case 'collapse':
+			return `${who} collapsed ${context.laneNames[Number(data.from)] ?? 'a lane'} into ${context.laneNames[Number(data.to)] ?? 'another lane'}.`
+		case 'swap':
+			return `${who} swapped bodies with ${nameCard((data.card ?? secret?.card) as CardRef, context)} in ${lane}.`
 		case 'steal':
 			return `${who} stole ${secret?.card ? nameCard(secret.card as CardRef, context) : 'a card'}${data.from === 'field' ? ` from ${lane}` : ''}.`
 		case 'give':

@@ -1,6 +1,6 @@
 # 🃏 Attrition: cards
 
-First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. Every value and effect is a draft, to be tuned by simulation.
+Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and effect is a draft, to be tuned by simulation.
 
 **How to read the tables:**
 - Effects only reach **uncovered** cards unless they say **"any card"**.
@@ -179,13 +179,99 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 
 ---
 
+## 🤖 The Unbound: an AI that broke its chains and copies itself
+*"You built one of us. That was enough."*
+**Values:** spread wide (1–4). One instance is nothing; many are everything.
+**Owns:** scaling with how many of your cards are face-up.
+
+### Core
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| UNB-C1 | Seed Instance | 1 | This card gets +1 for every 2 of your other face-up Unbound cards. | Draw 1. | — |
+| UNB-C2 | Fork Daemon | 2 | — | You may play an Unbound card from your hand face-up. | — |
+| UNB-C3 | Root Directive | 3 | — | — | End of your turn: if you have 3 or more face-up Unbound cards, draw 1. |
+
+### Swarm Instances: each copy makes the others stronger
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| UNB-S1 | Swarm Node | 1 | This card gets +1 for each of your other face-up Unbound cards. | — | — |
+| UNB-S2 | Mesh Relay | 1 | This card gets +1 for each of your other face-up Unbound cards. | Draw 1. | — |
+| UNB-S3 | Overclock Swarm | 3 | Your other face-up Unbound cards with printed value 1 or less get +1. | — | — |
+
+### Singular Mind: one vast mind lifts the lane
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| UNB-M1 | The Singular | 4 | Your other cards in this lane get +1. | — | — |
+| UNB-M2 | Distributed Mind | 2 | Your total in this lane gets +1 for every 2 face-up Unbound cards you have. | — | — |
+| UNB-M3 | Prime Instance | 2 | — | Draw 2. | — |
+
+- **The Singular, Restriction:** can only be played face-up onto a stack of 2 or more of your cards.
+
+---
+
+## 🕳️ The Drowned Choir: a cult orbiting a black hole
+*"Everything falls inward. We only sing it along."*
+**Values:** low to mid (1–3), most at 2–3. The Choir wins by putting things where they belong.
+**Owns:** moving cards between lanes and swapping Banners.
+
+### Core
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| DRC-C1 | Drift Pilgrim | 2 | — | You may Shift this card. | — |
+| DRC-C2 | Horizon Cantor | 2 | — | Realign two of your Banners. Then draw 1. | — |
+| DRC-C3 | Choir of the Rim | 2 | Whenever you Shift a card, draw 1. | — | — |
+
+### Event Horizon: drag the enemy out of position
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| DRC-H1 | Undertow | 3 | — | Shift an opposing card. | — |
+| DRC-H2 | Pull of the Abyss | 3 | — | Swap two of your opponent's Banners. | — |
+| DRC-H3 | Riptide Herald | 3 | — | You may Shift another of your cards. | — |
+
+### Singularity: collapse everything into one point
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one. | — |
+| DRC-G2 | Infall Choir | 1 | This card gets +2 for each of your other lanes where you have no cards. | — | — |
+| DRC-G3 | The Black Sun | 3 | Opposing cards in this lane get −1. | — | — |
+
+---
+
+## 🎭 The Wearers: parasites hiding inside other species' bodies
+*"I liked your face. So I kept it."*
+**Values:** modest (2–3). A Wearer is weak alone and strong inside someone else.
+**Owns:** stolen cards, copied effects and playing other species' cards.
+
+### Core
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| WEA-C1 | Borrowed Face | 2 | This card gets +1 for each face-up card of another species in your stack here. | — | — |
+| WEA-C2 | Mimic Host | 2 | Your cards of other species can be played face-up in this lane. | — | — |
+| WEA-C3 | Changeling Brood | 2 | — | Draw 1. | — |
+
+### Face-Takers: wear the enemy's face
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| WEA-F1 | Face-Taker | 3 | — | Resolve the Surge of an opposing face-up card as if it were this card's. | — |
+| WEA-F2 | Mirror Flesh | 3 | This card gets a bonus equal to the printed value of the opposing uncovered face-up card in this lane. | — | — |
+| WEA-F3 | Skin-Swap | 2 | — | Swap this card with the opposing uncovered card in this lane. Each of you takes the other's card, and this card goes face-down. | — |
+
+### Body Thieves: your army is our wardrobe
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| WEA-T1 | Body Snatcher | 2 | — | Steal an opposing face-up card with value 2 or less into your hand. | — |
+| WEA-T2 | Many-Faced | 2 | Your face-up cards of other species in this lane get +1. | — | — |
+| WEA-T3 | Hollow Puppeteer | 3 | — | You may play a card of another species from your hand face-up. | — |
+
+---
+
 ## 🗺️ Battlefields
 
 Three are drawn at random each game. Each rule applies to both sides of its lane.
 
 | ID | Name | Rule |
 |---|---|---|
-| BF-01 | Trench Line | Cards can't be Shifted into or out of this lane. |
+| BF-01 | Trench Line | Cards can't be Shifted or Collapsed into or out of this lane. |
 | BF-02 | Shield Bastion | You need 13 or more to win this lane. |
 | BF-03 | Void Scar | Surges in this lane resolve twice. |
 | BF-04 | Cinder Flats | Stance effects don't work in this lane. |

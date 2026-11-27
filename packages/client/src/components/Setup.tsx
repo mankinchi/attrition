@@ -226,7 +226,7 @@ export const Setup = ({
 			)}
 			{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
 
-			<section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Species">
+			<section className="grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Species">
 				{SPECIES.map((species) => {
 					const owner = getOwnerOfSpecies(species.id)
 					const chosenSubfaction = owner === -1 ? undefined : view.players[owner]?.subfactions[species.id]

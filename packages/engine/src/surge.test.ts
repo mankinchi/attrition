@@ -119,4 +119,29 @@ describe('applyAction', () => {
 			expect(choose(state, isPlayOf(wake, 1)).players[0].hand).toHaveLength(1)
 		})
 	})
+
+	describe('per-turn limit', () => {
+		it('skips a Surge that already resolved twice this turn', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['unbound', 'murmur', 'tidebound']
+			addToDeck(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			const prime = addToHand(state, 0, 'UNB-M3')
+			beginTurn(state, 0)
+			state.surgesThisTurn = [prime, prime]
+
+			expect(choose(state, isPlayOf(prime, 0)).players[0].hand).toStrictEqual([])
+		})
+
+		it('clears the Surge count when the turn passes', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			const filler = addToHand(state, 0, 'GOR-C2')
+			beginTurn(state, 0)
+			state.surgesThisTurn = ['t-any']
+
+			expect(choose(state, isPlayOf(filler, 0, false)).surgesThisTurn).toStrictEqual([])
+		})
+	})
 })

@@ -7,4 +7,7 @@ export const SPECIES: SpeciesDef[] = [
 	{ id: 'sepsis', name: 'The Sepsis Communion', subfactions: ['pyre', 'synod'] },
 	{ id: 'gorrak', name: 'The Gorrak Warbands', subfactions: ['breakers', 'reavers'] },
 	{ id: 'chronoliths', name: 'The Chronoliths', subfactions: ['echo', 'prophecy'] },
+	{ id: 'unbound', name: 'The Unbound', subfactions: ['swarm', 'singular'] },
+	{ id: 'drowned', name: 'The Drowned Choir', subfactions: ['horizon', 'singularity'] },
+	{ id: 'wearers', name: 'The Wearers', subfactions: ['faces', 'thieves'] },
 ]

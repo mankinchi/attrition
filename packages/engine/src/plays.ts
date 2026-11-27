@@ -1,17 +1,29 @@
-import { getDef, getRuleForLane, getStack, LANES, listActiveAbilities } from './board.ts'
+import { type ActiveAbility, getDef, getRuleForLane, getStack, LANES, listActiveAbilities } from './board.ts'
 import { placeOnStack } from './mutations.ts'
 import type { GameState, LaneIndex, Option, PlayerId } from './types.ts'
 
-const canPlayFaceUp = (state: GameState, player: PlayerId, uid: string, lane: LaneIndex) => {
+const canPlayFaceUp = (
+	state: GameState,
+	player: PlayerId,
+	uid: string,
+	lane: LaneIndex,
+	abilities: ActiveAbility[],
+) => {
 	const def = getDef(state, uid)
 	const banners = [state.players[0].banners[lane], state.players[1].banners[lane]]
-	if (!banners.includes(def.species)) return false
+	const isHosted = abilities.some(
+		({ location, ability }) =>
+			ability.kind === 'allowFaceUpOthers' &&
+			location.side === player &&
+			location.lane === lane &&
+			getDef(state, location.uid).species !== def.species,
+	)
+	if (!banners.includes(def.species) && !isHosted) return false
 	return getStack(state, lane, player).length >= (def.restriction?.minOwnStack ?? 0)
 }
 
-const listFaceDownLanes = (state: GameState, player: PlayerId) => {
-	const abilities = listActiveAbilities(state)
-	return LANES.filter(
+const listFaceDownLanes = (state: GameState, player: PlayerId, abilities: ActiveAbility[]) =>
+	LANES.filter(
 		(lane) =>
 			getRuleForLane(state, lane).kind !== 'noFaceDown' &&
 			!abilities.some(
@@ -19,7 +31,6 @@ const listFaceDownLanes = (state: GameState, player: PlayerId) => {
 					ability.kind === 'forbidOpposingFaceDown' && location.side !== player && location.lane === lane,
 			),
 	)
-}
 
 export const listPlays = (
 	state: GameState,
@@ -28,10 +39,11 @@ export const listPlays = (
 	facings: { faceUp: boolean; faceDown: boolean },
 ) => {
 	const options: Option[] = []
-	const faceDownLanes = facings.faceDown ? listFaceDownLanes(state, player) : []
+	const abilities = listActiveAbilities(state)
+	const faceDownLanes = facings.faceDown ? listFaceDownLanes(state, player, abilities) : []
 	for (const uid of uids) {
 		for (const lane of LANES) {
-			if (facings.faceUp && canPlayFaceUp(state, player, uid, lane)) {
+			if (facings.faceUp && canPlayFaceUp(state, player, uid, lane, abilities)) {
 				options.push({ kind: 'play', uid, lane, faceUp: true })
 			}
 			if (faceDownLanes.includes(lane)) {

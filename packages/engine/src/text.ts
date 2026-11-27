@@ -22,7 +22,8 @@ const describeFilter = (filter: CardFilter, plural = false) => {
 	if (filter.facing === 'up') words.push('face-up')
 	if (filter.facing === 'down') words.push('face-down')
 	words.push(plural ? 'cards' : 'card')
-	if (filter.sameSpecies) words.push('of the same species')
+	if (filter.species === 'same') words.push('of the same species')
+	if (filter.species === 'other') words.push('of another species')
 	if (filter.side === 'own' && !ownPlural) words.push('of yours')
 	if (filter.lane === 'this') words.push('in this lane')
 	if (filter.printedMax !== undefined) words.push(`with printed value ${filter.printedMax} or less`)
@@ -38,6 +39,9 @@ const describeFilter = (filter: CardFilter, plural = false) => {
 const describeCondition = (condition: Condition, joiner: 'while' | 'if') => {
 	if (condition.kind === 'selfCovered') return `${joiner} covered`
 	if (condition.kind === 'handAtMost') return `${joiner} you hold ${condition.count} or fewer cards`
+	if (condition.kind === 'speciesFaceUpAtLeast') {
+		return `${joiner} you have ${condition.count} or more face-up cards of this species`
+	}
 	return 'if your total here is higher than your opponent’s'
 }
 
@@ -57,7 +61,7 @@ const describeEffect = (effect: Effect): string => {
 		case 'discardThenDraw':
 			return `Discard up to ${pluralise(effect.max, 'card')}, then draw that many plus ${effect.bonus}.`
 		case 'playFromHand':
-			return `${effect.optional ? 'You may play' : 'Play'} a card from your hand face-${effect.facing}.`
+			return `${effect.optional ? 'You may play' : 'Play'} a card${effect.species === 'same' ? ' of this species' : effect.species === 'other' ? ' of another species' : ''} from your hand face-${effect.facing}.`
 		case 'playFromScrap':
 			return `Play a card with printed value ${effect.printedMax} or less from your scrap face-${effect.facing}.`
 		case 'scrapToHand':
@@ -87,15 +91,19 @@ const describeEffect = (effect: Effect): string => {
 		case 'stealFromField':
 			return `Steal ${describeFilter(effect.target)} into your hand.`
 		case 'playFromDeckTop':
-			return `Look at the top ${effect.look} cards of your deck. You may play ${effect.sameSpecies ? 'a card of this species' : 'one of them'} face-up. Put the rest back in any order.`
+			return `Look at the top ${effect.look} cards of your deck. You may play ${effect.species === 'same' ? 'a card of this species' : 'one of them'} face-up. Put the rest back in any order.`
 		case 'shift':
-			return `Shift ${describeFilter(effect.target)}.`
+			return `${effect.optional ? 'You may Shift' : 'Shift'} ${effect.target === 'self' ? 'this card' : describeFilter(effect.target)}.`
+		case 'collapse':
+			return 'Collapse another of your lanes into this one: move all your cards there, in order, under your stack here.'
+		case 'swapWithOpposing':
+			return 'Swap this card with the opposing uncovered card in this lane. Each of you takes the other’s card, and this card goes face-down.'
 		case 'realign':
-			return 'Swap two of your Banners.'
+			return effect.whose === 'opposing' ? 'Swap two of your opponent’s Banners.' : 'Swap two of your Banners.'
 		case 'recall':
 			return `Recall ${describeFilter(effect.target)}.${effect.resolveSurge ? ' Then resolve its Surge.' : ''}`
 		case 'copySurge':
-			return `Resolve the Surge of ${describeFilter(effect.target)}.`
+			return `Resolve the Surge of ${describeFilter(effect.target)}${effect.asOwn ? ' as if it were this card’s' : ''}.`
 		case 'lookAt':
 			return `Look at ${describeFilter(effect.target)}.`
 		case 'lookHandShuffleOne':
@@ -115,6 +123,7 @@ const EVENT_TEXT: Record<GameEventTrigger, string> = {
 	opponentDiscards: 'Whenever your opponent discards',
 	youWinLane: 'Whenever you win a lane',
 	youRecall: 'Whenever you Recall one of your cards',
+	youShift: 'Whenever you Shift a card',
 	selfCovered: 'When this card becomes covered',
 	selfDestroyed: 'When this card is destroyed',
 }
@@ -128,14 +137,25 @@ const describeScaling = (amount: ValueAmount) => {
 			return ` for every ${amount.every} cards in your scrap`
 		case 'ownHand':
 			return ` for every ${amount.every} cards in your hand`
+		case 'otherOwnSpeciesFaceUp':
+			return amount.every === 1
+				? ' for each of your other face-up cards of this species'
+				: ` for every ${amount.every} of your other face-up cards of this species`
+		case 'faceUpNonSpeciesInStack':
+			return ' for each face-up card of another species in your stack here'
+		case 'emptyOwnLanes':
+			return ' for each of your other lanes where you have no cards'
+		case 'opposingUncoveredPrinted':
+			return ' equal to the printed value of the opposing uncovered face-up card in this lane'
 	}
 }
 
 const describeAbility = (ability: Ability): string => {
 	switch (ability.kind) {
 		case 'modifyValue': {
-			const amount = typeof ability.amount === 'number' ? ability.amount : ability.amount.amount
-			const sign = amount >= 0 ? `+${amount}` : `${amount}`
+			const { amount } = ability
+			const bonus = typeof amount === 'number' ? amount : 'amount' in amount ? amount.amount : null
+			const sign = bonus === null ? 'a bonus' : bonus >= 0 ? `+${bonus}` : `${bonus}`
 			const per = describeScaling(ability.amount)
 			const condition = ability.condition ? ` ${describeCondition(ability.condition, 'while')}` : ''
 			if (ability.applies === 'self') return `This card gets ${sign}${per}${condition}.`
@@ -144,8 +164,11 @@ const describeAbility = (ability: Ability): string => {
 		case 'faceDownWorth':
 			return `Your face-down cards${ability.lane === 'this' ? ' in this lane' : ''} are worth ${ability.value}.`
 		case 'laneTotal': {
-			const noun = ability.count === 'ownStackCards' ? 'card' : 'face-down card'
-			const place = ability.count === 'ownStackCards' ? 'in your stack here' : 'in this lane, on either side'
+			const [noun, place] = {
+				ownStackCards: ['card', 'in your stack here'],
+				faceDownInLane: ['face-down card', 'in this lane, on either side'],
+				ownSpeciesFaceUp: ['face-up card', 'of this species you have'],
+			}[ability.count]
 			const counted = ability.every === 1 ? `each ${noun}` : `every ${ability.every} ${noun}s`
 			return `Your total in this lane gets +${ability.amount} for ${counted} ${place}.`
 		}
@@ -155,6 +178,8 @@ const describeAbility = (ability: Ability): string => {
 				: 'Your opponent’s effects can’t affect your covered cards in this lane.'
 		case 'forbidOpposingFaceDown':
 			return 'Your opponent can’t play cards face-down in this lane.'
+		case 'allowFaceUpOthers':
+			return 'Your cards of other species can be played face-up in this lane.'
 		case 'resupplyBonus':
 			return `When you Resupply, draw ${ability.amount} more.`
 		case 'seeTopOfDeck':
@@ -181,7 +206,7 @@ export const describeCard = (card: CardDef) => ({
 export const describeBattlefield = (rule: BattlefieldRule) => {
 	switch (rule.kind) {
 		case 'noShift':
-			return 'Cards can’t be Shifted into or out of this lane.'
+			return 'Cards can’t be Shifted or Collapsed into or out of this lane.'
 		case 'thresholdBonus':
 			return `You need ${LANE_THRESHOLD + rule.amount} or more to win this lane.`
 		case 'surgeTwice':
