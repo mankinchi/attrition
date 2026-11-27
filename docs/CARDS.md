@@ -45,7 +45,7 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| MUR-C1 | Carrier | 1 | — | Draw 1. | Start of your turn: you may flip this card face-down. |
+| MUR-C1 | Carrier | 1 | — | Draw 1. Then flip this card face-down. | — |
 | MUR-C2 | Whisper | 2 | — | Flip another card. | — |
 | MUR-C3 | Hollow-Eyed Host | 2 | Your face-down cards are worth 3. | — | — |
 
@@ -90,7 +90,7 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | TID-R1 | Remora Cantor | 2 | Your uncovered face-up card in this lane gets +1. | — | — |
-| TID-R2 | Gill-Singer | 2 | When this card becomes covered, draw 1. | — | — |
+| TID-R2 | Gill-Singer | 3 | When this card becomes covered, draw 1. | — | — |
 | TID-R3 | Deepwater Hymnal | 2 | Your opponent can't play cards face-down in this lane. | — | — |
 
 ---
@@ -103,21 +103,21 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| SEP-C1 | Sore-Bearer | 2 | — | You may destroy another of your cards. If you do, draw 2. | — |
+| SEP-C1 | Sore-Bearer | 2 | — | You may destroy another of your cards. If you do, destroy an opposing card with value 2 or less. | — |
 | SEP-C2 | Blight Deacon | 3 | — | — | Start of your turn: your opponent discards 1 card. |
 | SEP-C3 | Censer of Rot | 3 | Whenever one of your cards is destroyed, draw 1. | — | — |
 
 ### Pyre-Mendicants: burn your own for the swing
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| SEP-P1 | Self-Flayer | 3 | — | Destroy the card directly under this card. If you do, destroy an opposing card in this lane with value equal to or less than the destroyed card's value. | — |
+| SEP-P1 | Self-Flayer | 4 | — | Destroy the card directly under this card. If you do, destroy an opposing card in this lane with value equal to or less than the destroyed card's value. | — |
 | SEP-P2 | Martyr Pyre | 3 | When this card is destroyed, destroy an opposing card in this lane. | — | — |
 | SEP-P3 | Ossuary Saint | 6 | — | Destroy any other card of yours. If you can't, destroy this card. | — |
 
 ### Carrion Synod: nothing stays dead
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| SEP-S1 | Grave-Picker | 2 | — | Put a card from your scrap into your hand. | — |
+| SEP-S1 | Grave-Picker | 1 | This card gets +1 for every 3 cards in your scrap. | Put a card from your scrap into your hand. | — |
 | SEP-S2 | Gut Oracle | 2 | Whenever your opponent discards one or more cards, draw 1. | — | — |
 | SEP-S3 | Resurrectionist Choir | 3 | — | Play a card with value 3 or less from your scrap face-up into a lane where it matches a Banner. | — |
 
@@ -159,15 +159,15 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| CHR-C1 | Shard Seer | 2 | — | Look at the top 3 cards of your deck. Put 1 into your hand and the rest back in any order. | — |
+| CHR-C1 | Shard Seer | 2 | — | Look at the top 3 cards of your deck. You may play a Chronolith card from among them face-up. Put the rest back in any order. | — |
 | CHR-C2 | Refracted Sentinel | 2 | — | Shift another of your cards. | — |
 | CHR-C3 | Prism Arbiter | 3 | Your other face-up Chronolith cards in this lane get +1. | Realign two of your Banners. | — |
 
 ### Echo Lattice: again, and again
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| CHR-E1 | Echo Fragment | 3 | — | Recall any other card of yours. | — |
-| CHR-E2 | Recursion Engine | 3 | — | Resolve the Surge of another of your face-up cards. | — |
+| CHR-E1 | Echo Fragment | 3 | — | Recall any other face-up card of yours. Then resolve its Surge as if it were this card's. | — |
+| CHR-E2 | Recursion Engine | 4 | — | Resolve the Surge of another of your face-up cards. | — |
 | CHR-E3 | Loop Warden | 3 | Whenever you Recall one of your cards, draw 1. | — | — |
 
 ### Prophecy Lattice: the future is a known quantity
@@ -200,7 +200,7 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 
 ## 🔍 Notes for review
 - **Card names** are drafts. Replace any you don't like.
-- **Value curve by species** (sum of all 9 printed values): Indentured 20, Murmur 17, Tidebound 21, Sepsis 27, Gorrak 26, Chronoliths 24.
+- **Value curve by species** (sum of all 9 printed values): Indentured 20, Murmur 17, Tidebound 22, Sepsis 27, Gorrak 26, Chronoliths 25.
 
 ### 🎯 Path to 10 per species
 | Species | Sub-faction | How it reaches 10 |
@@ -211,15 +211,16 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 | Murmur | Contagion | Rot of Reason adds +1 per face-down card in the lane; Fever Dream and Patient Zero create them. |
 | Tidebound | both | Stack-height bonuses: Hull-Grown Drone, Barnacle Priest, Abyssal Pilot's free tuck. |
 | Sepsis | Pyre-Mendicants | Ossuary Saint at 6; destroying your own cards refills your hand to replay. |
-| Sepsis | Carrion Synod | Recursion replays cards from scrap for free. |
+| Sepsis | Carrion Synod | Recursion replays cards from scrap for free; Grave-Picker grows with the scrap pile. |
 | Gorrak | both | Solid mid values (3–4) plus stealing. |
-| Chronoliths | both | Prism Arbiter lifts other Chronoliths by +1; Shift concentrates cards from other lanes into one. |
+| Chronoliths | both | Prism Arbiter lifts other Chronoliths by +1; Shard Seer plays a Chronolith from the deck for free; Shift concentrates cards from other lanes into one. |
 
 ⚠️ Weakest paths: Murmur and Chronoliths each lean on a single core card (Hollow-Eyed Host, Prism Arbiter). The sim will report turns-to-10 per species to confirm.
 
 - **Combos to watch in the sim:**
   - Blight Deacon + Gut Oracle (forced discard feeding draws).
   - Hollow-Eyed Host + Sleeper Cells (face-down cards worth 3).
-  - Sore-Bearer + Censer of Rot (draw 3 for a destroy).
+  - Sore-Bearer + Martyr Pyre (two removals for one destroy).
+  - Echo Fragment recalling Shard Seer or a removal Surge.
   - Recursion Engine copying a removal Surge.
   - Void Scar + any draw Surge.

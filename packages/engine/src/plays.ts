@@ -46,7 +46,7 @@ export const playCard = (
 	state: GameState,
 	player: PlayerId,
 	play: { uid: string; lane: LaneIndex; faceUp: boolean },
-	from: 'hand' | 'scrap',
+	from: 'hand' | 'scrap' | 'deck',
 ) => {
 	const zone = state.players[player][from]
 	zone.splice(zone.indexOf(play.uid), 1)

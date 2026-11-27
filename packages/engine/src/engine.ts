@@ -173,7 +173,7 @@ const runStep = (state: GameState, step: Step): 'done' | 'waiting' => {
 		case 'deal': {
 			buildDecks(state)
 			state.phase = 'play'
-			state.active = step.firstPlayer
+			state.active = state.firstPlayer
 			state.turn = 1
 			state.events.push({ kind: 'turnStart', player: state.active, data: { turn: state.turn } })
 			state.steps.unshift({ kind: 'laneCheck' })
@@ -368,6 +368,7 @@ export const createGame = ({ seed, loadout }: GameConfig) => {
 		phase: 'draft',
 		turn: 0,
 		active: 0,
+		firstPlayer: 0,
 		cards: {},
 		players: [createPlayer(), createPlayer()],
 		lanes: [],
@@ -389,11 +390,13 @@ export const createGame = ({ seed, loadout }: GameConfig) => {
 				banners: [...player.banners],
 			})
 		})
-		state.steps = [{ kind: 'deal', firstPlayer: loadout.firstPlayer }]
+		state.firstPlayer = loadout.firstPlayer
+		state.steps = [{ kind: 'deal' }]
 	} else {
 		const firstDrafter = randomInt(state, 0, 1) as PlayerId
 		const second = getOpponent(firstDrafter)
 		state.draft = { pickIndex: 0, firstDrafter }
+		state.firstPlayer = second
 		state.steps = [
 			{ kind: 'draftPick' },
 			{ kind: 'chooseSubfactions', player: firstDrafter },
@@ -401,7 +404,7 @@ export const createGame = ({ seed, loadout }: GameConfig) => {
 			{ kind: 'revealBattlefields' },
 			{ kind: 'assignBanners', player: firstDrafter },
 			{ kind: 'assignBanners', player: second },
-			{ kind: 'deal', firstPlayer: second },
+			{ kind: 'deal' },
 		]
 	}
 	continueGame(state)

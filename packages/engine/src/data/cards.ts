@@ -97,13 +97,9 @@ export const CARDS: CardDef[] = [
 		species: 'murmur',
 		group: 'core',
 		value: 1,
-		surge: [{ kind: 'draw', count: 1 }],
-		stance: [
-			{
-				kind: 'timed',
-				timing: 'startOfTurn',
-				effects: [{ kind: 'flipSelf', to: 'down', optional: true }],
-			},
+		surge: [
+			{ kind: 'draw', count: 1 },
+			{ kind: 'flipSelf', to: 'down', optional: false },
 		],
 	},
 	{
@@ -127,7 +123,7 @@ export const CARDS: CardDef[] = [
 		name: 'Dormant Agent',
 		species: 'murmur',
 		group: 'sleepers',
-		value: 3,
+		value: 2,
 		surge: [{ kind: 'playFromHand', facing: 'down', optional: true }],
 	},
 	{
@@ -239,7 +235,7 @@ export const CARDS: CardDef[] = [
 		name: 'Gill-Singer',
 		species: 'tidebound',
 		group: 'remora',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'onEvent', event: 'selfCovered', effects: [{ kind: 'draw', count: 1 }] }],
 	},
 	{
@@ -262,7 +258,7 @@ export const CARDS: CardDef[] = [
 				kind: 'destroy',
 				target: { side: 'own', other: true },
 				optional: true,
-				andThen: [{ kind: 'draw', count: 2 }],
+				andThen: [{ kind: 'destroy', target: { side: 'opposing', maxValue: 2 } }],
 			},
 		],
 	},
@@ -334,7 +330,8 @@ export const CARDS: CardDef[] = [
 		name: 'Grave-Picker',
 		species: 'sepsis',
 		group: 'synod',
-		value: 2,
+		value: 1,
+		presence: [{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownScrap', every: 3, amount: 1 } }],
 		surge: [{ kind: 'scrapToHand' }],
 	},
 	{
@@ -432,7 +429,7 @@ export const CARDS: CardDef[] = [
 		species: 'chronoliths',
 		group: 'core',
 		value: 2,
-		surge: [{ kind: 'seerTop', look: 3, keep: 1 }],
+		surge: [{ kind: 'playFromDeckTop', look: 3, sameSpecies: true }],
 	},
 	{
 		id: 'CHR-C2',
@@ -463,7 +460,7 @@ export const CARDS: CardDef[] = [
 		species: 'chronoliths',
 		group: 'echo',
 		value: 3,
-		surge: [{ kind: 'recall', target: { side: 'own', other: true, reach: 'any' } }],
+		surge: [{ kind: 'recall', target: { side: 'own', other: true, reach: 'any', facing: 'up' }, resolveSurge: true }],
 	},
 	{
 		id: 'CHR-E2',

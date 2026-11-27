@@ -1,6 +1,7 @@
 import { CARDS, SPECIES } from '@attrition/engine'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { RESULTS_DIR } from './results.ts'
+import { isLopsided } from './stats.ts'
 import TUNED_WEIGHTS from './tuned-weights.json' with { type: 'json' }
 
 type Rate = { key: string; games: number; winRate: number }
@@ -14,6 +15,17 @@ type RunFile = {
 		turns: { mean: number }
 		species: Rate[]
 		subfactions: Rate[]
+		speciesDecks?: Rate[]
+		speciesMatchups?: Rate[]
+		battlefields?: {
+			id: string
+			name: string
+			games: number
+			firstPlayerWinRate: number
+			laneWinsPerGame: number
+			firstPlayerLaneWinShare: number
+			banners: Rate[]
+		}[]
 		cards: {
 			id: string
 			playsPerDeck: number
@@ -129,6 +141,57 @@ writeRows(
 			winRateWhenNotPlayedUp: row.winRateWhenNotPlayedUp ?? null,
 		}
 	}),
+)
+
+writeRows(
+	'species-matchups.json',
+	(current.run.summary.speciesMatchups ?? []).map((row) => {
+		const [species = '', opponent = ''] = row.key.split(' vs ')
+		return {
+			species: getSpeciesName(species),
+			opponent: getSpeciesName(opponent),
+			winRate: row.winRate,
+			games: row.games,
+			lopsided: isLopsided(row.winRate),
+		}
+	}),
+)
+
+writeRows(
+	'battlefields.json',
+	(current.run.summary.battlefields ?? []).flatMap((battlefield) => [
+		{
+			battlefield: battlefield.name,
+			subject: 'First player',
+			winRate: battlefield.firstPlayerWinRate,
+			games: battlefield.games,
+			laneWinsPerGame: battlefield.laneWinsPerGame,
+			firstPlayerLaneWinShare: battlefield.firstPlayerLaneWinShare,
+			lopsided: isLopsided(battlefield.firstPlayerWinRate),
+		},
+		...battlefield.banners.map((row) => ({
+			battlefield: battlefield.name,
+			subject: getSpeciesName(row.key),
+			winRate: row.winRate,
+			games: row.games,
+			laneWinsPerGame: null,
+			firstPlayerLaneWinShare: null,
+			lopsided: isLopsided(row.winRate),
+		})),
+	]),
+)
+
+writeRows(
+	'decks.json',
+	(current.run.summary.speciesDecks ?? []).map((row, index, rows) => ({
+		deck: row.key
+			.split(' + ')
+			.map((id) => getSpeciesName(id))
+			.join(' + '),
+		winRate: row.winRate,
+		games: row.games,
+		rank: index < 3 ? 'best' : index >= rows.length - 3 ? 'worst' : '',
+	})),
 )
 
 const pairings = new Map<string, Rate>()

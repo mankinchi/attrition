@@ -288,32 +288,37 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			})
 			return
 		}
-		case 'seerTop': {
+		case 'playFromDeckTop': {
 			const controllerState = state.players[ctx.controller]
 			if (item.stage === 0) {
-				const looked = peekDeck(state, ctx.controller, effect.look)
-				controllerState.deck = controllerState.deck.filter((uid) => !looked.includes(uid))
-				item.memo = looked
+				item.memo = peekDeck(state, ctx.controller, effect.look)
 				state.events.push({
 					kind: 'look',
 					player: ctx.controller,
-					secret: { for: ctx.controller, data: { cards: describeCards(state, looked) } },
+					secret: { for: ctx.controller, data: { cards: describeCards(state, item.memo) } },
 				})
 				item.stage = 1
 			}
 			if (item.stage === 1) {
-				const kept = askQuestion(state, item, {
+				const species = ctx.source ? getDef(state, ctx.source).species : null
+				const candidates = (item.memo ?? []).filter(
+					(uid) => !effect.sameSpecies || getDef(state, uid).species === species,
+				)
+				const chosen = askQuestion(state, item, {
 					player: ctx.controller,
-					prompt: 'chooseToKeep',
-					options: toCardOptions(item.memo ?? []),
-					min: effect.keep,
-					max: effect.keep,
+					prompt: 'chooseFromDeck',
+					options: listPlays(state, ctx.controller, candidates, { faceUp: true, faceDown: false }),
+					min: 0,
+					max: 1,
 					revealsOptions: true,
 				})
-				if (!kept) return
-				const keptUids = toUids(kept)
-				controllerState.hand.push(...keptUids)
-				item.memo = (item.memo ?? []).filter((uid) => !keptUids.includes(uid))
+				if (!chosen) return
+				const [play] = chosen
+				if (play?.kind === 'play') {
+					playCard(state, ctx.controller, play, 'deck')
+					item.memo = (item.memo ?? []).filter((uid) => uid !== play.uid)
+				}
+				controllerState.deck = controllerState.deck.filter((uid) => !item.memo?.includes(uid))
 				item.stage = 2
 			}
 			const order = askQuestion(state, item, {
@@ -384,6 +389,7 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			takeFromField(state, target, listeners)
 			const owner = state.cards[target.uid]?.owner ?? target.side
 			state.players[owner].hand.push(target.uid)
+			if (effect.resolveSurge) pushEffects(state, getDef(state, target.uid).surge ?? [], ctx)
 			state.events.push({
 				kind: 'recall',
 				player: target.side,

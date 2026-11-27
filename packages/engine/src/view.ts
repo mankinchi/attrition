@@ -37,6 +37,7 @@ export const getView = (state: GameState, viewer: PlayerId) => {
 		phase: state.phase,
 		turn: state.turn,
 		active: state.active,
+		firstPlayer: state.firstPlayer,
 		viewer,
 		winner: state.winner,
 		players: state.players.map((player, index) => {
