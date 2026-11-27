@@ -2,7 +2,7 @@
 
 This file is the complete, exact rule set. The engine implements this file; `rules.md` is the friendly summary and `CARDS.md` holds the card data. When they disagree, this file wins. Numbers marked **[tune]** are placeholders the simulation will adjust.
 
-Slot names **Top / Middle / Bottom** are working names until final names are chosen.
+Slots are named **Presence** (top), **Surge** (middle) and **Stance** (bottom).
 
 ---
 
@@ -21,7 +21,7 @@ Slot names **Top / Middle / Bottom** are working names until final names are cho
 | **Stack** | The ordered cards on one player's side of one lane, bottom to top. |
 | **Uncovered** | The top card of a stack. A stack has at most one uncovered card. |
 | **Covered** | Any card in a stack that has a card on top of it. |
-| **Exposed** | Face-up and uncovered. A card's Middle fires when it becomes exposed (§7.2). |
+| **Exposed** | Face-up and uncovered. A card's Surge fires when it becomes exposed (§7.2). |
 | **Value** | A card's contribution to its lane total (§6). |
 | **Total** | The sum of a player's card values in one lane plus lane modifiers. |
 | **Hand / Deck / Scrap** | Each player's private hand, face-down deck and public discard pile. |
@@ -46,13 +46,13 @@ Slot names **Top / Middle / Bottom** are working names until final names are cho
 Every card has:
 - **Name, species, and group** (core or a sub-faction).
 - **Value:** 0–6 (§6).
-- **Up to three slots.** Cards in a stack overlap, so a covered card's Top stays visible while its Middle and Bottom are hidden under the card above.
+- **Up to three slots.** Cards in a stack overlap, so a covered card's Presence stays visible while its Surge and Stance are hidden under the card above.
 
 | Slot | Active when |
 |---|---|
-| **Top** | The card is face-up, covered or not. |
-| **Middle** | Fires once each time the card becomes exposed. |
-| **Bottom** | The card is face-up **and** uncovered. |
+| **Presence** | The card is face-up, covered or not. |
+| **Surge** | Fires once each time the card becomes exposed. |
+| **Stance** | The card is face-up **and** uncovered. |
 
 - **Restriction** (optional): a printed rule about how the card can be played from hand.
 
@@ -60,11 +60,11 @@ Face-down cards have no active slots.
 
 ### 3.1 Timed effects
 - An effect that starts with **"Start of your turn:"** or **"End of your turn:"** is a timed effect. It happens at that point of its controller's turn (§5) if its slot is active then.
-- Timed effects live in the Top or Bottom slot, never in the Middle.
+- Timed effects live in the Presence or Stance slot, never in the Surge.
 
 ### 3.2 Event effects
-- An effect that starts with **"Whenever…"** or **"When…"** happens each time the event occurs, if its slot is active at that moment.
-- **"When this card is destroyed"** uses the card's state just before it left the field. It happens only if that slot was active then.
+- An effect that starts with **"Whenever…"** or **"When…"** happens each time the event occurs, if its slot was active just before the event.
+- So **"When this card is destroyed"** works from the card's state before it left the field, and a face-down card flipped face-up does not see its own flip.
 - **"When this card becomes covered"** happens at the moment a card is placed on top of it.
 
 ## 4. 🎲 Setup
@@ -132,46 +132,46 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 ## 7. ⚡ Effects
 
 ### 7.1 Reach: uncovered by default
-- Effects that **choose or act on** cards (flip, destroy, Recall, Shift, steal, look at, declare, "resolve its Middle") can only pick **uncovered** cards.
+- Effects that **choose or act on** cards (flip, destroy, Recall, Shift, steal, look at, declare, "resolve its Surge") can only pick **uncovered** cards.
 - **"Any card"** reaches covered cards too.
 - An effect may also name a card by its position relative to itself, such as "the card directly under this card".
 - **Passive modifiers and counts** ("+1 for each card under this one") follow the descriptions in §6.2. They don't choose cards, so the uncovered default doesn't apply to them.
 - "This card" always refers to the card itself, wherever it is.
 - "Opposing" means on the opponent's side. "Your" means on the controller's side or in the controller's possession.
 
-### 7.2 When a Middle fires
-- A card's Middle fires whenever the card **becomes exposed**: face-up and uncovered, after not having been both. That happens when:
+### 7.2 When a Surge fires
+- A card's Surge fires whenever the card **becomes exposed**: face-up and uncovered, after not having been both. That happens when:
   - It is played face-up (it lands on top).
   - It is flipped face-up while uncovered.
   - It is face-up and the card above it leaves the stack (destroyed, recalled, shifted, stolen).
   - A covered face-up card is shifted to the top of another stack.
   - A face-up card is put on top of a stack by any other effect.
 - These do **not** fire it:
-  - A covered card is flipped face-up. Its Top and value turn on, but its Middle stays hidden. It fires later if the card becomes uncovered.
+  - A covered card is flipped face-up. Its Presence and value turn on, but its Surge stays hidden. It fires later if the card becomes uncovered.
   - An uncovered face-up card is shifted: it was exposed and stays exposed.
   - A card is inserted under the uncovered card.
 - A lane Clear removes every card at once. Nothing becomes exposed.
 
 ### 7.3 Resolution order
 - **One thing at a time.** An action, or a single effect, resolves fully before anything else.
-- **A Middle that has started always finishes**, even if its card becomes covered or face-down partway through.
-- **Trigger queue.** Middles and event effects caused during a resolution go into a first-in, first-out queue. When several are caused at the same moment, they enter in this order: active player's first; within a player, lanes left to right, then stacks bottom to top.
-- **Re-check before resolving.** When a queued **Middle** reaches the front, it resolves only if its card is still exposed. Otherwise it fizzles. Queued event effects resolve regardless.
-- **Slot activity is continuous.** A Top or Bottom turns on or off the instant the card's state changes, including partway through another effect.
+- **A Surge that has started always finishes**, even if its card becomes covered or face-down partway through.
+- **Trigger queue.** Surges and event effects caused during a resolution go into a first-in, first-out queue. When several are caused at the same moment, they enter in this order: active player's first; within a player, lanes left to right, then stacks bottom to top.
+- **Re-check before resolving.** When a queued **Surge** reaches the front, it resolves only if its card is still exposed. Otherwise it fizzles. Queued event effects resolve regardless.
+- **Slot activity is continuous.** A Presence or Stance turns on or off the instant the card's state changes, including partway through another effect.
 - **Choices** are made by the controller of the effect when it resolves, unless the text names another player.
 - **"May"** is optional. Everything else is mandatory: do as much as possible. If no legal target exists, that part does nothing.
 - **Partial impossibility:** "Discard 1, then draw 2" with an empty hand still draws 2, unless the text says "if you do".
-- **Loop guard:** at most 100 queued resolutions per action **[engine safeguard]**. Beyond that, the remaining queue is dropped.
+- **Loop guard:** at most 100 effect resolutions per step **[engine safeguard]**. Beyond that, the remaining effects and queue are dropped.
 
-**Worked example.** Card A (face-up, with a Middle) is covered by card X. B is played face-up in another lane. B's Middle shifts X onto B's stack.
-1. X lands on B, so **B becomes covered**. B's Bottom turns off immediately.
-2. X has left A's stack, so **A becomes exposed**. A's Middle is queued.
-3. B's Middle finishes, even though B is now covered.
-4. A's Middle resolves. B's Bottom is still off during it.
+**Worked example.** Card A (face-up, with a Surge) is covered by card X. B is played face-up in another lane. B's Surge shifts X onto B's stack.
+1. X lands on B, so **B becomes covered**. B's Stance turns off immediately.
+2. X has left A's stack, so **A becomes exposed**. A's Surge is queued.
+3. B's Surge finishes, even though B is now covered.
+4. A's Surge resolves. B's Stance is still off during it.
 
 ### 7.4 Moving cards
-- **Played or put on a stack:** goes on top. The previous top card becomes covered: its Top stays visible and active, its Middle and Bottom are hidden. "When this card becomes covered" effects happen.
-- **Destroyed, recalled, shifted or stolen from the top:** the card below becomes uncovered. If it's face-up, its Middle fires.
+- **Played or put on a stack:** goes on top. The previous top card becomes covered: its Presence stays visible and active, its Surge and Stance are hidden. "When this card becomes covered" effects happen.
+- **Destroyed, recalled, shifted or stolen from the top:** the card below becomes uncovered. If it's face-up, its Surge fires.
 - **Removed from the middle** ("any card"): the stack closes the gap. Nothing becomes uncovered.
 - **Shift** moves a card to the top of another stack on the **same side**, never to the same lane.
 - **Recall** and **Destroy** always send a card to its **owner's** hand or scrap.
@@ -179,7 +179,7 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 
 ### 7.5 Flipping
 - Face-up to face-down: the card loses all its effects and takes the face-down base value.
-- Face-down to face-up: it gains its effects. If it's uncovered, its Middle fires.
+- Face-down to face-up: it gains its effects. If it's uncovered, its Surge fires.
 - A face-up card that doesn't match the Banner where it sits is fine. Banner matching only matters when playing from hand face-up.
 
 ### 7.6 Realign
@@ -233,9 +233,9 @@ Notes:
 - **Determinism:** all randomness (draft order, battlefield draw, shuffles, "random card" effects) comes from one seeded RNG in the game state.
 - **Data-driven:** cards and battlefields are data files. Effects are built from a fixed set of effect primitives so tuning needs no code changes.
 - **Hidden-info views:** the engine produces a per-player view of the state. The server only ever sends views.
+- **Forced choices** with exactly one legal answer resolve automatically. The main action is always asked, even when Resupply is the only option.
 
 ## 15. ❓ Open decisions
-- **Final slot names.**
 - **Trigger order:** first-in, first-out (current) vs newest-first. They only differ when one effect exposes two cards at once.
 - **Turn cap** value and tiebreak.
 - **Mulligan** or not.

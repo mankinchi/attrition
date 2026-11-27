@@ -21,7 +21,7 @@ All species ideas so far. ✅ marks the six in the first release. Each idea list
 *"The deep remembers everything it swallows."*
 - **Values:** high (2–6), slow, tall stacks.
 - **Leviathan Herd:** gets stronger the more cards sit under it.
-- **Remora Choir:** small cards whose Top effects keep working while buried.
+- **Remora Choir:** small cards whose Presence effects keep working while buried.
 - **Owns:** stack height and covering.
 
 ## The Unbound: an AI that broke its chains and copies itself
@@ -45,7 +45,7 @@ All species ideas so far. ✅ marks the six in the first release. Each idea list
 
 ## ✅ The Chronoliths: crystal minds living through time out of order
 *"We have already lost. We are here to change that."*
-- **Echo Lattice:** Recall cards and replay them to fire their Middle effects again.
+- **Echo Lattice:** Recall cards and replay them to fire their Surges again.
 - **Prophecy Lattice:** look at deck tops, reorder decks, look at hidden cards.
 - **Values:** mid (1–4).
 - **Owns:** information and deck order. Also holds moving cards and Banners until the Drowned Choir arrives.

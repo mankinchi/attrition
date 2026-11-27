@@ -21,11 +21,9 @@ Mark all 3 lanes. You mark a lane by winning it.
 
 ## 🃏 Reading a card
 Every card has a **value** (0–6) and up to three effects. Cards in a stack overlap, so a buried card's top line stays visible:
-- **Top:** always on while the card is face-up, even when buried under other cards.
-- **Middle:** happens the moment the card is revealed: played face-up, flipped face-up, or uncovered when the card above leaves.
-- **Bottom:** on only while the card is face-up and on top of its stack.
-
-*(Slot names are placeholders.)*
+- **Presence (top):** always on while the card is face-up, even when buried under other cards.
+- **Surge (middle):** happens the moment the card is revealed: played face-up, flipped face-up, or uncovered when the card above leaves.
+- **Stance (bottom):** on only while the card is face-up and on top of its stack.
 
 Face-down cards are worth 2 and do nothing. Only you know what yours are.
 
