@@ -20,18 +20,20 @@ Mark all 3 lanes. You mark a lane by winning it.
 5. Shuffle and draw 5. The second drafter goes first.
 
 ## 🃏 Reading a card
-Every card has a **value** (0–6) and up to three effects:
-- **Doctrine (top):** always on while the card is face-up, even when buried under other cards.
-- **Strike (middle):** happens the moment the card is revealed: played face-up, flipped face-up, or uncovered when the card above leaves.
-- **Vanguard (bottom):** on only while the card is face-up and on top of its stack.
+Every card has a **value** (0–6) and up to three effects. Cards in a stack overlap, so a buried card's top line stays visible:
+- **Top:** always on while the card is face-up, even when buried under other cards.
+- **Middle:** happens the moment the card is revealed: played face-up, flipped face-up, or uncovered when the card above leaves.
+- **Bottom:** on only while the card is face-up and on top of its stack.
+
+*(Slot names are placeholders.)*
 
 Face-down cards are worth 2 and do nothing. Only you know what yours are.
 
-The simple rule: **if a card's middle goes from hidden to visible, its Strike fires.** A buried card that gets flipped face-up doesn't fire yet. It waits until it's on top.
+The simple rule: **if a card's middle goes from hidden to visible, it fires.** A buried card that gets flipped face-up doesn't fire yet. It waits until it's on top.
 
 ## 🔄 Your turn
-1. **Check lanes.** For each lane where your total is 10 or more and higher than your opponent's, you win it.
-2. **Start-of-turn effects** happen.
+1. **Check lanes.** If any lane has your total at 10 or more and higher than your opponent's, you win one of them (your pick). **That's your whole turn**: no other effects, no play. Discard down to 5 and pass.
+2. Otherwise, **start-of-turn effects** happen.
 3. **Do one thing:**
    - **Play** a card on top of one of your stacks. Face-up only in a lane carrying that card's species. Face-down anywhere.
    - **Resupply:** draw until you have 5 cards.
@@ -48,7 +50,7 @@ You never draw just for starting your turn. Cards come from Resupply and effects
 Your opponent always gets one turn to answer a lane before you can win it, because lanes are only checked at the start of your turn.
 
 ## 🛡️ Covered cards are safe
-Most effects only reach the **top** card of a stack. Only effects that say **"even covered"** reach deeper.
+Most effects only reach the **top** card of a stack. Only effects that say **"any card"** reach deeper.
 
 ## 📦 Running out of cards
 When your deck runs out, shuffle your scrap into a new deck.

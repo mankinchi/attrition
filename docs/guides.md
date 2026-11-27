@@ -2,6 +2,8 @@
 
 This file is the complete, exact rule set. The engine implements this file; `rules.md` is the friendly summary and `CARDS.md` holds the card data. When they disagree, this file wins. Numbers marked **[tune]** are placeholders the simulation will adjust.
 
+Slot names **Top / Middle / Bottom** are working names until final names are chosen.
+
 ---
 
 ## 1. 🧱 Components
@@ -19,7 +21,7 @@ This file is the complete, exact rule set. The engine implements this file; `rul
 | **Stack** | The ordered cards on one player's side of one lane, bottom to top. |
 | **Uncovered** | The top card of a stack. A stack has at most one uncovered card. |
 | **Covered** | Any card in a stack that has a card on top of it. |
-| **Exposed** | Face-up and uncovered. A card's Strike fires when it becomes exposed (§7.2). |
+| **Exposed** | Face-up and uncovered. A card's Middle fires when it becomes exposed (§7.2). |
 | **Value** | A card's contribution to its lane total (§6). |
 | **Total** | The sum of a player's card values in one lane plus lane modifiers. |
 | **Hand / Deck / Scrap** | Each player's private hand, face-down deck and public discard pile. |
@@ -29,9 +31,10 @@ This file is the complete, exact rule set. The engine implements this file; `rul
 | **Clear** | Move every card in a lane, on both sides, to its owner's scrap. Clearing is not destroying. |
 | **Flip** | Turn a card on the field face-up or face-down. |
 | **Recall** | Move a card from the field to its owner's hand. |
-| **Redeploy** | Move a card on the field to the top of another stack on the same side. |
+| **Shift** | Move a card on the field to the top of another stack on the same side. |
 | **Realign** | Swap the Banners of two of a player's lanes. Cards stay where they are. |
-| **Scan** | Show a hidden card to the stated player(s), then return it to its previous state. Scanning has no other effect. |
+| **Look at** | See a hidden card privately. Only the player named by the effect sees it. |
+| **Declare** | Show a hidden card to both players, then return it to its previous state. It has no other effect. |
 | **Resupply** | Draw until you have 5 cards in hand **[tune]**. |
 | **Cull** | Discard down to 5 cards in hand **[tune]**. |
 | **Claim** | Win a lane you have not marked yet. You mark it. |
@@ -43,21 +46,21 @@ This file is the complete, exact rule set. The engine implements this file; `rul
 Every card has:
 - **Name, species, and group** (core or a sub-faction).
 - **Value:** 0–6 (§6).
-- **Up to three slots**, each with its own activity rule:
+- **Up to three slots.** Cards in a stack overlap, so a covered card's Top stays visible while its Middle and Bottom are hidden under the card above.
 
-| Slot | Position | Active when |
-|---|---|---|
-| **Doctrine** | top | The card is face-up, covered or not. |
-| **Strike** | middle | Fires once each time the card becomes exposed. |
-| **Vanguard** | bottom | The card is face-up **and** uncovered. |
+| Slot | Active when |
+|---|---|
+| **Top** | The card is face-up, covered or not. |
+| **Middle** | Fires once each time the card becomes exposed. |
+| **Bottom** | The card is face-up **and** uncovered. |
 
-- **Restriction** (optional): a printed rule about how the card can be played. It applies from hand, whatever slots are active.
+- **Restriction** (optional): a printed rule about how the card can be played from hand.
 
-Face-down cards have no active slots and no Restriction effects on the field.
+Face-down cards have no active slots.
 
 ### 3.1 Timed effects
 - An effect that starts with **"Start of your turn:"** or **"End of your turn:"** is a timed effect. It happens at that point of its controller's turn (§5) if its slot is active then.
-- Timed effects live in the Doctrine or Vanguard slot. A Strike is never timed.
+- Timed effects live in the Top or Bottom slot, never in the Middle.
 
 ### 3.2 Event effects
 - An effect that starts with **"Whenever…"** or **"When…"** happens each time the event occurs, if its slot is active at that moment.
@@ -77,89 +80,106 @@ Decklists are public after step 2. Scrap piles are public at all times. Hands, d
 
 ## 5. 🔄 Turn structure
 
-The active player goes through these steps in order.
+### 5.1 Lane check
+At the very start of the active player's turn, before anything else:
+- A lane **qualifies** if the active player's total there is at least the lane's threshold (10 **[tune]**, changed by battlefields) **and** strictly higher than the opponent's total.
+- If one or more lanes qualify, the active player must win **exactly one** of them, choosing which (§8).
+- Winning a lane **is the whole turn**. Then:
+  1. Event effects from winning still happen ("whenever you win a lane", "whoever wins this lane").
+  2. **Victory check:** if the active player has now marked all 3 lanes, they win the game.
+  3. Timed effects do **not** happen: no start-of-turn effects, no action, no end-of-turn effects.
+  4. **Cull**, then the turn passes.
+- If no lane qualifies, the turn continues normally (§5.2).
 
-### 5.1 Start step
-1. **Lane check.** For each lane, left to right: if the active player's total is at least the lane's threshold (10 **[tune]**, changed by battlefields) **and** strictly higher than the opponent's total, the active player wins that lane (§8). Only the active player can win lanes during their own lane check.
-2. **Victory check.** If the active player has marked all 3 lanes, they win the game immediately.
-3. **Start-of-turn effects.** First the battlefield effects, left to right. Then the active player's own timed "Start of your turn" effects: lanes left to right, and within a stack from bottom to top. A face-up card must have the right slot active when its turn comes. The opponent's start-of-turn effects never fire on this player's turn.
-
-### 5.2 Action step
-The active player takes exactly one action:
-- **Play:** put one card from hand on top of one of your stacks.
-  - **Face-up:** only into a lane where the card's species matches **either** Banner in that lane. Your own species only match your own Banners. A stolen card matches the lane where your opponent carries its species. Its Restriction must be met.
-  - **Face-down:** into any lane, unless a rule forbids it.
-- **Resupply:** draw until you have 5 cards. This is allowed with 5 or more cards in hand, and then does nothing.
-
-If you have no cards in hand, you must Resupply.
-
-### 5.3 End step
-1. **End-of-turn effects.** The active player's timed "End of your turn" effects, in the same order as start-of-turn effects.
-2. **Cull.** If the active player has more than 5 cards in hand, they discard down to 5, choosing which.
-3. The turn passes to the opponent.
+### 5.2 Normal turn
+1. **Start-of-turn effects.** First battlefield effects, left to right. Then the active player's timed "Start of your turn" effects: lanes left to right, and within a stack bottom to top. A card's slot must be active when its turn comes. The opponent's start-of-turn effects never fire on this player's turn.
+2. **Action.** Take exactly one:
+   - **Play:** put one card from hand on top of one of your stacks.
+     - **Face-up:** only into a lane where the card's species matches **either** Banner in that lane. Your own species only match your own Banners. A stolen card matches the lane where your opponent carries its species. Its Restriction must be met.
+     - **Face-down:** into any lane, unless a rule forbids it.
+   - **Resupply:** draw until you have 5 cards. This is allowed with 5 or more cards in hand, and then does nothing.
+   - If you have no cards in hand, you must Resupply.
+3. **End-of-turn effects.** The active player's timed "End of your turn" effects, in the same order as start-of-turn effects.
+4. **Cull.** If the active player has more than 5 cards in hand, they discard down to 5, choosing which.
+5. The turn passes to the opponent.
 
 There is no draw at the start of a turn. Drawing only comes from Resupply and effects.
 
 ## 6. 🔢 Value and totals
 
-### 6.1 Face-up cards
-- **Value** = printed value + every active modifier that applies to it. The minimum is 0.
+### 6.1 Base value
+- **Face-up:** the printed value.
+- **Face-down:** 2 **[tune]**. "Worth N" effects (e.g. "your face-down cards are worth 3") replace that base. When several apply, use the highest.
 
-### 6.2 Face-down cards
-- Base value is **2 [tune]**.
-- **"Worth N"** effects (e.g. "your face-down cards are worth 3") set the base. When several apply, use the highest.
-- After that, apply modifiers that **mention face-down cards** (e.g. "worth 2 less"). The minimum is 0.
-- Modifiers that don't mention face-down cards never change a face-down card.
+### 6.2 Modifiers
+- Modifiers add to or subtract from a card's value. Value never goes below 0.
+- A modifier applies to exactly the cards its text describes. The descriptions are:
+
+| Text says | Applies to |
+|---|---|
+| "uncovered card(s)" | top cards only, either facing |
+| "covered card(s)" | non-top cards only, either facing |
+| "any card(s)" or just "card(s)" | every card, either facing |
+| "face-up card(s)" / "face-down card(s)" | only that facing |
+
+- Descriptions combine: "uncovered face-up card" means a top card that is face-up.
 - A face-down card's value is always public, even though its identity is hidden.
 
 ### 6.3 Lane totals
-- **Total** = sum of the values of every card in your stack (covered and uncovered) + lane modifiers ("your total in this lane gets +1…").
-- Totals are recomputed continuously. They are always public.
+- **Total** = the values of every card in your stack, covered or not, plus lane modifiers ("your total in this lane gets +1…"). Lane modifiers can be negative. A total never goes below 0.
+- Totals are recomputed continuously and are always public.
 
 ## 7. ⚡ Effects
 
-### 7.1 Who sees what: the uncovered rule
-- Effects that **choose or act on** cards (flip, destroy, recall, redeploy, steal, scan, "resolve its Strike") can only pick **uncovered** cards.
-- **Exceptions:**
-  - Text that says **"even covered"**.
-  - Text that names a specific card by position from the card itself, such as "the card directly under this card".
-- **Passive modifiers and counts** ("your covered cards get +1", "+1 for each card under this one") apply exactly as written, covered or not. They don't choose cards.
+### 7.1 Reach: uncovered by default
+- Effects that **choose or act on** cards (flip, destroy, Recall, Shift, steal, look at, declare, "resolve its Middle") can only pick **uncovered** cards.
+- **"Any card"** reaches covered cards too.
+- An effect may also name a card by its position relative to itself, such as "the card directly under this card".
+- **Passive modifiers and counts** ("+1 for each card under this one") follow the descriptions in §6.2. They don't choose cards, so the uncovered default doesn't apply to them.
 - "This card" always refers to the card itself, wherever it is.
 - "Opposing" means on the opponent's side. "Your" means on the controller's side or in the controller's possession.
 
-### 7.2 When a Strike fires
-- A card's Strike fires whenever the card **becomes exposed**: face-up and uncovered, after not having been both. That happens when:
+### 7.2 When a Middle fires
+- A card's Middle fires whenever the card **becomes exposed**: face-up and uncovered, after not having been both. That happens when:
   - It is played face-up (it lands on top).
   - It is flipped face-up while uncovered.
-  - It is face-up and the card above it leaves the stack (destroyed, recalled, redeployed, stolen).
-  - A covered face-up card is redeployed to the top of another stack.
+  - It is face-up and the card above it leaves the stack (destroyed, recalled, shifted, stolen).
+  - A covered face-up card is shifted to the top of another stack.
   - A face-up card is put on top of a stack by any other effect.
 - These do **not** fire it:
-  - A covered card is flipped face-up. It gains its Doctrine and value, but its Strike stays covered. It fires later if the card becomes uncovered.
-  - An uncovered face-up card is redeployed: it was exposed and stays exposed.
+  - A covered card is flipped face-up. Its Top and value turn on, but its Middle stays hidden. It fires later if the card becomes uncovered.
+  - An uncovered face-up card is shifted: it was exposed and stays exposed.
   - A card is inserted under the uncovered card.
 - A lane Clear removes every card at once. Nothing becomes exposed.
 
 ### 7.3 Resolution order
-- **One action at a time.** An action (playing a card, or a single effect) resolves fully before anything else.
-- **Trigger queue.** Strikes and event effects caused during a resolution go into a first-in, first-out queue. Several caused at once enter in this order: active player's first; within a player, lanes left to right, then stacks bottom to top.
-- **Re-check before resolving.** When a queued **Strike** reaches the front of the queue, it resolves only if its card is still exposed. Otherwise it fizzles. Queued event effects ("when destroyed", "whenever…") resolve regardless.
+- **One thing at a time.** An action, or a single effect, resolves fully before anything else.
+- **A Middle that has started always finishes**, even if its card becomes covered or face-down partway through.
+- **Trigger queue.** Middles and event effects caused during a resolution go into a first-in, first-out queue. When several are caused at the same moment, they enter in this order: active player's first; within a player, lanes left to right, then stacks bottom to top.
+- **Re-check before resolving.** When a queued **Middle** reaches the front, it resolves only if its card is still exposed. Otherwise it fizzles. Queued event effects resolve regardless.
+- **Slot activity is continuous.** A Top or Bottom turns on or off the instant the card's state changes, including partway through another effect.
 - **Choices** are made by the controller of the effect when it resolves, unless the text names another player.
 - **"May"** is optional. Everything else is mandatory: do as much as possible. If no legal target exists, that part does nothing.
 - **Partial impossibility:** "Discard 1, then draw 2" with an empty hand still draws 2, unless the text says "if you do".
 - **Loop guard:** at most 100 queued resolutions per action **[engine safeguard]**. Beyond that, the remaining queue is dropped.
 
+**Worked example.** Card A (face-up, with a Middle) is covered by card X. B is played face-up in another lane. B's Middle shifts X onto B's stack.
+1. X lands on B, so **B becomes covered**. B's Bottom turns off immediately.
+2. X has left A's stack, so **A becomes exposed**. A's Middle is queued.
+3. B's Middle finishes, even though B is now covered.
+4. A's Middle resolves. B's Bottom is still off during it.
+
 ### 7.4 Moving cards
-- **Played or put on a stack:** goes on top. The previous top card becomes covered, so its Vanguard turns off and "when this card becomes covered" effects happen.
-- **Destroyed, recalled or stolen from the top:** the card below becomes uncovered. If it's face-up, its Strike fires.
-- **Destroyed, recalled or stolen from the middle** ("even covered"): the stack closes the gap. Nothing becomes uncovered.
-- **Redeploy** moves a card to the top of another stack on the **same side**, never to the same lane. Both lanes update as above.
+- **Played or put on a stack:** goes on top. The previous top card becomes covered: its Top stays visible and active, its Middle and Bottom are hidden. "When this card becomes covered" effects happen.
+- **Destroyed, recalled, shifted or stolen from the top:** the card below becomes uncovered. If it's face-up, its Middle fires.
+- **Removed from the middle** ("any card"): the stack closes the gap. Nothing becomes uncovered.
+- **Shift** moves a card to the top of another stack on the **same side**, never to the same lane.
 - **Recall** and **Destroy** always send a card to its **owner's** hand or scrap.
-- A card that leaves the field loses all modifiers. Facing on the field doesn't carry over: cards in hand, deck and scrap have no facing.
+- A card that leaves the field loses all modifiers. Cards in hand, deck and scrap have no facing.
 
 ### 7.5 Flipping
-- Face-up to face-down: the card loses all its effects and its value becomes the face-down value.
-- Face-down to face-up: it gains its effects. If it's uncovered, its Strike fires.
+- Face-up to face-down: the card loses all its effects and takes the face-down base value.
+- Face-down to face-up: it gains its effects. If it's uncovered, its Middle fires.
 - A face-up card that doesn't match the Banner where it sits is fine. Banner matching only matters when playing from hand face-up.
 
 ### 7.6 Realign
@@ -167,18 +187,17 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 
 ## 8. 🏁 Winning lanes
 
-When a player wins a lane during their lane check:
+When a player wins a lane (§5.1):
 1. **Mark or breach.** If they haven't marked this lane, they mark it (**Claim**). If they already have, they **Breach**: they steal the top card of the opponent's deck into their hand. If the opponent's deck is empty, the opponent shuffles their scrap into a new deck first. If both are empty, nothing is stolen.
-2. **On-win effects** happen ("whenever you win a lane", "whoever wins this lane"). Cards in the won lane still count, because the lane is not yet cleared.
+2. **Win events** happen ("whenever you win a lane", "whoever wins this lane"). Cards in the won lane still count, because the lane is not yet cleared.
 3. **Clear** the lane: both stacks go to their owners' scraps. The battlefield stays.
 
 Notes:
 - Each player has their own marks. A lane can be marked by both players. Marks never cancel.
 - A lane stays playable after anyone marks it.
-- If several lanes are won in one lane check, resolve them left to right, each completely.
 
 ## 9. 🏆 Winning the game
-- Mark all 3 lanes. The victory check happens in the start step, right after the lane check.
+- Mark all 3 lanes. The victory check happens right after a lane is won.
 - **Turn cap [engine safeguard]:** after 100 total turns the game ends. The player with more marks wins; with equal marks, it is a draw.
 
 ## 10. 📦 Decks and scrap
@@ -196,21 +215,29 @@ Notes:
 | Scrap | ✅ | ✅ |
 | Sub-faction choices, Banners | ✅ after reveal | ✅ after reveal |
 
-- Scanned and looked-at cards are shown only to the player named by the effect.
-- A face-down card that moves to hand, deck or scrap stays hidden from the opponent while it moves. In scrap it is public.
+- A looked-at card is shown only to the player named by the effect. A declared card is shown to both.
+- A face-down card that moves to hand or deck stays hidden from the opponent. In scrap it is public.
 
 ## 12. 🗺️ Battlefields
 - A battlefield's rule applies to **both** sides of its lane.
 - Threshold changes apply to the lane check.
+- Battlefield start-of-turn effects are timed effects: they don't happen on a turn spent winning a lane.
 - When a battlefield rule and a card disagree, the more specific text wins. If still unclear, the battlefield wins.
 
-## 13. 🧮 Engine notes
+## 13. 🎨 Design rules for cards
+- **Path to 10.** Every species, with either sub-faction, must have a realistic line to 10 in its own lane within about 4–5 of its own plays. The sim reports average turns to reach the threshold per species to check this.
+- **Pay for the gap.** A face-down card is always worth 2. A face-up card with value below 2 must earn that gap through its effect: draw, an extra play, raising other values, or lowering the opponent's.
+- **Low-value species climb another way:** raising face-down values, lane-total bonuses, extra plays per turn, or moving cards into one lane.
+
+## 14. 🧮 Engine notes
 - **Determinism:** all randomness (draft order, battlefield draw, shuffles, "random card" effects) comes from one seeded RNG in the game state.
 - **Data-driven:** cards and battlefields are data files. Effects are built from a fixed set of effect primitives so tuning needs no code changes.
 - **Hidden-info views:** the engine produces a per-player view of the state. The server only ever sends views.
 
-## 14. ❓ Open decisions
+## 15. ❓ Open decisions
+- **Final slot names.**
+- **Trigger order:** first-in, first-out (current) vs newest-first. They only differ when one effect exposes two cards at once.
 - **Turn cap** value and tiebreak.
 - **Mulligan** or not.
-- **First-player compensation**, if the sim shows an advantage (e.g. the second player starts with 6 cards).
+- **First-player compensation**, if the sim shows an advantage.
 - **Threshold**, **face-down value**, **hand size**: all **[tune]**.

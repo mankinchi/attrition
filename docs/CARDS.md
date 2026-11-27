@@ -3,7 +3,7 @@
 First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. Every value and effect is a draft, to be tuned by simulation.
 
 **How to read the tables:**
-- Effects only reach **uncovered** cards unless they say **"even covered"**.
+- Effects only reach **uncovered** cards unless they say **"any card"**.
 - "Opposing" means on your opponent's side.
 - An empty slot is shown as —.
 
@@ -15,21 +15,21 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 **Owns:** card draw and hand size.
 
 ### Core
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | IND-C1 | Contract Labourer | 0 | — | Draw 2. | — |
 | IND-C2 | Shift Foreman | 1 | — | — | End of your turn: if you have 2 or fewer cards in hand, draw 1. |
 | IND-C3 | Ledger Clerk | 2 | When you Resupply, draw 1 more card. | — | — |
 
 ### Foundry Syndics: high tech, low life
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | IND-S1 | Gig Runner | 1 | — | Draw 1. Then you may play a card from your hand face-down. | — |
 | IND-S2 | Chrome Picker | 2 | — | Discard up to 2 cards, then draw that many plus 1. | — |
 | IND-S3 | Augment Broker | 3 | Your other face-up Indentured cards with printed value 2 or less get +1. | — | — |
 
 ### Arcology Saints: low tech, high life
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | IND-A1 | Garden Matriarch | 5 | — | Destroy an opposing card with value 2 or less. | — |
 | IND-A2 | Unbroken Saint | 4 | Your opponent's effects can't flip or Recall this card. | Draw 1. | — |
@@ -43,24 +43,24 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 **Owns:** flipping.
 
 ### Core
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | MUR-C1 | Carrier | 0 | — | Draw 1. | Start of your turn: you may flip this card face-down. |
 | MUR-C2 | Whisper | 1 | — | Flip another card. | — |
 | MUR-C3 | Hollow-Eyed Host | 2 | Your face-down cards are worth 3. | — | — |
 
 ### Sleeper Cells: flood face-down, wake in chains
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | MUR-S1 | Dormant Agent | 1 | — | You may play a card from your hand face-down. | — |
-| MUR-S2 | Wake Signal | 2 | — | Flip one of your face-down cards face-up. | — |
+| MUR-S2 | Wake Signal | 2 | — | Flip any one of your face-down cards face-up. | — |
 | MUR-S3 | The Quiet Congregation | 2 | Whenever one of your face-down cards is flipped face-up, draw 1. | — | — |
 
 ### Contagion: shut off the enemy's mind
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | MUR-X1 | Fever Dream | 1 | — | Flip an opposing face-up card face-down. | — |
-| MUR-X2 | Rot of Reason | 2 | Your opponent's face-down cards in this lane are worth 2 less. | — | — |
+| MUR-X2 | Rot of Reason | 2 | Your total in this lane gets +1 for each face-down card in this lane, on either side. | — | — |
 | MUR-X3 | Patient Zero | 1 | — | Flip all of your opponent's uncovered face-up cards face-down. | — |
 
 ---
@@ -71,14 +71,14 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 **Owns:** stack height and covering.
 
 ### Core
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | TID-C1 | Hull-Grown Drone | 2 | — | — | This card gets +1 for each card under it. |
 | TID-C2 | Barnacle Priest | 3 | This card gets +2 while covered. | — | — |
 | TID-C3 | Abyssal Pilot | 3 | — | Put the top card of your deck face-down directly under this card. | — |
 
 ### Leviathan Herd: tall stacks, huge bodies
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | TID-L1 | Calf of the Deep | 4 | Your total in this lane gets +1 for every 2 cards in your stack here. | — | — |
 | TID-L2 | Maw Leviathan | 6 | — | — | — |
@@ -87,7 +87,7 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 - **Maw Leviathan, Restriction:** can only be played face-up onto a stack of 2 or more of your cards.
 
 ### Remora Choir: buried, still singing
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | TID-R1 | Remora Cantor | 1 | Your uncovered face-up card in this lane gets +1. | — | — |
 | TID-R2 | Gill-Singer | 2 | When this card becomes covered, draw 1. | — | — |
@@ -101,21 +101,21 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 **Owns:** destroying cards and the scrap pile.
 
 ### Core
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | SEP-C1 | Sore-Bearer | 1 | — | You may destroy another of your cards. If you do, draw 2. | — |
 | SEP-C2 | Blight Deacon | 2 | — | — | Start of your turn: your opponent discards 1 card. |
 | SEP-C3 | Censer of Rot | 3 | Whenever one of your cards is destroyed, draw 1. | — | — |
 
 ### Pyre-Mendicants: burn your own for the swing
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
-| SEP-P1 | Self-Flayer | 2 | — | Destroy the card directly under this card (even covered). If you do, destroy an opposing card in this lane with value equal to or less than the destroyed card's value. | — |
+| SEP-P1 | Self-Flayer | 2 | — | Destroy the card directly under this card. If you do, destroy an opposing card in this lane with value equal to or less than the destroyed card's value. | — |
 | SEP-P2 | Martyr Pyre | 1 | When this card is destroyed, destroy an opposing card in this lane. | — | — |
-| SEP-P3 | Ossuary Saint | 5 | — | Destroy another of your cards. If you can't, destroy this card. | — |
+| SEP-P3 | Ossuary Saint | 5 | — | Destroy any other card of yours. If you can't, destroy this card. | — |
 
 ### Carrion Synod: nothing stays dead
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | SEP-S1 | Grave-Picker | 1 | — | Put a card from your scrap into your hand. | — |
 | SEP-S2 | Gut Oracle | 2 | Whenever your opponent discards one or more cards, draw 1. | — | — |
@@ -129,21 +129,21 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 **Owns:** raw value and taking things from your opponent.
 
 ### Core
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | GOR-C1 | Spoils-Hound | 2 | Whenever you win a lane, draw 1. | — | — |
 | GOR-C2 | Clan Brute | 4 | — | — | — |
 | GOR-C3 | Bloodprice Chief | 3 | — | — | Your opponent's uncovered face-up card in this lane is worth 1 less. |
 
 ### Breakers: weight of iron
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | GOR-B1 | Siege Hulk | 6 | — | Discard 1 card. | — |
-| GOR-B2 | Breaker Champion | 5 | — | — | Your opponent's effects can't flip, destroy, Recall or Redeploy this card. |
+| GOR-B2 | Breaker Champion | 5 | — | — | Your opponent's effects can't flip, destroy, Recall or Shift this card. |
 | GOR-B3 | Ram-Crew | 4 | — | If your total in this lane is higher than your opponent's, draw 1. | — |
 
 ### Reavers: everything you own is ours
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | GOR-R1 | Cutpurse Raider | 1 | — | Steal the top card of your opponent's deck into your hand. | — |
 | GOR-R2 | Plunder Chief | 3 | — | Steal a random card from your opponent's hand. Then give them a card from your hand. | — |
@@ -157,23 +157,23 @@ First-release card set: 6 species × 9 cards = 54 cards, plus 10 battlefields. E
 **Owns:** information, deck order, Recall and replay. Also moving cards and Banners for now.
 
 ### Core
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
 | CHR-C1 | Shard Seer | 1 | — | Look at the top 3 cards of your deck. Put 1 into your hand and the rest back in any order. | — |
-| CHR-C2 | Refracted Sentinel | 2 | — | Redeploy another of your cards. | — |
-| CHR-C3 | Prism Arbiter | 3 | — | Realign two of your Banners. | — |
+| CHR-C2 | Refracted Sentinel | 2 | — | Shift another of your cards. | — |
+| CHR-C3 | Prism Arbiter | 3 | Your other face-up Chronolith cards in this lane get +1. | Realign two of your Banners. | — |
 
 ### Echo Lattice: again, and again
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
-| CHR-E1 | Echo Fragment | 1 | — | Recall another of your cards. | — |
-| CHR-E2 | Recursion Engine | 3 | — | Resolve the Strike of another of your face-up cards. | — |
+| CHR-E1 | Echo Fragment | 1 | — | Recall any other card of yours. | — |
+| CHR-E2 | Recursion Engine | 3 | — | Resolve the Middle effect of another of your face-up cards. | — |
 | CHR-E3 | Loop Warden | 2 | Whenever you Recall one of your cards, draw 1. | — | — |
 
 ### Prophecy Lattice: the future is a known quantity
-| ID | Name | Val | Doctrine | Strike | Vanguard |
+| ID | Name | Val | Top | Middle | Bottom |
 |---|---|---|---|---|---|
-| CHR-P1 | Foresight Lens | 1 | You may look at the top card of your deck at any time. | Look at an opposing face-down card. | — |
+| CHR-P1 | Foresight Lens | 1 | You may look at the top card of your deck at any time. | Look at any opposing face-down card. | — |
 | CHR-P2 | Oracle of Breaking | 2 | — | Look at your opponent's hand. Choose a card from it; they shuffle it into their deck. | — |
 | CHR-P3 | Inevitability | 4 | Start of your turn: look at the top card of your deck. You may put it into your scrap. | — | — |
 
@@ -185,12 +185,12 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 
 | ID | Name | Rule |
 |---|---|---|
-| BF-01 | Trench Line | Cards can't be Redeployed into or out of this lane. |
+| BF-01 | Trench Line | Cards can't be Shifted into or out of this lane. |
 | BF-02 | Shield Bastion | You need 13 or more to win this lane. |
-| BF-03 | Void Scar | Strikes in this lane resolve twice. |
-| BF-04 | Ash Wastes | Vanguard effects don't work in this lane. |
-| BF-05 | Reliquary Vault | Doctrine effects don't work in this lane. |
-| BF-06 | Crashed Dropship | Each player's uncovered card in this lane gets +2. Face-down cards are included. |
+| BF-03 | Void Scar | Middle effects in this lane resolve twice. |
+| BF-04 | Ash Wastes | Bottom effects don't work in this lane. |
+| BF-05 | Reliquary Vault | Top effects don't work in this lane. |
+| BF-06 | Crashed Dropship | Each player's uncovered card in this lane gets +2. |
 | BF-07 | Fuel Refinery | Whoever wins this lane draws 2. |
 | BF-08 | Smog Warrens | Face-down cards in this lane are worth 3. |
 | BF-09 | Orbital Uplink | Start of each turn: if the active player's total here is higher, they look at their opponent's hand. |
@@ -200,10 +200,26 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 
 ## 🔍 Notes for review
 - **Card names** are drafts. Replace any you don't like.
-- **Value curve by species** (sum of all 9 values): Indentured 22, Murmur 12, Tidebound 28, Sepsis 20, Gorrak 30, Chronoliths 19. Low-value species compensate with card draw and tempo. The sim will tell whether that's enough.
+- **Value curve by species** (sum of all 9 printed values): Indentured 22, Murmur 12, Tidebound 28, Sepsis 20, Gorrak 30, Chronoliths 19.
+
+### 🎯 Path to 10 per species
+| Species | Sub-faction | How it reaches 10 |
+|---|---|---|
+| Indentured | Syndics | Augment Broker lifts cheap cards by +1; Gig Runner adds an extra face-down play. |
+| Indentured | Saints | Raw values 4–5, with Choir of the Open Sky at 6 on a small hand. |
+| Murmur | Sleeper Cells | Hollow-Eyed Host makes face-down cards worth 3; Dormant Agent adds extra face-down plays. |
+| Murmur | Contagion | Rot of Reason adds +1 per face-down card in the lane; Fever Dream and Patient Zero create them. |
+| Tidebound | both | High raw values and stack-height bonuses. |
+| Sepsis | Pyre-Mendicants | Ossuary Saint at 5; destroying your own cards refills your hand to replay. |
+| Sepsis | Carrion Synod | Recursion replays cards from scrap for free. |
+| Gorrak | both | Highest raw values. |
+| Chronoliths | both | Prism Arbiter lifts other Chronoliths by +1; Shift concentrates cards from other lanes into one. |
+
+⚠️ Weakest paths: Murmur and Chronoliths each lean on a single core card (Hollow-Eyed Host, Prism Arbiter). The sim will report turns-to-10 per species to confirm.
+
 - **Combos to watch in the sim:**
   - Blight Deacon + Gut Oracle (forced discard feeding draws).
   - Hollow-Eyed Host + Sleeper Cells (face-down cards worth 3).
   - Sore-Bearer + Censer of Rot (draw 3 for a destroy).
-  - Recursion Engine copying Garden Matriarch-style removal on a stolen card.
-  - Void Scar + any draw Strike.
+  - Recursion Engine copying a removal Middle.
+  - Void Scar + any draw Middle.
