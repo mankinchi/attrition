@@ -1,7 +1,10 @@
 import type { PlayerId, SpeciesId } from '@attrition/engine'
+import { useState } from 'react'
 import { getBattlefieldInfo, getSpeciesName, SPECIES_COLOR } from '../cards.ts'
 import type { View } from '../prompts.ts'
-import { Card } from './Card.tsx'
+import { Card, CARD_HEIGHT, COVERED_REVEAL } from './Card.tsx'
+
+export type DropZones = { faceUp: number | undefined; faceDown: number | undefined }
 
 type LaneProps = {
 	view: View
@@ -10,39 +13,42 @@ type LaneProps = {
 	targets: Map<string, number>
 	selected: number[]
 	highlighted: boolean
+	dropZones: DropZones | null
 	onPick: (optionIndex: number) => void
 	onInspect: (defId: string | null) => void
 }
 
-const Stack = ({
-	view,
-	lane,
-	side,
-	targets,
-	selected,
-	onPick,
-	onInspect,
-}: Omit<LaneProps, 'laneName' | 'highlighted'> & { side: PlayerId }) => {
+type StackProps = Pick<LaneProps, 'view' | 'lane' | 'targets' | 'selected' | 'onPick' | 'onInspect'> & {
+	side: PlayerId
+}
+
+const Stack = ({ view, lane, side, targets, selected, onPick, onInspect }: StackProps) => {
 	const stack = view.lanes[lane]?.stacks[side] ?? []
-	const ordered = side === view.viewer ? stack.toReversed() : stack
 	return (
-		<div className={`flex min-h-24 flex-col items-center gap-1 ${side === view.viewer ? '' : 'justify-end'}`}>
-			{ordered.map((card) => {
-				const index = stack.indexOf(card)
+		<div
+			className="flex min-h-16 flex-col items-center"
+			role="group"
+			aria-label={side === view.viewer ? 'Your stack' : 'Opposing stack'}
+		>
+			{stack.map((card, index) => {
 				const key = card.uid ?? `hidden:${side}:${lane}:${index}`
 				const optionIndex = targets.get(key)
 				return (
-					<Card
+					<div
 						key={key}
-						defId={card.defId}
-						faceUp={card.faceUp}
-						value={card.value}
-						covered={card.covered}
-						targetable={optionIndex !== undefined}
-						selected={optionIndex !== undefined && selected.includes(optionIndex)}
-						onClick={optionIndex === undefined ? undefined : () => onPick(optionIndex)}
-						onInspect={onInspect}
-					/>
+						className="relative"
+						style={{ marginTop: index === 0 ? 0 : COVERED_REVEAL - CARD_HEIGHT, zIndex: index }}
+					>
+						<Card
+							defId={card.defId}
+							faceUp={card.faceUp}
+							value={card.value}
+							targetable={optionIndex !== undefined}
+							selected={optionIndex !== undefined && selected.includes(optionIndex)}
+							onClick={optionIndex === undefined ? undefined : () => onPick(optionIndex)}
+							onInspect={onInspect}
+						/>
+					</div>
 				)
 			})}
 		</div>
@@ -59,33 +65,78 @@ const Banner = ({ species }: { species: SpeciesId | undefined }) =>
 		</span>
 	) : null
 
-export const Lane = ({ view, lane, laneName, targets, selected, highlighted, onPick, onInspect }: LaneProps) => {
+const DropZone = ({
+	label,
+	laneName,
+	optionIndex,
+	onPick,
+}: {
+	label: string
+	laneName: string
+	optionIndex: number | undefined
+	onPick: (index: number) => void
+}) => {
+	const [over, setOver] = useState(false)
+	const enabled = optionIndex !== undefined
+	return (
+		<button
+			type="button"
+			disabled={!enabled}
+			aria-label={`Play ${label.toLowerCase()} in ${laneName}`}
+			onClick={() => enabled && onPick(optionIndex)}
+			onDragOver={(event) => {
+				if (!enabled) return
+				event.preventDefault()
+				setOver(true)
+			}}
+			onDragLeave={() => setOver(false)}
+			onDrop={(event) => {
+				event.preventDefault()
+				setOver(false)
+				if (enabled) onPick(optionIndex)
+			}}
+			className={`flex-1 rounded-md border-2 border-dashed px-2 py-3 text-xs font-semibold transition ${
+				!enabled
+					? 'border-line text-ash/40'
+					: over
+						? 'border-ember bg-ember/20 text-bone'
+						: 'border-ember/60 text-ember hover:bg-ember/10'
+			}`}
+		>
+			{label}
+		</button>
+	)
+}
+
+export const Lane = ({
+	view,
+	lane,
+	laneName,
+	targets,
+	selected,
+	highlighted,
+	dropZones,
+	onPick,
+	onInspect,
+}: LaneProps) => {
 	const laneView = view.lanes[lane]
 	if (!laneView) return null
 	const battlefield = getBattlefieldInfo(laneView.battlefield ?? '')
-	const viewer = view.viewer
-	const opponent = view.opponent
+	const { viewer, opponent } = view
 	const [ownTotal, theirTotal] = [laneView.totals[viewer] ?? 0, laneView.totals[opponent] ?? 0]
 	const getMarkSymbol = (side: PlayerId) => (view.players[side]?.marks[lane] ? '◆' : '◇')
+	const stackProps = { view, lane, targets, selected, onPick, onInspect }
 
 	return (
 		<section
-			className={`flex min-w-40 flex-col gap-2 rounded-lg border p-2 transition ${highlighted ? 'border-ember bg-ember/5' : 'border-line bg-panel/60'}`}
+			className={`flex min-w-48 flex-col items-stretch gap-2 rounded-lg border p-2 transition ${highlighted ? 'border-ember bg-ember/5' : 'border-line bg-panel/60'}`}
 			aria-label={`${laneName} lane, ${battlefield.name}`}
 		>
 			<div className="flex items-center justify-between text-xs text-ash">
 				<Banner species={view.players[opponent]?.banners[lane]} />
 				<span title="Opponent's mark">{getMarkSymbol(opponent)}</span>
 			</div>
-			<Stack
-				view={view}
-				lane={lane}
-				side={opponent}
-				targets={targets}
-				selected={selected}
-				onPick={onPick}
-				onInspect={onInspect}
-			/>
+			<Stack {...stackProps} side={opponent} />
 			<div className="flex flex-col items-center gap-0.5 rounded-md border border-line bg-ink/70 px-2 py-1.5 text-center">
 				<span className="text-[10px] tracking-widest text-ash uppercase">{laneName}</span>
 				<span className="font-display text-sm">{battlefield.name}</span>
@@ -97,15 +148,13 @@ export const Lane = ({ view, lane, laneName, targets, selected, highlighted, onP
 					<span className="ml-2 text-xs text-ash">/ {laneView.threshold}</span>
 				</span>
 			</div>
-			<Stack
-				view={view}
-				lane={lane}
-				side={viewer}
-				targets={targets}
-				selected={selected}
-				onPick={onPick}
-				onInspect={onInspect}
-			/>
+			{dropZones && (
+				<div className="flex gap-2">
+					<DropZone label="Face-up" laneName={laneName} optionIndex={dropZones.faceUp} onPick={onPick} />
+					<DropZone label="Face-down" laneName={laneName} optionIndex={dropZones.faceDown} onPick={onPick} />
+				</div>
+			)}
+			<Stack {...stackProps} side={viewer} />
 			<div className="flex items-center justify-between text-xs text-ash">
 				<Banner species={view.players[viewer]?.banners[lane]} />
 				<span title="Your mark">{getMarkSymbol(viewer)}</span>

@@ -6,7 +6,7 @@ import type { ConnectionApi } from '../connection.ts'
 import { formatLogEntry } from '../events.ts'
 import { getLaneNames, type OptionView, type View } from '../prompts.ts'
 import { Card } from './Card.tsx'
-import { Lane } from './Lane.tsx'
+import { type DropZones, Lane } from './Lane.tsx'
 import { PromptBar } from './PromptBar.tsx'
 
 type TableProps = { snapshot: Snapshot; view: View; connection: ConnectionApi }
@@ -82,6 +82,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [selected, setSelected] = useState<number[]>([])
 	const [selectedHandUid, setSelectedHandUid] = useState<string | null>(null)
 	const [inspected, setInspected] = useState<string | null>(null)
+	const [draggingUid, setDraggingUid] = useState<string | null>(null)
 	const pending = view.pending
 	const laneNames = getLaneNames(view)
 
@@ -102,11 +103,24 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		return map
 	}, [pending, isMainAction])
 
+	const activeHandUid = isMainAction ? (draggingUid ?? selectedHandUid) : null
+	const getDropZonesForLane = (lane: number): DropZones | null => {
+		if (!pending || !isMainAction) return null
+		const findPlay = (faceUp: boolean) => {
+			const index = pending.options.findIndex(
+				(option) =>
+					option.kind === 'play' && option.uid === activeHandUid && option.lane === lane && option.faceUp === faceUp,
+			)
+			return index === -1 ? undefined : index
+		}
+		return { faceUp: findPlay(true), faceDown: findPlay(false) }
+	}
+
 	const highlightedLanes = new Set<number>()
 	pending?.options.forEach((option) => {
 		if (!pending.forViewer) return
 		if (option.kind === 'lane') highlightedLanes.add(option.lane)
-		if (option.kind === 'play' && option.uid === selectedHandUid) highlightedLanes.add(option.lane)
+		if (option.kind === 'play' && option.uid === activeHandUid) highlightedLanes.add(option.lane)
 	})
 
 	const submit = (picks: number[]) => {
@@ -139,7 +153,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 			<main className="flex min-w-0 flex-col gap-3">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} />
 				<div className="overflow-x-auto">
-					<div className="grid min-w-120 grid-cols-3 gap-3">
+					<div className="grid min-w-150 grid-cols-3 gap-3">
 						{view.lanes.map((_lane, lane) => (
 							<Lane
 								key={lane}
@@ -149,6 +163,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								targets={targets}
 								selected={selected}
 								highlighted={highlightedLanes.has(lane)}
+								dropZones={getDropZonesForLane(lane)}
 								onPick={toggle}
 								onInspect={setInspected}
 							/>
@@ -182,7 +197,14 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								defId={card.defId}
 								faceUp
 								targetable={optionIndex !== undefined}
-								selected={card.uid === selectedHandUid || (optionIndex !== undefined && selected.includes(optionIndex))}
+								selected={card.uid === activeHandUid || (optionIndex !== undefined && selected.includes(optionIndex))}
+								draggable={Boolean(isMainAction)}
+								onDragStart={(event) => {
+									event.dataTransfer.setData('text/plain', card.uid)
+									event.dataTransfer.effectAllowed = 'move'
+									setDraggingUid(card.uid)
+								}}
+								onDragEnd={() => setDraggingUid(null)}
 								onClick={onClick}
 								onInspect={setInspected}
 							/>

@@ -1,4 +1,4 @@
-import { describeOption, type OptionView, type Pending } from '../prompts.ts'
+import { describeOption, type Pending } from '../prompts.ts'
 
 const PROMPT_TITLE: Record<Pending['prompt'], string> = {
 	draftSpecies: 'Draft a species',
@@ -28,9 +28,6 @@ type PromptBarProps = {
 	onSubmit: (picks: number[]) => void
 }
 
-const isMainActionChoice = (option: OptionView, selectedHandUid: string | null) =>
-	option.kind === 'resupply' || (option.kind === 'play' && option.uid === selectedHandUid)
-
 export const PromptBar = ({
 	pending,
 	laneNames,
@@ -52,7 +49,7 @@ export const PromptBar = ({
 	const isSingle = pending.min === 1 && pending.max === 1
 	const options = pending.options
 		.map((option, index) => ({ option, index }))
-		.filter(({ option }) => !isMainAction || isMainActionChoice(option, selectedHandUid))
+		.filter(({ option }) => !isMainAction || option.kind === 'resupply')
 	const canConfirm = selected.length >= pending.min && selected.length <= pending.max
 
 	return (
@@ -66,8 +63,12 @@ export const PromptBar = ({
 					</span>
 				)}
 			</div>
-			{isMainAction && !selectedHandUid && (
-				<p className="text-sm text-ash">Select a card in your hand to see where it can go.</p>
+			{isMainAction && (
+				<p className="text-sm text-ash">
+					{selectedHandUid
+						? 'Pick Face-up or Face-down in a lane, or click the card again to put it back.'
+						: 'Drag a card from your hand onto a lane, or click it to see where it can go.'}
+				</p>
 			)}
 			<div className="flex flex-wrap gap-2">
 				{options.map(({ option, index }) => {
