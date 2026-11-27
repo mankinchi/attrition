@@ -57,12 +57,28 @@ describe('summarise', () => {
 						{ species: [], subfactions: {} },
 					],
 					plays: [
-						{ defId: 'IND-C1', faceUp: true },
-						{ defId: 'IND-C1', faceUp: false },
+						{ player: 0, defId: 'IND-C1', faceUp: true },
+						{ player: 0, defId: 'IND-C1', faceUp: false },
 					],
 				},
 			]).cards.find((row) => row.id === 'IND-C1'),
 		).toMatchObject({ playsPerDeck: 2, faceUpShare: 0.5 })
+	})
+
+	it('returns the win rate of decks that played the card face-up, ignoring face-down and opposing plays', () => {
+		expect.hasAssertions()
+		const decks: GameRecord['decks'] = [
+			{ species: ['indentured'], subfactions: { indentured: 'syndics' } },
+			{ species: ['indentured'], subfactions: { indentured: 'syndics' } },
+		]
+
+		expect(
+			summarise([
+				{ ...RECORD, winner: 0, decks, plays: [{ player: 0, defId: 'IND-C1', faceUp: true }] },
+				{ ...RECORD, winner: 0, decks, plays: [{ player: 0, defId: 'IND-C1', faceUp: false }] },
+				{ ...RECORD, winner: 0, decks, plays: [{ player: 1, defId: 'IND-C1', faceUp: true }] },
+			]).cards.find((row) => row.id === 'IND-C1'),
+		).toMatchObject({ winRateWhenPlayedUp: 0.5, winRateWhenNotPlayedUp: 0.5 })
 	})
 
 	it('returns lane wins, breach share and turns since clear by Banner species', () => {

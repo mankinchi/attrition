@@ -1,36 +1,10 @@
-import { type Action, applyAction, type GameState, getLegalActions, type PlayerId } from '@attrition/engine'
+import { getLegalActions } from '@attrition/engine'
 import { uniformInt } from 'pure-rand/distribution/uniformInt'
-import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus'
-import type { RandomGenerator } from 'pure-rand/types/RandomGenerator'
-import { evaluateState } from './heuristic.ts'
-import { sampleWorld } from './world.ts'
-
-type Bot = (state: GameState, generator: RandomGenerator) => Action
-
-const LOOKAHEAD_CANDIDATES = 4
-const LOOKAHEAD_WORLDS = 12
-const LOOKAHEAD_TURNS = 2
-
-const getActingPlayer = (state: GameState): PlayerId => {
-	if (!state.pending) throw new Error('No pending choice')
-	return state.pending.player
-}
-
-const rankActions = (state: GameState, generator: RandomGenerator) => {
-	const player = getActingPlayer(state)
-	const world = sampleWorld(state, player, generator)
-	const rankedActions = getLegalActions(state).map((action) => ({
-		action,
-		score: evaluateState(applyAction(world, action), player) + uniformInt(generator, 0, 99) / 1000,
-	}))
-	return rankedActions.toSorted((a, b) => b.score - a.score)
-}
-
-const pickBest = (scored: { action: Action; score: number }[]) => {
-	const [best] = scored.toSorted((a, b) => b.score - a.score)
-	if (!best) throw new Error('No legal actions')
-	return best.action
-}
+import { type Bot, createGreedyBot } from './greedy.ts'
+import { BASE_WEIGHTS, CARD_AWARE_WEIGHTS, type Weights } from './heuristic.ts'
+import { createIsmctsBot } from './ismcts.ts'
+import { createLookaheadBot } from './lookahead.ts'
+import TUNED_WEIGHTS from './tuned-weights.json' with { type: 'json' }
 
 const playRandom: Bot = (state, generator) => {
 	const actions = getLegalActions(state)
@@ -39,36 +13,25 @@ const playRandom: Bot = (state, generator) => {
 	return action
 }
 
-const playGreedy: Bot = (state, generator) => pickBest(rankActions(state, generator))
-
-const rollOut = (world: GameState, generator: RandomGenerator) => {
-	let state = world
-	const endTurn = state.turn + LOOKAHEAD_TURNS
-	while (state.phase !== 'over' && state.turn < endTurn) state = applyAction(state, playGreedy(state, generator))
-	return state
-}
-
-const playLookahead: Bot = (state, generator) => {
-	const player = getActingPlayer(state)
-	const rankedActions = rankActions(state, generator)
-	if (rankedActions.length <= 1 || state.pending?.prompt !== 'mainAction') return pickBest(rankedActions)
-	const worlds = Array.from({ length: LOOKAHEAD_WORLDS }, () => ({
-		world: sampleWorld(state, player, generator),
-		seed: uniformInt(generator, 0, 2 ** 31 - 1),
-	}))
-	return pickBest(
-		rankedActions.slice(0, LOOKAHEAD_CANDIDATES).map(({ action }) => ({
-			action,
-			score:
-				worlds.reduce(
-					(sum, { world, seed }) =>
-						sum + evaluateState(rollOut(applyAction(world, action), xoroshiro128plus(seed)), player),
-					0,
-				) / worlds.length,
-		})),
-	)
-}
-
-export const BOTS = { random: playRandom, greedy: playGreedy, lookahead: playLookahead } satisfies Record<string, Bot>
+/* oxlint-disable eslint(no-magic-numbers) -- style weights */
+export const BOTS = {
+	random: playRandom,
+	greedy: createGreedyBot(BASE_WEIGHTS),
+	cardAware: createGreedyBot(CARD_AWARE_WEIGHTS),
+	tuned: createGreedyBot(TUNED_WEIGHTS),
+	rusher: createGreedyBot({ ...CARD_AWARE_WEIGHTS, focus: 6 }),
+	spreader: createGreedyBot({ ...CARD_AWARE_WEIGHTS, spread: 6 }),
+	bluffer: createGreedyBot({ ...CARD_AWARE_WEIGHTS, faceDown: 4 }),
+	hoarder: createGreedyBot({ ...CARD_AWARE_WEIGHTS, handCard: 6 }),
+	lookahead: createLookaheadBot(TUNED_WEIGHTS),
+	ismcts: createIsmctsBot(TUNED_WEIGHTS),
+} satisfies Record<string, Bot>
+/* oxlint-enable eslint(no-magic-numbers) */
 
 export type BotName = keyof typeof BOTS
+
+export type BotSpec = BotName | Weights
+
+export const isBotName = (name: string): name is BotName => name in BOTS
+
+export const resolveBot = (spec: BotSpec) => (typeof spec === 'string' ? BOTS[spec] : createGreedyBot(spec))

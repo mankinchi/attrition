@@ -6,7 +6,10 @@
 		"test": "vitest run",
 		"format": "oxfmt",
 		"lint": "oxlint .",
-		"sim": "pnpm --filter @attrition/sim sim --"
+		"sim": "node --experimental-strip-types --no-warnings packages/sim/src/cli.ts",
+		"ladder": "node --experimental-strip-types --no-warnings packages/sim/src/ladder.ts",
+		"tune": "node --experimental-strip-types --no-warnings packages/sim/src/tune.ts",
+		"export-dashboard": "node --experimental-strip-types --no-warnings packages/sim/src/export-dashboard.ts"
 	},
 	"devDependencies": {
 		"@types/node": "^22.20.7",

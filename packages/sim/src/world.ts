@@ -8,11 +8,17 @@ import { shuffle } from './shuffle.ts'
 export const sampleWorld = (state: GameState, viewer: PlayerId, generator: RandomGenerator) => {
 	const world = cloneState(state)
 	const opponent = getOpponent(viewer)
+	const pending = state.pending
+	const revealedUids = new Set(
+		pending?.player === viewer && pending.revealsOptions
+			? pending.options.flatMap((option) => (option.kind === 'card' || option.kind === 'play' ? [option.uid] : []))
+			: [],
+	)
 	const hiddenUids = [
 		...world.players[opponent].hand,
 		...world.players[opponent].deck,
 		...world.lanes.flatMap((lane) => lane.stacks[opponent].filter((card) => !card.faceUp).map((card) => card.uid)),
-	]
+	].filter((uid) => !revealedUids.has(uid))
 	const defIds = shuffle(
 		hiddenUids.map((uid) => world.cards[uid]?.defId ?? ''),
 		generator,

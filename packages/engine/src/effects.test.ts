@@ -67,12 +67,12 @@ describe('applyAction', () => {
 		it('destroys the opposing card in its lane when Martyr Pyre is destroyed', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			const brute = addToField(state, 0, 0, 'GOR-C2')
-			addToField(state, 1, 0, 'SEP-P2')
-			const matriarch = addToHand(state, 0, 'IND-A1')
-			beginTurn(state, 0)
+			addToField(state, 0, 1, 'GOR-C2')
+			const martyr = addToField(state, 1, 1, 'SEP-P2')
+			const bearer = addToHand(state, 1, 'SEP-C1')
+			beginTurn(state, 1)
 
-			expect(choose(state, isPlayOf(matriarch, 0)).lanes[0]?.stacks[0].map((card) => card.uid)).toStrictEqual([brute])
+			expect(choose(choose(state, isPlayOf(bearer, 0)), isCard(martyr)).lanes[1]?.stacks[0]).toStrictEqual([])
 		})
 
 		it('destroys Ossuary Saint itself when its owner has no other card on the field', () => {

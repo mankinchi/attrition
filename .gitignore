@@ -4,3 +4,4 @@ coverage/
 *.log
 .env
 packages/sim/results/
+packages/sim/dashboard/

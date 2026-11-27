@@ -6,7 +6,7 @@ export const CARDS: CardDef[] = [
 		name: 'Contract Labourer',
 		species: 'indentured',
 		group: 'core',
-		value: 0,
+		value: 1,
 		surge: [{ kind: 'draw', count: 2 }],
 	},
 	{
@@ -14,7 +14,7 @@ export const CARDS: CardDef[] = [
 		name: 'Shift Foreman',
 		species: 'indentured',
 		group: 'core',
-		value: 1,
+		value: 2,
 		stance: [
 			{
 				kind: 'timed',
@@ -37,7 +37,7 @@ export const CARDS: CardDef[] = [
 		name: 'Gig Runner',
 		species: 'indentured',
 		group: 'syndics',
-		value: 1,
+		value: 2,
 		surge: [
 			{ kind: 'draw', count: 1 },
 			{ kind: 'playFromHand', facing: 'down', optional: true },
@@ -70,7 +70,7 @@ export const CARDS: CardDef[] = [
 		name: 'Garden Matriarch',
 		species: 'indentured',
 		group: 'saints',
-		value: 5,
+		value: 3,
 		surge: [{ kind: 'destroy', target: { side: 'opposing', maxValue: 2 } }],
 	},
 	{
@@ -78,7 +78,7 @@ export const CARDS: CardDef[] = [
 		name: 'Unbroken Saint',
 		species: 'indentured',
 		group: 'saints',
-		value: 4,
+		value: 3,
 		presence: [{ kind: 'protect', applies: 'self' }],
 		surge: [{ kind: 'draw', count: 1 }],
 	},
@@ -87,7 +87,7 @@ export const CARDS: CardDef[] = [
 		name: 'Choir of the Open Sky',
 		species: 'indentured',
 		group: 'saints',
-		value: 4,
+		value: 2,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'handAtMost', count: 2 } }],
 	},
 
@@ -96,7 +96,7 @@ export const CARDS: CardDef[] = [
 		name: 'Carrier',
 		species: 'murmur',
 		group: 'core',
-		value: 0,
+		value: 1,
 		surge: [{ kind: 'draw', count: 1 }],
 		stance: [
 			{
@@ -111,7 +111,7 @@ export const CARDS: CardDef[] = [
 		name: 'Whisper',
 		species: 'murmur',
 		group: 'core',
-		value: 1,
+		value: 2,
 		surge: [{ kind: 'flip', target: { side: 'any', other: true } }],
 	},
 	{
@@ -127,7 +127,7 @@ export const CARDS: CardDef[] = [
 		name: 'Dormant Agent',
 		species: 'murmur',
 		group: 'sleepers',
-		value: 1,
+		value: 3,
 		surge: [{ kind: 'playFromHand', facing: 'down', optional: true }],
 	},
 	{
@@ -135,7 +135,7 @@ export const CARDS: CardDef[] = [
 		name: 'Wake Signal',
 		species: 'murmur',
 		group: 'sleepers',
-		value: 2,
+		value: 3,
 		surge: [{ kind: 'flip', target: { side: 'own', reach: 'any', facing: 'down' }, to: 'up' }],
 	},
 	{
@@ -143,7 +143,7 @@ export const CARDS: CardDef[] = [
 		name: 'The Quiet Congregation',
 		species: 'murmur',
 		group: 'sleepers',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'onEvent', event: 'ownFaceDownFlippedUp', effects: [{ kind: 'draw', count: 1 }] }],
 	},
 	{
@@ -184,7 +184,7 @@ export const CARDS: CardDef[] = [
 		name: 'Barnacle Priest',
 		species: 'tidebound',
 		group: 'core',
-		value: 3,
+		value: 2,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'selfCovered' } }],
 	},
 	{
@@ -192,7 +192,7 @@ export const CARDS: CardDef[] = [
 		name: 'Abyssal Pilot',
 		species: 'tidebound',
 		group: 'core',
-		value: 3,
+		value: 2,
 		surge: [{ kind: 'tuckFromDeck' }],
 	},
 	{
@@ -200,15 +200,15 @@ export const CARDS: CardDef[] = [
 		name: 'Calf of the Deep',
 		species: 'tidebound',
 		group: 'herd',
-		value: 4,
-		presence: [{ kind: 'laneTotal', count: 'ownStackCards', every: 2, amount: 1 }],
+		value: 2,
+		presence: [{ kind: 'laneTotal', count: 'ownStackCards', every: 3, amount: 1 }],
 	},
 	{
 		id: 'TID-L2',
 		name: 'Maw Leviathan',
 		species: 'tidebound',
 		group: 'herd',
-		value: 6,
+		value: 4,
 		restriction: { minOwnStack: 2 },
 	},
 	{
@@ -216,7 +216,7 @@ export const CARDS: CardDef[] = [
 		name: 'Ancient Host',
 		species: 'tidebound',
 		group: 'herd',
-		value: 5,
+		value: 3,
 		presence: [{ kind: 'protect', applies: 'ownCoveredInLane' }],
 		surge: [{ kind: 'draw', count: 1 }],
 	},
@@ -225,7 +225,7 @@ export const CARDS: CardDef[] = [
 		name: 'Remora Cantor',
 		species: 'tidebound',
 		group: 'remora',
-		value: 1,
+		value: 2,
 		presence: [
 			{
 				kind: 'modifyValue',
@@ -256,7 +256,7 @@ export const CARDS: CardDef[] = [
 		name: 'Sore-Bearer',
 		species: 'sepsis',
 		group: 'core',
-		value: 1,
+		value: 2,
 		surge: [
 			{
 				kind: 'destroy',
@@ -271,7 +271,7 @@ export const CARDS: CardDef[] = [
 		name: 'Blight Deacon',
 		species: 'sepsis',
 		group: 'core',
-		value: 2,
+		value: 3,
 		stance: [
 			{
 				kind: 'timed',
@@ -293,7 +293,7 @@ export const CARDS: CardDef[] = [
 		name: 'Self-Flayer',
 		species: 'sepsis',
 		group: 'pyre',
-		value: 2,
+		value: 4,
 		surge: [
 			{
 				kind: 'destroyUnder',
@@ -306,7 +306,7 @@ export const CARDS: CardDef[] = [
 		name: 'Martyr Pyre',
 		species: 'sepsis',
 		group: 'pyre',
-		value: 1,
+		value: 3,
 		presence: [
 			{
 				kind: 'onEvent',
@@ -320,7 +320,7 @@ export const CARDS: CardDef[] = [
 		name: 'Ossuary Saint',
 		species: 'sepsis',
 		group: 'pyre',
-		value: 5,
+		value: 6,
 		surge: [
 			{
 				kind: 'destroy',
@@ -334,7 +334,7 @@ export const CARDS: CardDef[] = [
 		name: 'Grave-Picker',
 		species: 'sepsis',
 		group: 'synod',
-		value: 1,
+		value: 2,
 		surge: [{ kind: 'scrapToHand' }],
 	},
 	{
@@ -362,7 +362,7 @@ export const CARDS: CardDef[] = [
 		value: 2,
 		presence: [{ kind: 'onEvent', event: 'youWinLane', effects: [{ kind: 'draw', count: 1 }] }],
 	},
-	{ id: 'GOR-C2', name: 'Clan Brute', species: 'gorrak', group: 'core', value: 4 },
+	{ id: 'GOR-C2', name: 'Clan Brute', species: 'gorrak', group: 'core', value: 3 },
 	{
 		id: 'GOR-C3',
 		name: 'Bloodprice Chief',
@@ -382,7 +382,7 @@ export const CARDS: CardDef[] = [
 		name: 'Siege Hulk',
 		species: 'gorrak',
 		group: 'breakers',
-		value: 6,
+		value: 4,
 		surge: [{ kind: 'discard', count: 1, discarder: 'self' }],
 	},
 	{
@@ -390,7 +390,7 @@ export const CARDS: CardDef[] = [
 		name: 'Breaker Champion',
 		species: 'gorrak',
 		group: 'breakers',
-		value: 5,
+		value: 4,
 		stance: [{ kind: 'protect', applies: 'self' }],
 	},
 	{
@@ -398,7 +398,7 @@ export const CARDS: CardDef[] = [
 		name: 'Ram-Crew',
 		species: 'gorrak',
 		group: 'breakers',
-		value: 4,
+		value: 3,
 		surge: [{ kind: 'draw', count: 1, condition: { kind: 'aheadInLane' } }],
 	},
 	{
@@ -406,7 +406,7 @@ export const CARDS: CardDef[] = [
 		name: 'Cutpurse Raider',
 		species: 'gorrak',
 		group: 'reavers',
-		value: 1,
+		value: 2,
 		surge: [{ kind: 'stealTopDeck' }],
 	},
 	{
@@ -431,7 +431,7 @@ export const CARDS: CardDef[] = [
 		name: 'Shard Seer',
 		species: 'chronoliths',
 		group: 'core',
-		value: 1,
+		value: 2,
 		surge: [{ kind: 'seerTop', look: 3, keep: 1 }],
 	},
 	{
@@ -462,7 +462,7 @@ export const CARDS: CardDef[] = [
 		name: 'Echo Fragment',
 		species: 'chronoliths',
 		group: 'echo',
-		value: 1,
+		value: 3,
 		surge: [{ kind: 'recall', target: { side: 'own', other: true, reach: 'any' } }],
 	},
 	{
@@ -470,7 +470,7 @@ export const CARDS: CardDef[] = [
 		name: 'Recursion Engine',
 		species: 'chronoliths',
 		group: 'echo',
-		value: 3,
+		value: 4,
 		surge: [{ kind: 'copySurge', target: { side: 'own', other: true, facing: 'up' } }],
 	},
 	{
@@ -478,7 +478,7 @@ export const CARDS: CardDef[] = [
 		name: 'Loop Warden',
 		species: 'chronoliths',
 		group: 'echo',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'onEvent', event: 'youRecall', effects: [{ kind: 'draw', count: 1 }] }],
 	},
 	{
@@ -486,7 +486,7 @@ export const CARDS: CardDef[] = [
 		name: 'Foresight Lens',
 		species: 'chronoliths',
 		group: 'prophecy',
-		value: 1,
+		value: 2,
 		presence: [{ kind: 'seeTopOfDeck' }],
 		surge: [{ kind: 'lookAt', target: { side: 'opposing', facing: 'down', reach: 'any' } }],
 	},

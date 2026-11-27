@@ -1,3 +1,4 @@
+import { CARDS } from './data/cards.ts'
 import { applyAction, continueGame, createGame } from './engine.ts'
 import type { GameState, LaneIndex, Option, PlayerId } from './types.ts'
 
@@ -93,3 +94,14 @@ export const isCard = (uid: string) => (option: Option) => option.kind === 'card
 export const isLane = (lane: LaneIndex) => (option: Option) => option.kind === 'lane' && option.lane === lane
 
 export const isResupply = (option: Option) => option.kind === 'resupply'
+
+export const getPrintedValue = (defId: string) => {
+	const card = CARDS.find((entry) => entry.id === defId)
+	if (!card) throw new Error(`Unknown card ${defId}`)
+	return card.value
+}
+
+/** Face-down cards are worth 2 each unless an effect changes it. */
+export const addFaceDownCards = (state: GameState, side: PlayerId, lane: LaneIndex, count: number) => {
+	for (let i = 0; i < count; i++) addToField(state, side, lane, 'GOR-C2', false)
+}

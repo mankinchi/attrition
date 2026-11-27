@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addToField, addToHand, createTestGame } from './testing.ts'
+import { addToField, addToHand, createTestGame, getPrintedValue } from './testing.ts'
 import { getLaneTotal } from './values.ts'
 
 describe('getLaneTotal', () => {
@@ -39,35 +39,46 @@ describe('getLaneTotal', () => {
 	})
 
 	describe('Presence', () => {
-		it('returns 9 for Barnacle Priest covered by a 4', () => {
+		it("returns Barnacle Priest's value plus 4 when a face-down card covers it", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'TID-C2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 0, 0, 'GOR-B1', false)
 
-			expect(getLaneTotal(state, 0, 0)).toBe(9)
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('TID-C2') + 4)
 		})
 
-		it('returns 7 for Barnacle Priest covered by a 4 in Reliquary Vault', () => {
+		it("returns Barnacle Priest's value plus 2 when a face-down card covers it in Reliquary Vault", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-05', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'TID-C2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addToField(state, 0, 0, 'GOR-B1', false)
 
-			expect(getLaneTotal(state, 0, 0)).toBe(7)
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('TID-C2') + 2)
 		})
 
-		it('returns 6 for Choir of the Open Sky while its owner holds 2 cards', () => {
+		it("returns Choir of the Open Sky's value plus 2 while its owner holds 2 cards", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'IND-A3')
 			addToHand(state, 0, 'GOR-C2')
 			addToHand(state, 0, 'GOR-C2')
 
-			expect(getLaneTotal(state, 0, 0)).toBe(6)
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('IND-A3') + 2)
 		})
 
-		it('returns 12 for Calf of the Deep under three face-down cards', () => {
+		it("returns Choir of the Open Sky's value while its owner holds 3 cards", () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'IND-A3')
+			addToHand(state, 0, 'GOR-C2')
+			addToHand(state, 0, 'GOR-C2')
+			addToHand(state, 0, 'GOR-C2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('IND-A3'))
+		})
+
+		it("returns Calf of the Deep's value plus 7 under three face-down cards", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'TID-L1')
@@ -75,72 +86,72 @@ describe('getLaneTotal', () => {
 			addToField(state, 0, 0, 'GOR-B1', false)
 			addToField(state, 0, 0, 'GOR-B1', false)
 
-			expect(getLaneTotal(state, 0, 0)).toBe(12)
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('TID-L1') + 7)
 		})
 
-		it('returns 6 for Rot of Reason and a face-down card with one opposing face-down card', () => {
+		it("returns Rot of Reason's value plus 4 with a face-down card on each side", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'MUR-X2')
 			addToField(state, 0, 0, 'GOR-B1', false)
 			addToField(state, 1, 0, 'GOR-B1', false)
 
-			expect(getLaneTotal(state, 0, 0)).toBe(6)
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('MUR-X2') + 4)
 		})
 	})
 
 	describe('Stance', () => {
-		it('returns 3 for an opposing 4 facing an uncovered Bloodprice Chief', () => {
+		it('returns an opposing card 1 below its value facing an uncovered Bloodprice Chief', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-C3')
-			addToField(state, 1, 0, 'GOR-C2')
+			addToField(state, 1, 0, 'TID-L2')
 
-			expect(getLaneTotal(state, 0, 1)).toBe(3)
+			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('TID-L2') - 1)
 		})
 
-		it('returns 4 for an opposing 4 facing a covered Bloodprice Chief', () => {
+		it('returns an opposing card at its value facing a covered Bloodprice Chief', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-C3')
 			addToField(state, 0, 0, 'GOR-B1', false)
-			addToField(state, 1, 0, 'GOR-C2')
+			addToField(state, 1, 0, 'TID-L2')
 
-			expect(getLaneTotal(state, 0, 1)).toBe(4)
+			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('TID-L2'))
 		})
 
-		it('returns 4 for Hull-Grown Drone on one card in Ash Wastes', () => {
+		it("returns Hull-Grown Drone's value plus 2 for its face-down card in Ash Wastes", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-04', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-B1', false)
 			addToField(state, 0, 0, 'TID-C1')
 
-			expect(getLaneTotal(state, 0, 0)).toBe(4)
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('TID-C1') + 2)
 		})
 
-		it('returns 5 for Hull-Grown Drone on one card', () => {
+		it("returns Hull-Grown Drone's value plus 3 on one face-down card", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-B1', false)
 			addToField(state, 0, 0, 'TID-C1')
 
-			expect(getLaneTotal(state, 0, 0)).toBe(5)
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('TID-C1') + 3)
 		})
 
-		it('returns 5 for Breaker Champion facing an uncovered Bloodprice Chief', () => {
+		it("returns Breaker Champion's value facing an uncovered Bloodprice Chief", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-C3')
 			addToField(state, 1, 0, 'GOR-B2')
 
-			expect(getLaneTotal(state, 0, 1)).toBe(5)
+			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('GOR-B2'))
 		})
 
-		it('returns 0 for a 0 facing an uncovered Bloodprice Chief', () => {
+		it('returns 0 for a face-up card of value 1 facing an uncovered Bloodprice Chief', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-C3')
-			addToField(state, 1, 0, 'IND-C1')
+			addToField(state, 1, 0, 'MUR-X1')
 
 			expect(getLaneTotal(state, 0, 1)).toBe(0)
 		})

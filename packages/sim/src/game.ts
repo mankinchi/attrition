@@ -13,17 +13,17 @@ import {
 import { uniformInt } from 'pure-rand/distribution/uniformInt'
 import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus'
 import type { RandomGenerator } from 'pure-rand/types/RandomGenerator'
-import { BOTS, type BotName } from './bots.ts'
+import { type BotSpec, resolveBot } from './bots.ts'
 import { shuffle } from './shuffle.ts'
 
-export type GameSpec = { seed: number; bots: [BotName, BotName] }
+export type GameSpec = { seed: number; bots: [BotSpec, BotSpec] }
 
 export type GameRecord = {
 	winner: PlayerId | 'draw'
 	turns: number
 	firstPlayer: PlayerId
 	decks: { species: SpeciesId[]; subfactions: Partial<Record<SpeciesId, string>> }[]
-	plays: { defId: string; faceUp: boolean }[]
+	plays: { player: PlayerId; defId: string; faceUp: boolean }[]
 	laneWins: { species: SpeciesId; kind: 'claim' | 'breach'; turnsSinceClear: number }[]
 	swings: number
 	loopGuards: number
@@ -54,7 +54,7 @@ export const createRandomLoadout = (generator: RandomGenerator): Loadout => {
 export const playGame = ({ seed, bots }: GameSpec): GameRecord => {
 	const generator = xoroshiro128plus(seed)
 	const loadout = createRandomLoadout(generator)
-	const seats = [BOTS[bots[0]], BOTS[bots[1]]] as const
+	const seats = [resolveBot(bots[0]), resolveBot(bots[1])] as const
 	let state = createGame({ seed: uniformInt(generator, 0, 2 ** 31 - 1), loadout })
 	let currentTurn = state.turn
 	const lastClearTurns = [currentTurn, currentTurn, currentTurn]
@@ -83,9 +83,13 @@ export const playGame = ({ seed, bots }: GameSpec): GameRecord => {
 		for (const event of state.events) {
 			const lane = event.data?.lane as LaneIndex
 			if (event.kind === 'turnStart') currentTurn = event.data?.turn as number
-			if (event.kind === 'play' && event.data?.from === 'hand') {
+			if (event.kind === 'play' && event.player !== undefined && event.data?.from === 'hand') {
 				const uid = event.secret?.data.uid as string
-				record.plays.push({ defId: state.cards[uid]?.defId ?? '', faceUp: event.data.faceUp === true })
+				record.plays.push({
+					player: event.player,
+					defId: state.cards[uid]?.defId ?? '',
+					faceUp: event.data.faceUp === true,
+				})
 			}
 			if ((event.kind === 'claim' || event.kind === 'breach') && event.player !== undefined) {
 				const species = state.players[event.player].banners[lane]

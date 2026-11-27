@@ -2,9 +2,6 @@
 	"name": "@attrition/sim",
 	"private": true,
 	"type": "module",
-	"scripts": {
-		"sim": "node --experimental-strip-types --no-warnings src/cli.ts"
-	},
 	"dependencies": {
 		"@attrition/engine": "workspace:*",
 		"pure-rand": "^8.4.2"

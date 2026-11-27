@@ -1,23 +1,25 @@
 import { CARDS, getOpponent, type PlayerId } from '@attrition/engine'
 import type { GameRecord } from './game.ts'
 
-type Tally = { games: number; points: number }
+export type Tally = { games: number; points: number }
 
-const addResult = (tallies: Map<string, Tally>, key: string, points: number) => {
+export const addResult = (tallies: Map<string, Tally>, key: string, points: number) => {
 	const tally = tallies.get(key) ?? { games: 0, points: 0 }
 	tally.games += 1
 	tally.points += points
 	tallies.set(key, tally)
 }
 
-const getPointsFor = (record: GameRecord, player: PlayerId) => {
+export const getPointsFor = (record: GameRecord, player: PlayerId) => {
 	if (record.winner === 'draw') return 0.5
 	return record.winner === player ? 1 : 0
 }
 
 const getPercentile = (sorted: number[], fraction: number) => sorted[Math.floor((sorted.length - 1) * fraction)] ?? 0
 
-const toRates = (tallies: Map<string, Tally>) =>
+const getRateFor = (tally: Tally | undefined) => (tally ? tally.points / tally.games : undefined)
+
+export const toRates = (tallies: Map<string, Tally>) =>
 	[...tallies.entries()]
 		.map(([key, { games, points }]) => ({ key, games, winRate: points / games }))
 		.toSorted((a, b) => b.winRate - a.winRate)
@@ -29,6 +31,8 @@ export const summarise = (records: GameRecord[]) => {
 	const speciesMatchups = new Map<string, Tally>()
 	const firstPlayer: Tally = { games: 0, points: 0 }
 	const cardPlays = new Map<string, { faceUp: number; faceDown: number; decks: number }>()
+	const playedFaceUp = new Map<string, Tally>()
+	const notPlayedFaceUp = new Map<string, Tally>()
 	const laneWins = new Map<string, { claims: number; breaches: number; turns: number }>()
 	const turns = records.map((record) => record.turns).toSorted((a, b) => a - b)
 
@@ -53,6 +57,8 @@ export const summarise = (records: GameRecord[]) => {
 				const entry = cardPlays.get(card.id) ?? { faceUp: 0, faceDown: 0, decks: 0 }
 				entry.decks += 1
 				cardPlays.set(card.id, entry)
+				const played = record.plays.some((play) => play.player === player && play.defId === card.id && play.faceUp)
+				addResult(played ? playedFaceUp : notPlayedFaceUp, card.id, points)
 			}
 		})
 		for (const play of record.plays) {
@@ -92,6 +98,8 @@ export const summarise = (records: GameRecord[]) => {
 				name: CARDS.find((card) => card.id === id)?.name ?? id,
 				playsPerDeck: (entry.faceUp + entry.faceDown) / Math.max(1, entry.decks),
 				faceUpShare: entry.faceUp / Math.max(1, entry.faceUp + entry.faceDown),
+				winRateWhenPlayedUp: getRateFor(playedFaceUp.get(id)),
+				winRateWhenNotPlayedUp: getRateFor(notPlayedFaceUp.get(id)),
 			}))
 			.toSorted((a, b) => a.id.localeCompare(b.id)),
 		laneWinsBySpecies: [...laneWins.entries()]
@@ -107,7 +115,7 @@ export const summarise = (records: GameRecord[]) => {
 
 type Summary = ReturnType<typeof summarise>
 
-const formatPercent = (value: number) => `${(value * 100).toFixed(1)}%`
+const formatPercent = (value: number | undefined) => (value === undefined ? '-' : `${(value * 100).toFixed(1)}%`)
 
 export const formatSummary = (summary: Summary) => {
 	const lines: string[] = []
@@ -137,10 +145,10 @@ export const formatSummary = (summary: Summary) => {
 	for (const row of decks.length > 10 ? [...decks.slice(0, 5), ...decks.slice(-5)] : decks) {
 		lines.push(`${formatPercent(row.winRate).padStart(6)}  ${row.key}  (${row.games})`)
 	}
-	pushSection('Cards: plays per deck, face-up share')
+	pushSection('Cards: plays per deck, face-up share, win rate when played face-up / not')
 	for (const row of summary.cards) {
 		lines.push(
-			`${row.id} ${row.name.padEnd(24)} ${row.playsPerDeck.toFixed(2).padStart(5)}  up ${formatPercent(row.faceUpShare).padStart(6)}`,
+			`${row.id} ${row.name.padEnd(24)} ${row.playsPerDeck.toFixed(2).padStart(5)}  up ${formatPercent(row.faceUpShare).padStart(6)}  win ${formatPercent(row.winRateWhenPlayedUp).padStart(6)} / ${formatPercent(row.winRateWhenNotPlayedUp).padStart(6)}`,
 		)
 	}
 	return lines.join('\n')

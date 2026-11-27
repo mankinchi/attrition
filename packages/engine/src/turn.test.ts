@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyAction, createGame, getLegalActions } from './engine.ts'
 import {
+	addFaceDownCards,
 	addToDeck,
 	addToField,
 	addToHand,
@@ -18,8 +19,7 @@ describe('applyAction', () => {
 		it('claims a lane where the total reaches 10 and beats the opponent', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 
 			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([true, false, false])
 		})
@@ -27,8 +27,7 @@ describe('applyAction', () => {
 		it('clears both sides of a claimed lane', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			addToField(state, 1, 0, 'GOR-C2')
 
 			expect(beginTurn(state, 0).lanes[0]?.stacks).toStrictEqual([[], []])
@@ -37,19 +36,16 @@ describe('applyAction', () => {
 		it('skips a lane at 10 that ties the opponent', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
-			addToField(state, 1, 0, 'TID-L2')
-			addToField(state, 1, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
+			addFaceDownCards(state, 1, 0, 5)
 
 			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([false, false, false])
 		})
 
-		it('skips a lane at 9', () => {
+		it('skips a lane at 8', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'TID-C2')
+			addFaceDownCards(state, 0, 0, 4)
 
 			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([false, false, false])
 		})
@@ -57,8 +53,7 @@ describe('applyAction', () => {
 		it('skips a lane at 12 in Shield Bastion', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-02', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'TID-L2')
+			addFaceDownCards(state, 0, 0, 6)
 
 			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([false, false, false])
 		})
@@ -66,10 +61,8 @@ describe('applyAction', () => {
 		it('claims only the chosen lane when two lanes qualify', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
-			addToField(state, 0, 2, 'TID-L2')
-			addToField(state, 0, 2, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
+			addFaceDownCards(state, 0, 2, 5)
 			beginTurn(state, 0)
 
 			expect(choose(state, isLane(2)).players[0].marks).toStrictEqual([false, false, true])
@@ -79,8 +72,7 @@ describe('applyAction', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			state.players[0].marks = [true, false, false]
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			const top = addToDeck(state, 1, 'SEP-C1')
 
 			expect(beginTurn(state, 0).players[0].hand).toStrictEqual([top])
@@ -90,8 +82,7 @@ describe('applyAction', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			state.players[0].marks = [true, false, false]
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			const top = addToDeck(state, 1, 'SEP-C1')
 
 			expect(beginTurn(state, 0).cards[top]?.owner).toBe(0)
@@ -101,8 +92,7 @@ describe('applyAction', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 0, 'GOR-C1')
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			addToDeck(state, 0, 'GOR-C2')
 
 			expect(beginTurn(state, 0).players[0].hand).toHaveLength(1)
@@ -111,8 +101,7 @@ describe('applyAction', () => {
 		it('draws 2 for the winner of Fuel Refinery', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-07', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			addToDeck(state, 0, 'GOR-C2')
 			addToDeck(state, 0, 'GOR-C2')
 
@@ -123,8 +112,7 @@ describe('applyAction', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			state.players[0].marks = [true, true, false]
-			addToField(state, 0, 2, 'TID-L2')
-			addToField(state, 0, 2, 'GOR-C2')
+			addFaceDownCards(state, 0, 2, 5)
 
 			expect(beginTurn(state, 0).winner).toBe(0)
 		})
@@ -134,8 +122,7 @@ describe('applyAction', () => {
 		it('passes the turn without an action after winning a lane', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			addToHand(state, 0, 'GOR-C2')
 
 			expect(beginTurn(state, 0).active).toBe(1)
@@ -144,8 +131,7 @@ describe('applyAction', () => {
 		it('skips start-of-turn effects on a winning turn', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			addToField(state, 0, 1, 'SEP-C2')
 			addToHand(state, 1, 'GOR-C2')
 
@@ -155,8 +141,7 @@ describe('applyAction', () => {
 		it('culls to 5 cards on a winning turn', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 0, 'TID-L2')
-			addToField(state, 0, 0, 'GOR-C2')
+			addFaceDownCards(state, 0, 0, 5)
 			for (let i = 0; i < 6; i++) addToHand(state, 0, 'GOR-C2')
 			beginTurn(state, 0)
 
