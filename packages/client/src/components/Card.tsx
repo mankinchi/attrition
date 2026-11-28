@@ -95,7 +95,7 @@ export const Card = ({ defId, size = 'md', selected, targetable, dimmed, childre
 	const { card, text } = getCardInfo(defId)
 	const color = SPECIES_COLOR[card.species]
 	const large = size === 'lg'
-	const textSize = large ? 'text-sm' : 'text-[10px]'
+	const textSize = large ? 'text-sm' : 'text-(length:--hand-text)'
 
 	return (
 		<div
@@ -104,7 +104,7 @@ export const Card = ({ defId, size = 'md', selected, targetable, dimmed, childre
 			aria-label={card.name}
 			onClick={onClick}
 			onKeyDown={pressOnKey(onClick)}
-			className={`relative flex shrink-0 flex-col overflow-hidden rounded-lg border-2 bg-panel-raised text-left shadow-xl shadow-black/60 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${large ? 'w-72' : 'w-(--hand-card-w)'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
+			className={`relative flex shrink-0 flex-col overflow-hidden rounded-lg border-2 bg-panel-raised text-left shadow-xl shadow-black/60 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${large ? 'w-72' : 'aspect-5/7 w-(--hand-card-w)'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
 		>
 			<div className="flex shrink-0 items-center gap-1.5 px-1.5 py-1" style={{ background: tint(color, 22) }}>
@@ -115,7 +115,7 @@ export const Card = ({ defId, size = 'md', selected, targetable, dimmed, childre
 			</div>
 			<Slot kind="presence" text={text.presence} color={color} className={`shrink-0 ${textSize}`} />
 			<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-3/1'}`} />
-			<Slot kind="surge" text={text.surge} color={color} className={`flex-1 ${textSize}`} />
+			<Slot kind="surge" text={text.surge} color={color} className={`min-h-0 flex-1 ${textSize}`} />
 			<Slot kind="stance" text={text.stance} color={color} className={`shrink-0 ${textSize}`} />
 			{text.restriction && <p className={`px-1.5 pb-1 leading-snug text-ash italic ${textSize}`}>{text.restriction}</p>}
 			{children}
@@ -128,29 +128,15 @@ type BoardCardProps = {
 	faceUp: boolean
 	value?: number
 	covered: boolean
-	wide?: boolean
 	targetable?: boolean
 	selected?: boolean
-	dimmed?: boolean
-	children?: ReactNode
 	onClick?: () => void
 }
 
-export const BoardCard = ({
-	defId,
-	faceUp,
-	value,
-	covered,
-	wide,
-	targetable,
-	selected,
-	dimmed,
-	children,
-	onClick,
-}: BoardCardProps) => {
+export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected, onClick }: BoardCardProps) => {
 	const info = defId ? getCardInfo(defId) : null
 	const color = info && faceUp ? SPECIES_COLOR[info.card.species] : 'var(--color-ash)'
-	const slotText = wide ? 'text-[11px]' : 'text-(length:--board-text)'
+	const slotText = 'text-(length:--board-text)'
 
 	return (
 		<div
@@ -159,7 +145,7 @@ export const BoardCard = ({
 			aria-label={info ? `${info.card.name}${faceUp ? '' : ', face-down'}` : 'Face-down card'}
 			onClick={onClick}
 			onKeyDown={pressOnKey(onClick)}
-			className={`relative flex shrink-0 flex-col overflow-hidden border bg-panel-raised shadow-lg shadow-black/70 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${wide ? 'w-full' : 'w-(--board-card-w)'} ${covered ? 'rounded-t-md border-b-0' : 'rounded-md'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
+			className={`relative flex shrink-0 flex-col overflow-hidden border bg-panel-raised shadow-lg shadow-black/70 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone w-(--board-card-w) ${covered ? 'rounded-t-md border-b-0' : 'rounded-md'} ${onClick ? 'cursor-pointer' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
 		>
 			<div
@@ -178,6 +164,7 @@ export const BoardCard = ({
 					)}
 					{!covered && (
 						<>
+							<CardArt defId={info.card.id} color={color} className="aspect-3/1 w-full shrink-0" />
 							<Slot kind="surge" text={info.text.surge} color={color} className={slotText} />
 							<Slot kind="stance" text={info.text.stance} color={color} className={slotText} />
 							{info.text.restriction && (
@@ -189,7 +176,6 @@ export const BoardCard = ({
 			) : (
 				!covered && <div className="h-16 bg-face-down" />
 			)}
-			{children}
 		</div>
 	)
 }

@@ -29,12 +29,27 @@
 	background: repeating-linear-gradient(135deg, var(--color-panel-raised) 0 5px, var(--color-panel) 5px 10px);
 }
 
+@utility hand-fan {
+	& > * + * {
+		margin-left: min(-2rem, calc((100cqw - var(--hand-card-w) * var(--hand-count)) / (var(--hand-count) - 1)));
+	}
+
+	@variant lg {
+		& > * + * {
+			margin-left: 0;
+			margin-top: min(0rem, calc((100cqh - var(--hand-card-h) * var(--hand-count)) / (var(--hand-count) - 1)));
+		}
+	}
+}
+
 :root {
 	color-scheme: dark;
 	--board-card-w: 12rem;
 	--board-header-h: 1.5rem;
 	--board-text: 11px;
-	--hand-card-w: 10.5rem;
+	--hand-card-w: 13rem;
+	--hand-card-h: calc(var(--hand-card-w) * 1.4);
+	--hand-text: 11px;
 }
 
 :root {
@@ -43,6 +58,7 @@
 		--board-header-h: 1.25rem;
 		--board-text: 8px;
 		--hand-card-w: 7.5rem;
+		--hand-text: 8px;
 	}
 }
 
