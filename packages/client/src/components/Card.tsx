@@ -1,167 +1,178 @@
-import { motion } from 'motion/react'
-import { type DragEvent, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useState } from 'react'
 import { getCardInfo, SPECIES_COLOR } from '../cards.ts'
-
-/* oxlint-disable eslint(no-magic-numbers) -- card geometry in px */
-export const CARD_HEIGHT = 256
-const BORDER = 1
-const HEADER_HEIGHT = 28
-const PRESENCE_HEIGHT = 44
-export const COVERED_REVEAL = BORDER + HEADER_HEIGHT + PRESENCE_HEIGHT
-/* oxlint-enable eslint(no-magic-numbers) */
-
-type CardProps = {
-	defId?: string
-	faceUp: boolean
-	value?: number
-	size?: 'sm' | 'lg'
-	targetable?: boolean
-	selected?: boolean
-	draggable?: boolean
-	onDragStart?: (event: DragEvent) => void
-	onDragEnd?: () => void
-	onClick?: () => void
-	onInspect?: (defId: string | null) => void
-}
 
 type SlotKind = 'presence' | 'surge' | 'stance'
 
-const SLOTS: Record<SlotKind, { icon: string; label: string; className: string }> = {
-	presence: { icon: '◈', label: 'Presence', className: 'border-l-2' },
-	surge: { icon: '⚡', label: 'Surge', className: 'bg-ember/10' },
-	stance: { icon: '⛨', label: 'Stance', className: 'bg-ink/50' },
+const SLOT_ICON: Record<SlotKind, { icon: string; label: string }> = {
+	presence: { icon: '◈', label: 'Presence' },
+	surge: { icon: '⚡', label: 'Surge' },
+	stance: { icon: '⛨', label: 'Stance' },
 }
 
-const Slot = ({
-	kind,
-	text,
-	color,
-	clamp,
-	grow,
-}: {
-	kind: SlotKind
-	text: string | null
-	color: string
-	clamp: boolean
-	grow?: boolean
-}) => {
-	const slot = SLOTS[kind]
-	return (
-		<div
-			className={`flex shrink-0 gap-1.5 px-2 py-1 ${slot.className} ${grow ? 'min-h-0 flex-1 shrink overflow-hidden' : ''}`}
-			style={{
-				...(kind === 'presence' ? { borderColor: color, background: `${color}1f` } : {}),
-				...(clamp && !grow ? { height: PRESENCE_HEIGHT } : {}),
-			}}
-		>
-			<span className="shrink-0 text-xs leading-4 text-ember" role="img" aria-label={slot.label}>
-				{slot.icon}
-			</span>
-			<p
-				className={`text-[10px] leading-snug ${text ? 'text-bone' : 'text-ash/50'} ${clamp ? (grow ? 'line-clamp-4' : 'line-clamp-2') : ''}`}
-			>
-				{text ?? '—'}
-			</p>
-		</div>
-	)
+const SLOT_KINDS: SlotKind[] = ['presence', 'surge', 'stance']
+
+const tint = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`
+
+const pressOnKey = (onClick: (() => void) | undefined) => (event: KeyboardEvent) => {
+	if (onClick && (event.key === 'Enter' || event.key === ' ')) {
+		event.preventDefault()
+		onClick()
+	}
 }
 
-const CardArt = ({ defId, color, fixed }: { defId: string; color: string; fixed: boolean }) => {
+const getRingClass = (selected?: boolean, targetable?: boolean) => {
+	if (selected) return 'ring-2 ring-ember ring-offset-2 ring-offset-ink'
+	if (targetable) return 'ring-2 ring-ember/60 hover:ring-ember'
+	return ''
+}
+
+const CardArt = ({ defId, color, className }: { defId: string; color: string; className: string }) => {
 	const [missing, setMissing] = useState(false)
-	const sizing = fixed ? 'h-17 shrink-0' : 'aspect-4/3'
 	return missing ? (
-		<div
-			className={`w-full ${sizing}`}
-			style={{ background: `linear-gradient(160deg, ${color}55, transparent 70%)` }}
-		/>
+		<div className={className} style={{ background: `linear-gradient(160deg, ${tint(color, 40)}, transparent 70%)` }} />
 	) : (
 		<img
 			src={`/art/${defId}.png`}
 			alt=""
-			className={`w-full object-cover ${sizing}`}
+			className={`object-cover ${className}`}
 			onError={() => setMissing(true)}
 			draggable={false}
 		/>
 	)
 }
 
-export const Card = ({
+const ValueBadge = ({ value, color, large }: { value: number | string; color: string; large?: boolean }) => (
+	<span
+		className={`flex shrink-0 items-center justify-center rounded-sm font-display leading-none font-extrabold text-ink tabular-nums ${large ? 'size-8 text-2xl' : 'size-5 text-sm'}`}
+		style={{ background: color, clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)' }}
+	>
+		{value}
+	</span>
+)
+
+type CardProps = {
+	defId: string
+	size?: 'md' | 'lg'
+	selected?: boolean
+	targetable?: boolean
+	dimmed?: boolean
+	children?: ReactNode
+	onClick?: () => void
+	onInspect?: (defId: string) => void
+}
+
+export const Card = ({ defId, size = 'md', selected, targetable, dimmed, children, onClick, onInspect }: CardProps) => {
+	const { card, text } = getCardInfo(defId)
+	const color = SPECIES_COLOR[card.species]
+	const large = size === 'lg'
+	const slots = SLOT_KINDS.flatMap((kind) => (text[kind] ? [{ kind, text: text[kind] }] : []))
+
+	return (
+		<div
+			role={onClick ? 'button' : undefined}
+			tabIndex={onClick ? 0 : undefined}
+			aria-label={card.name}
+			onClick={onClick}
+			onKeyDown={pressOnKey(onClick)}
+			onMouseEnter={() => onInspect?.(defId)}
+			className={`relative flex shrink-0 flex-col overflow-hidden rounded-lg border-2 bg-panel-raised text-left shadow-xl shadow-black/60 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${large ? 'w-72' : 'aspect-5/7 w-(--hand-card-w)'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
+			style={{ borderColor: color }}
+		>
+			<div className="flex items-center gap-1.5 px-1.5 py-1" style={{ background: tint(color, 22) }}>
+				<ValueBadge value={card.value} color={color} large={large} />
+				<span className={`truncate font-display font-semibold tracking-wide ${large ? 'text-xl' : 'text-[13px]'}`}>
+					{card.name}
+				</span>
+			</div>
+			<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-4/3' : 'aspect-16/10'}`} />
+			<div className={`flex min-h-0 flex-1 flex-col gap-1 overflow-hidden ${large ? 'p-3' : 'p-1.5'}`}>
+				{slots.map((slot) => (
+					<p key={slot.kind} className={`flex gap-1 leading-snug ${large ? 'text-sm' : 'text-[10px]'}`}>
+						<span className="shrink-0 text-ember" role="img" aria-label={SLOT_ICON[slot.kind].label}>
+							{SLOT_ICON[slot.kind].icon}
+						</span>
+						<span>{slot.text}</span>
+					</p>
+				))}
+				{text.restriction && (
+					<p className={`leading-snug text-ash italic ${large ? 'text-sm' : 'text-[10px]'}`}>{text.restriction}</p>
+				)}
+			</div>
+			{children}
+		</div>
+	)
+}
+
+type BoardCardProps = {
+	defId?: string
+	faceUp: boolean
+	value?: number
+	covered?: boolean
+	targetable?: boolean
+	selected?: boolean
+	onClick?: () => void
+	onInspect?: (defId: string) => void
+}
+
+export const BoardCard = ({
 	defId,
 	faceUp,
 	value,
-	size = 'sm',
+	covered,
 	targetable,
 	selected,
-	draggable,
-	onDragStart,
-	onDragEnd,
 	onClick,
 	onInspect,
-}: CardProps) => {
+}: BoardCardProps) => {
 	const info = defId ? getCardInfo(defId) : null
-	const color = info ? SPECIES_COLOR[info.card.species] : 'var(--color-line)'
-	const fixed = size === 'sm'
-	const ring = selected ? 'ring-2 ring-ember' : targetable ? 'ring-2 ring-ember/50 hover:ring-ember' : ''
+	const color = info && faceUp ? SPECIES_COLOR[info.card.species] : 'var(--color-ash)'
+	const slotKinds = info && faceUp ? SLOT_KINDS.filter((kind) => info.text[kind]) : []
 
 	return (
-		<motion.div
-			layout
-			initial={{ opacity: 0, y: 12 }}
-			animate={{ opacity: 1, y: 0 }}
-			transition={{ duration: 0.3 }}
-			className={`relative shrink-0 ${fixed ? 'w-44' : 'w-72'} ${onClick || draggable ? 'cursor-pointer' : ''}`}
-			style={fixed ? { height: CARD_HEIGHT } : undefined}
+		<div
+			role={onClick ? 'button' : undefined}
+			tabIndex={onClick ? 0 : undefined}
+			aria-label={info ? `${info.card.name}${faceUp ? '' : ', face-down'}` : 'Face-down card'}
+			onClick={onClick}
+			onKeyDown={pressOnKey(onClick)}
+			onMouseEnter={() => defId && onInspect?.(defId)}
+			className={`relative flex h-(--board-card-h) w-(--board-card-w) shrink-0 flex-col overflow-hidden rounded-md border bg-panel-raised shadow-lg shadow-black/70 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${onClick ? 'cursor-pointer' : ''} ${getRingClass(selected, targetable)}`}
+			style={{ borderColor: color }}
 		>
 			<div
-				role={onClick ? 'button' : undefined}
-				tabIndex={onClick ? 0 : undefined}
-				draggable={draggable}
-				onDragStart={onDragStart}
-				onDragEnd={onDragEnd}
-				onKeyDown={(event) => {
-					if (onClick && (event.key === 'Enter' || event.key === ' ')) {
-						event.preventDefault()
-						onClick()
-					}
-				}}
-				onClick={onClick}
-				onMouseEnter={() => onInspect?.(defId ?? null)}
-				className={`flex h-full flex-col overflow-hidden rounded-md border text-left shadow-lg shadow-black/50 outline-none focus-visible:ring-2 focus-visible:ring-bone ${ring}`}
-				style={{ borderColor: color, background: 'var(--color-panel-raised)' }}
+				className="flex h-(--board-reveal) shrink-0 items-center gap-1 px-1"
+				style={{ background: faceUp ? tint(color, 30) : 'var(--color-panel)' }}
 			>
-				<div
-					className="flex shrink-0 items-center justify-between gap-1 px-2"
-					style={{ background: `${color}2a`, height: HEADER_HEIGHT }}
-				>
-					<span className="truncate font-display text-[11px] font-bold">{info?.card.name ?? ''}</span>
-					<span
-						className="flex size-6 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold text-ink tabular-nums"
-						style={{ background: faceUp ? color : 'var(--color-ash)' }}
-					>
-						{value ?? info?.card.value ?? '?'}
-					</span>
-				</div>
-				{faceUp && info ? (
-					<>
-						<Slot kind="presence" text={info.text.presence} color={color} clamp={fixed} />
-						<CardArt defId={info.card.id} color={color} fixed={fixed} />
-						<Slot kind="surge" text={info.text.surge} color={color} clamp={fixed} grow={fixed} />
-						<Slot kind="stance" text={info.text.stance} color={color} clamp={fixed} />
-						{info.text.restriction && (
-							<p className="px-2 pb-1 text-[10px] leading-snug text-ash italic">{info.text.restriction}</p>
-						)}
-					</>
-				) : (
-					<div
-						className="flex flex-1 items-center justify-center"
-						style={{ background: 'repeating-linear-gradient(45deg, #1b1d22 0 6px, #23262d 6px 12px)' }}
-					>
-						<span className="rounded-full border border-line px-3 py-1 font-display text-xs tracking-widest text-ash uppercase">
-							Face-down
-						</span>
-					</div>
-				)}
+				<ValueBadge value={value ?? info?.card.value ?? '?'} color={faceUp ? color : 'var(--color-ash)'} />
+				<span className="truncate font-display text-xs leading-none font-semibold tracking-wide">
+					{faceUp ? info?.card.name : info ? `(${info.card.name})` : ''}
+				</span>
 			</div>
-		</motion.div>
+			{faceUp && info ? (
+				<>
+					<CardArt defId={info.card.id} color={color} className="min-h-0 w-full flex-1" />
+					{!covered && slotKinds.length > 0 && (
+						<div className="absolute right-1 bottom-1 flex gap-0.5">
+							{slotKinds.map((kind) => (
+								<span
+									key={kind}
+									className="flex size-4 items-center justify-center rounded-sm bg-ink/80 text-[10px] text-ember"
+									role="img"
+									aria-label={SLOT_ICON[kind].label}
+								>
+									{SLOT_ICON[kind].icon}
+								</span>
+							))}
+						</div>
+					)}
+				</>
+			) : (
+				<div className="min-h-0 flex-1 bg-face-down" />
+			)}
+		</div>
 	)
 }
+
+export const CardBack = () => (
+	<div className="h-10 w-7 shrink-0 rounded-sm border border-ash/40 bg-face-down shadow-[-2px_0_4px] shadow-black/70" />
+)

@@ -21,37 +21,48 @@ const getSpeciesDef = (id: SpeciesId) => SPECIES.find((entry) => entry.id === id
 const CardRow = ({ species, group }: { species: SpeciesId; group: string }) => (
 	<div className="flex flex-wrap gap-2">
 		{CARDS.filter((card) => card.species === species && card.group === group).map((card) => (
-			<Card key={card.id} defId={card.id} faceUp />
+			<Card key={card.id} defId={card.id} />
 		))}
 	</div>
 )
 
-const SpeciesDetail = ({ species }: { species: SpeciesId }) => {
+const SpeciesDetail = ({ species, onDraft }: { species: SpeciesId; onDraft: (() => void) | null }) => {
 	const definition = getSpeciesDef(species)
 	const info = SPECIES_INFO[species]
 	if (!definition) return null
 	return (
 		<section
-			className="flex flex-col gap-4 rounded-lg border bg-panel p-4"
+			className="flex min-w-0 flex-col gap-5 rounded-xl border-t-4 bg-panel p-4 md:p-5"
 			style={{ borderColor: SPECIES_COLOR[species] }}
 			aria-label={`${definition.name} cards`}
 		>
-			<header className="flex flex-col gap-1">
-				<h2 className="font-display text-xl" style={{ color: SPECIES_COLOR[species] }}>
-					{definition.name}
-				</h2>
-				<p className="text-sm text-ash italic">{info.tagline}</p>
-				<p className="text-sm">{info.summary}</p>
+			<header className="flex flex-wrap items-end justify-between gap-3">
+				<div className="flex flex-col gap-1">
+					<h2 className="font-display text-4xl font-extrabold tracking-wide" style={{ color: SPECIES_COLOR[species] }}>
+						{definition.name}
+					</h2>
+					<p className="text-ash italic">{info.tagline}</p>
+					<p>{info.summary}</p>
+				</div>
+				{onDraft && (
+					<button
+						type="button"
+						onClick={onDraft}
+						className="rounded-md bg-ember px-6 py-2.5 font-display text-xl font-extrabold tracking-wide text-ink hover:brightness-110"
+					>
+						Draft {definition.name.replace('The ', '')}
+					</button>
+				)}
 			</header>
 			<div className="flex flex-col gap-2">
-				<h3 className="text-xs tracking-widest text-ash uppercase">Core · always in the deck</h3>
+				<h3 className="font-display text-lg font-semibold tracking-wide">Core: in every deck</h3>
 				<CardRow species={species} group="core" />
 			</div>
-			<div className="grid gap-4 xl:grid-cols-2">
+			<div className="grid gap-5 xl:grid-cols-2">
 				{definition.subfactions.map((subfaction) => (
 					<div key={subfaction} className="flex flex-col gap-2">
-						<h3 className="text-xs tracking-widest text-ash uppercase">{getSubfactionName(subfaction)}</h3>
-						<p className="text-sm">{info.subfactions[subfaction]}</p>
+						<h3 className="font-display text-lg font-semibold tracking-wide">{getSubfactionName(subfaction)}</h3>
+						<p className="text-sm text-ash">{info.subfactions[subfaction]}</p>
 						<CardRow species={species} group={subfaction} />
 					</div>
 				))}
@@ -133,7 +144,7 @@ const BannerPicker = ({
 					const species = order[index]
 					return (
 						<label key={lane.battlefield} className="flex flex-col gap-1 rounded-md border border-line bg-ink/50 p-3">
-							<span className="text-[10px] tracking-widest text-ash uppercase">{laneNames[index]}</span>
+							<span className="text-xs text-ash">{laneNames[index]}</span>
 							<span className="font-display">{battlefield.name}</span>
 							<span className="text-xs text-ash">{battlefield.rule}</span>
 							<select
@@ -181,15 +192,15 @@ export const Setup = ({
 		if (index === -1) throw new Error('No engine option matches this choice')
 		connection.sendMove([index])
 	}
-	const getDraftIndexForSpecies = (species: SpeciesId) =>
+	const draftIndex =
 		myPrompt === 'draftSpecies'
-			? (pending?.options.findIndex((option) => option.kind === 'species' && option.species === species) ?? -1)
+			? (pending?.options.findIndex((option) => option.kind === 'species' && option.species === inspected) ?? -1)
 			: -1
 
 	return (
-		<main className="flex flex-col gap-6 px-4 py-8 lg:px-16">
+		<main className="flex flex-col gap-5 px-3 py-6 md:px-8 lg:px-12">
 			<header className="flex flex-wrap items-baseline justify-between gap-2">
-				<h1 className="font-display text-3xl">{PHASE_TITLE[view.phase] ?? 'Setup'}</h1>
+				<h1 className="font-display text-5xl font-extrabold tracking-wide">{PHASE_TITLE[view.phase] ?? 'Setup'}</h1>
 				<span className="text-sm text-ash">Room {snapshot.code}</span>
 			</header>
 
@@ -200,7 +211,7 @@ export const Setup = ({
 			)}
 			{myPrompt === 'draftSpecies' && (
 				<p className="rounded-md border border-ember/60 bg-panel px-4 py-3 text-ember" aria-live="polite">
-					Your pick. Read a species below, then press Draft on its tile.
+					Your pick. Choose a species from the list, read its cards, then draft it.
 				</p>
 			)}
 			{myPrompt === 'chooseSubfactions' && (
@@ -226,48 +237,40 @@ export const Setup = ({
 			)}
 			{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
 
-			<section className="grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Species">
-				{SPECIES.map((species) => {
-					const owner = getOwnerOfSpecies(species.id)
-					const chosenSubfaction = owner === -1 ? undefined : view.players[owner]?.subfactions[species.id]
-					const draftIndex = getDraftIndexForSpecies(species.id)
-					return (
-						<div
-							key={species.id}
-							className={`flex flex-col gap-2 rounded-lg border bg-panel p-3 ${inspected === species.id ? 'ring-2 ring-bone/60' : ''}`}
-							style={{ borderColor: owner === -1 ? 'var(--color-line)' : SPECIES_COLOR[species.id] }}
-						>
+			<div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+				<nav className="grid grid-cols-2 gap-1.5 self-start sm:grid-cols-3 lg:grid-cols-1" aria-label="Species">
+					{SPECIES.map((species) => {
+						const owner = getOwnerOfSpecies(species.id)
+						const chosenSubfaction = owner === -1 ? undefined : view.players[owner]?.subfactions[species.id]
+						const isInspected = inspected === species.id
+						return (
 							<button
+								key={species.id}
 								type="button"
 								onClick={() => setInspected(species.id)}
-								aria-pressed={inspected === species.id}
-								className="flex flex-col gap-1 text-left"
+								aria-pressed={isInspected}
+								className={`flex flex-col gap-0.5 rounded-lg border-l-4 px-3 py-2 text-left transition-colors ${isInspected ? 'bg-panel-raised' : 'bg-panel/60 hover:bg-panel'} ${owner !== -1 && owner !== view.viewer ? 'opacity-55' : ''}`}
+								style={{ borderColor: SPECIES_COLOR[species.id] }}
 							>
-								<span className="font-display text-sm" style={{ color: SPECIES_COLOR[species.id] }}>
+								<span
+									className="font-display text-lg leading-tight font-semibold tracking-wide"
+									style={{ color: SPECIES_COLOR[species.id] }}
+								>
 									{species.name}
 								</span>
-								<span className="text-xs text-ash">{SPECIES_INFO[species.id].summary}</span>
-								<span className="text-xs">
-									{owner === -1 ? 'Available' : owner === view.viewer ? 'Yours' : opponentName}
-									{chosenSubfaction ? ` · ${getSubfactionName(chosenSubfaction)}` : ''}
+								<span className="text-xs text-ash">
+									{owner === -1 ? 'Available' : owner === view.viewer ? 'Yours' : `Taken by ${opponentName}`}
+									{chosenSubfaction ? `, ${getSubfactionName(chosenSubfaction)}` : ''}
 								</span>
 							</button>
-							{draftIndex !== -1 && (
-								<button
-									type="button"
-									onClick={() => connection.sendMove([draftIndex])}
-									aria-label={`Draft ${species.name}`}
-									className="rounded-md bg-ember px-3 py-1.5 text-sm font-semibold text-ink"
-								>
-									Draft
-								</button>
-							)}
-						</div>
-					)
-				})}
-			</section>
-
-			<SpeciesDetail species={inspected} />
+						)
+					})}
+				</nav>
+				<SpeciesDetail
+					species={inspected}
+					onDraft={draftIndex === -1 ? null : () => connection.sendMove([draftIndex])}
+				/>
+			</div>
 
 			{view.lanes.length > 0 && myPrompt !== 'assignBanners' && (
 				<section className="grid gap-3 md:grid-cols-3" aria-label="Battlefields">
@@ -275,7 +278,7 @@ export const Setup = ({
 						const battlefield = getBattlefieldInfo(lane.battlefield ?? '')
 						return (
 							<div key={lane.battlefield} className="rounded-lg border border-line bg-panel p-3">
-								<span className="text-[10px] tracking-widest text-ash uppercase">{laneNames[index]}</span>
+								<span className="text-xs text-ash">{laneNames[index]}</span>
 								<h2 className="font-display">{battlefield.name}</h2>
 								<p className="text-sm text-ash">{battlefield.rule}</p>
 							</div>

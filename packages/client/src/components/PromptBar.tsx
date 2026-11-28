@@ -34,8 +34,8 @@ type PromptBarProps = {
 const getHint = (pending: Pending, isPlayChoice: boolean, activePlayUid: string | null) => {
 	if (isPlayChoice) {
 		return activePlayUid
-			? 'Drop it on Face-up or Face-down in a lane, or click it again to put it back.'
-			: 'Drag a card from your hand onto a lane, or click any highlighted card to see where it can go.'
+			? 'Click a lane to play it there, or click the card again to put it back.'
+			: 'Drag a card onto a lane, or tap it and then a lane. To play it face-down, right-click it, press F or use its flip button.'
 	}
 	if (pending.prompt === 'winLane') return 'Click a lane to win it.'
 	if (pending.options.some((option) => option.kind === 'card' || option.kind === 'hiddenCard')) {
@@ -110,7 +110,7 @@ export const PromptBar = ({
 						const position = selected.indexOf(index)
 						return (
 							<div key={index} className="relative">
-								<Card defId={defId} faceUp selected={position >= 0} targetable onClick={() => onToggle(index)} />
+								<Card defId={defId} selected={position >= 0} targetable onClick={() => onToggle(index)} />
 								{pending.ordered && position >= 0 && (
 									<span className="absolute top-1 left-1 z-10 flex size-6 items-center justify-center rounded-full bg-ember text-xs font-bold text-ink">
 										{position + 1}
@@ -123,7 +123,7 @@ export const PromptBar = ({
 						<Card
 							key={uid}
 							defId={defId}
-							faceUp
+
 							targetable
 							selected={uid === activePlayUid}
 							onClick={() => onSelectPlayCard(uid)}

@@ -1,12 +1,9 @@
 import type { PlayerId, SpeciesId } from '@attrition/engine'
-import { useState } from 'react'
 import { getBattlefieldInfo, getSpeciesName, SPECIES_COLOR } from '../cards.ts'
 import type { View } from '../prompts.ts'
-import { Card, CARD_HEIGHT, COVERED_REVEAL } from './Card.tsx'
+import { BoardCard } from './Card.tsx'
 
-const PANEL_CLASS = 'flex flex-col items-center gap-0.5 rounded-md border bg-ink/70 px-2 py-1.5 text-center'
-
-export type DropZones = { faceUp: number | undefined; faceDown: number | undefined }
+export type PlayPreview = 'up' | 'down' | 'blocked'
 
 type LaneProps = {
 	view: View
@@ -14,22 +11,34 @@ type LaneProps = {
 	laneName: string
 	targets: Map<string, number>
 	selected: number[]
-	highlighted: boolean
 	laneOptionIndex: number | undefined
-	dropZones: DropZones | null
+	isWinPrompt: boolean
+	preview: PlayPreview | null
+	onPlay: () => void
 	onPick: (optionIndex: number) => void
-	onInspect: (defId: string | null) => void
+	onInspect: (defId: string) => void
+	onOpenDetail: (defId: string) => void
 }
 
-type StackProps = Pick<LaneProps, 'view' | 'lane' | 'targets' | 'selected' | 'onPick' | 'onInspect'> & {
+type StackProps = Pick<
+	LaneProps,
+	'view' | 'lane' | 'targets' | 'selected' | 'onPick' | 'onInspect' | 'onOpenDetail'
+> & {
 	side: PlayerId
+	ghost: PlayPreview | null
 }
 
-const Stack = ({ view, lane, side, targets, selected, onPick, onInspect }: StackProps) => {
+const PREVIEW_LABEL: Record<PlayPreview, string> = {
+	up: 'Face-up',
+	down: 'Face-down',
+	blocked: 'Can’t play here',
+}
+
+const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onInspect, onOpenDetail }: StackProps) => {
 	const stack = view.lanes[lane]?.stacks[side] ?? []
 	return (
 		<div
-			className="flex min-h-16 flex-col items-center"
+			className="flex min-h-(--board-card-h) flex-col items-center"
 			role="group"
 			aria-label={side === view.viewer ? 'Your stack' : 'Opposing stack'}
 		>
@@ -40,76 +49,86 @@ const Stack = ({ view, lane, side, targets, selected, onPick, onInspect }: Stack
 					<div
 						key={key}
 						className="relative"
-						style={{ marginTop: index === 0 ? 0 : COVERED_REVEAL - CARD_HEIGHT, zIndex: index }}
+						style={{
+							marginTop: index === 0 ? 0 : 'calc(var(--board-reveal) - var(--board-card-h))',
+							zIndex: index,
+						}}
 					>
-						<Card
+						<BoardCard
 							defId={card.defId}
 							faceUp={card.faceUp}
 							value={card.value}
+							covered={index < stack.length - 1}
 							targetable={optionIndex !== undefined}
 							selected={optionIndex !== undefined && selected.includes(optionIndex)}
-							onClick={optionIndex === undefined ? undefined : () => onPick(optionIndex)}
+							onClick={
+								optionIndex !== undefined
+									? () => onPick(optionIndex)
+									: card.defId
+										? () => onOpenDetail(card.defId ?? '')
+										: undefined
+							}
 							onInspect={onInspect}
 						/>
 					</div>
 				)
 			})}
+			{ghost && (
+				<div
+					className={`flex h-(--board-card-h) w-(--board-card-w) items-center justify-center rounded-md border-2 border-dashed bg-ink/85 px-1 text-center text-xs font-semibold ${ghost === 'blocked' ? 'border-blood/70 text-blood' : 'border-ember text-ember'}`}
+					style={{
+						marginTop: stack.length === 0 ? 0 : 'calc(var(--board-reveal) - var(--board-card-h))',
+						zIndex: stack.length,
+					}}
+				>
+					{PREVIEW_LABEL[ghost]}
+				</div>
+			)}
 		</div>
 	)
 }
 
-const Banner = ({ species }: { species: SpeciesId | undefined }) =>
-	species ? (
-		<span
-			className="rounded-sm px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink uppercase"
-			style={{ background: SPECIES_COLOR[species] }}
-		>
-			{getSpeciesName(species).replace('The ', '')}
+const Banner = ({ species, isMarked }: { species: SpeciesId | undefined; isMarked: boolean }) => (
+	<div className="flex items-center justify-between gap-2 px-1 text-xs">
+		{species ? (
+			<span className="font-semibold" style={{ color: SPECIES_COLOR[species] }}>
+				{getSpeciesName(species).replace('The ', '')}
+			</span>
+		) : (
+			<span className="text-ash">No Banner yet</span>
+		)}
+		<span className={isMarked ? 'text-ember' : 'text-line'} title={isMarked ? 'Lane marked' : 'Lane not marked'}>
+			{isMarked ? '◆' : '◇'}
 		</span>
-	) : null
+	</div>
+)
 
-const DropZone = ({
+const TallyBar = ({
+	total,
+	threshold,
+	color,
 	label,
-	laneName,
-	optionIndex,
-	onPick,
 }: {
+	total: number
+	threshold: number
+	color: string
 	label: string
-	laneName: string
-	optionIndex: number | undefined
-	onPick: (index: number) => void
-}) => {
-	const [over, setOver] = useState(false)
-	const enabled = optionIndex !== undefined
-	return (
-		<button
-			type="button"
-			disabled={!enabled}
-			aria-label={`Play ${label.toLowerCase()} in ${laneName}`}
-			onClick={() => enabled && onPick(optionIndex)}
-			onDragOver={(event) => {
-				if (!enabled) return
-				event.preventDefault()
-				setOver(true)
-			}}
-			onDragLeave={() => setOver(false)}
-			onDrop={(event) => {
-				event.preventDefault()
-				setOver(false)
-				if (enabled) onPick(optionIndex)
-			}}
-			className={`flex-1 rounded-md border-2 border-dashed px-2 py-3 text-xs font-semibold transition ${
-				!enabled
-					? 'border-line text-ash/40'
-					: over
-						? 'border-ember bg-ember/20 text-bone'
-						: 'border-ember/60 text-ember hover:bg-ember/10'
-			}`}
+}) => (
+	<div className="flex items-center gap-1.5 md:gap-2" aria-label={`${label} ${total} of ${threshold}`}>
+		<span
+			className="w-6 text-right font-display text-2xl leading-none font-extrabold tabular-nums md:w-8 md:text-3xl"
+			style={{ color }}
 		>
-			{label}
-		</button>
-	)
-}
+			{total}
+		</span>
+		<div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/80">
+			<div
+				className="h-full rounded-full transition-[width] duration-500"
+				style={{ width: `${Math.min(100, (total / threshold) * 100)}%`, background: color }}
+			/>
+		</div>
+	</div>
+)
 
 export const Lane = ({
 	view,
@@ -117,68 +136,69 @@ export const Lane = ({
 	laneName,
 	targets,
 	selected,
-	highlighted,
 	laneOptionIndex,
-	dropZones,
+	isWinPrompt,
+	preview,
+	onPlay,
 	onPick,
 	onInspect,
+	onOpenDetail,
 }: LaneProps) => {
 	const laneView = view.lanes[lane]
 	if (!laneView) return null
 	const battlefield = getBattlefieldInfo(laneView.battlefield ?? '')
 	const { viewer, opponent } = view
 	const [ownTotal, theirTotal] = [laneView.totals[viewer] ?? 0, laneView.totals[opponent] ?? 0]
-	const getMarkSymbol = (side: PlayerId) => (view.players[side]?.marks[lane] ? '◆' : '◇')
-	const stackProps = { view, lane, targets, selected, onPick, onInspect }
-	const battlefieldPanel = (
+	const ownMarked = view.players[viewer]?.marks[lane] ?? false
+	const stackProps = { view, lane, targets, selected, onPick, onInspect, onOpenDetail }
+	const isLaneOption = laneOptionIndex !== undefined
+	const isPlayable = preview === 'up' || preview === 'down'
+	const plateAction = isPlayable ? 'Play in' : isWinPrompt ? (ownMarked ? 'Breach' : 'Claim') : 'Choose'
+	const isPlateSelected = isLaneOption && selected.includes(laneOptionIndex)
+
+	const plate = (
 		<>
-			<span className="text-[10px] tracking-widest text-ash uppercase">{laneName}</span>
-			<span className="font-display text-sm">{battlefield.name}</span>
-			<span className="text-[11px] leading-snug text-ash">{battlefield.rule}</span>
-			<span className="mt-1 font-display text-lg tabular-nums">
-				<span className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'}>{theirTotal}</span>
-				<span className="mx-2 text-xs text-ash">vs</span>
-				<span className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'}>{ownTotal}</span>
-				<span className="ml-2 text-xs text-ash">/ {laneView.threshold}</span>
-			</span>
+			<div className="flex flex-wrap items-baseline justify-between gap-x-2">
+				<span className="font-display text-sm leading-tight font-semibold tracking-wide md:text-lg">
+					{battlefield.name}
+				</span>
+				<span className="text-[10px] text-ash md:text-xs">needs {laneView.threshold}</span>
+			</div>
+			<p className="text-[10px] leading-snug text-ash md:text-xs">{battlefield.rule}</p>
+			<div className="mt-1 flex flex-col gap-1">
+				<TallyBar total={theirTotal} threshold={laneView.threshold} color="var(--color-blood)" label="Opponent" />
+				<TallyBar total={ownTotal} threshold={laneView.threshold} color="var(--color-verdant)" label="You" />
+			</div>
+			{(isLaneOption || isPlayable) && (
+				<span className="mt-1 self-center rounded-sm bg-ember px-3 py-0.5 font-display text-sm font-extrabold tracking-wider text-ink">
+					{plateAction} {laneName}
+				</span>
+			)}
 		</>
 	)
 
 	return (
 		<section
-			className={`flex min-w-48 flex-col items-stretch gap-2 rounded-lg border p-2 transition ${highlighted ? 'border-ember bg-ember/5' : 'border-line bg-panel/60'}`}
+			data-lane={lane}
+			className={`flex min-w-0 flex-col gap-2 rounded-xl border p-2 transition-colors ${isPlayable ? 'border-ember/80 bg-ember/5' : 'border-line/60 bg-panel/40'}`}
 			aria-label={`${laneName} lane, ${battlefield.name}`}
 		>
-			<div className="flex items-center justify-between text-xs text-ash">
-				<Banner species={view.players[opponent]?.banners[lane]} />
-				<span title="Opponent's mark">{getMarkSymbol(opponent)}</span>
-			</div>
-			<Stack {...stackProps} side={opponent} />
-			{laneOptionIndex === undefined ? (
-				<div className={`${PANEL_CLASS} border-line`}>{battlefieldPanel}</div>
-			) : (
+			<Banner species={view.players[opponent]?.banners[lane]} isMarked={view.players[opponent]?.marks[lane] ?? false} />
+			<Stack {...stackProps} side={opponent} ghost={null} />
+			{isLaneOption || isPlayable ? (
 				<button
 					type="button"
-					onClick={() => onPick(laneOptionIndex)}
-					aria-pressed={selected.includes(laneOptionIndex)}
-					className={`${PANEL_CLASS} cursor-pointer ${
-						selected.includes(laneOptionIndex) ? 'border-ember bg-ember/20' : 'border-ember hover:bg-ember/10'
-					}`}
+					onClick={() => (isLaneOption ? onPick(laneOptionIndex) : onPlay())}
+					aria-pressed={isLaneOption ? isPlateSelected : undefined}
+					className={`flex flex-col gap-0.5 rounded-lg border-2 border-ember p-2 text-left shadow-[0_0_24px_-6px] shadow-ember/60 ${isPlateSelected ? 'bg-ember/18' : 'bg-panel'}`}
 				>
-					{battlefieldPanel}
+					{plate}
 				</button>
+			) : (
+				<div className="flex flex-col gap-0.5 rounded-lg border border-line bg-panel p-2">{plate}</div>
 			)}
-			{dropZones && (
-				<div className="flex gap-2">
-					<DropZone label="Face-up" laneName={laneName} optionIndex={dropZones.faceUp} onPick={onPick} />
-					<DropZone label="Face-down" laneName={laneName} optionIndex={dropZones.faceDown} onPick={onPick} />
-				</div>
-			)}
-			<Stack {...stackProps} side={viewer} />
-			<div className="flex items-center justify-between text-xs text-ash">
-				<Banner species={view.players[viewer]?.banners[lane]} />
-				<span title="Your mark">{getMarkSymbol(viewer)}</span>
-			</div>
+			<Stack {...stackProps} side={viewer} ghost={preview} />
+			<Banner species={view.players[viewer]?.banners[lane]} isMarked={ownMarked} />
 		</section>
 	)
 }

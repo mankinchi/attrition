@@ -1,18 +1,18 @@
 @import 'tailwindcss';
 
 @theme {
-	--font-display: 'Cinzel', 'Georgia', serif;
-	--font-sans: 'Inter', system-ui, sans-serif;
+	--font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+	--font-sans: 'Barlow', system-ui, sans-serif;
 
-	--color-ink: #0e0f12;
-	--color-panel: #17191e;
-	--color-panel-raised: #1f2229;
-	--color-line: #2c3038;
-	--color-bone: #e6e1d6;
-	--color-ash: #9a978f;
-	--color-ember: #d9a441;
-	--color-blood: #c8483a;
-	--color-verdant: #6fae6a;
+	--color-ink: #14191c;
+	--color-panel: #1e2529;
+	--color-panel-raised: #273036;
+	--color-line: #34404a;
+	--color-bone: #e8e0cc;
+	--color-ash: #9aa1a0;
+	--color-ember: #c9993f;
+	--color-blood: #b8472f;
+	--color-verdant: #6fa58c;
 
 	--color-indentured: #e8893a;
 	--color-murmur: #9b6bd6;
@@ -25,15 +25,34 @@
 	--color-wearers: #c9b48a;
 }
 
+@utility bg-face-down {
+	background: repeating-linear-gradient(135deg, var(--color-panel-raised) 0 5px, var(--color-panel) 5px 10px);
+}
+
 :root {
 	color-scheme: dark;
+	--board-card-w: 6.5rem;
+	--board-card-h: 8.75rem;
+	--board-reveal: 1.75rem;
+	--hand-card-w: 10rem;
+}
+
+:root {
+	@variant max-md {
+		--board-card-w: 4.5rem;
+		--board-card-h: 6.25rem;
+		--board-reveal: 1.25rem;
+		--hand-card-w: 7.5rem;
+	}
 }
 
 body {
-	background: radial-gradient(ellipse at top, #1b1d23 0%, var(--color-ink) 60%) fixed;
+	background:
+		radial-gradient(ellipse at 50% 40%, #1f282d 0%, transparent 65%),
+		repeating-linear-gradient(115deg, rgb(255 255 255 / 0.012) 0 2px, transparent 2px 7px), var(--color-ink);
 	color: var(--color-bone);
 	font-family: var(--font-sans);
-	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 @media (prefers-reduced-motion: reduce) {

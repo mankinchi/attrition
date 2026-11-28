@@ -7,3 +7,4 @@ packages/sim/results/
 packages/sim/dashboard/
 packages/client/public/art/
 packages/server/data/
+.claude/worktrees/
