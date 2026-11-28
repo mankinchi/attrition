@@ -52,7 +52,7 @@ export const cloneState = (state: GameState): GameState => ({
 	steps: state.steps.map((step) => ({ ...step })),
 	work: state.work.map(cloneWorkItem),
 	queue: state.queue.map((trigger) =>
-		trigger.kind === 'ability' ? { ...trigger, ctx: cloneContext(trigger.ctx) } : { ...trigger },
+		trigger.kind === 'ability' ? { ...trigger, ctx: { ...trigger.ctx } } : { ...trigger },
 	),
 	pending: state.pending && { ...state.pending, resume: state.pending.resume && cloneWorkItem(state.pending.resume) },
 	events: [...state.events],

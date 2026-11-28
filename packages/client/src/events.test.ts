@@ -50,6 +50,39 @@ describe('formatLogEntry', () => {
 		).toBe('Contract Labourer surges: Draw 1.')
 	})
 
+	it('returns the card name and Dusk text for a Dusk trigger', () => {
+		expect.hasAssertions()
+
+		expect(
+			formatLogEntry(
+				{ id: 1, kind: 'trigger', player: 0, data: { uid: 'c5', slot: 'stance', abilityIndex: 0 } },
+				{ ...CONTEXT, known: new Map([['c5', 'IND-C2']]) },
+			),
+		).toBe('Shift Foreman — Dusk: if you hold 2 or fewer cards, draw 1.')
+	})
+
+	it('returns the card name and whenever text for a whenever trigger', () => {
+		expect.hasAssertions()
+
+		expect(
+			formatLogEntry(
+				{ id: 1, kind: 'trigger', player: 1, data: { uid: 'c6', slot: 'presence', abilityIndex: 0 } },
+				{ ...CONTEXT, known: new Map([['c6', 'MUR-S3']]) },
+			),
+		).toBe('The Quiet Congregation — Whenever one of your face-down cards is flipped face-up, draw 1.')
+	})
+
+	it('returns a plain activation line for a hidden card', () => {
+		expect.hasAssertions()
+
+		expect(
+			formatLogEntry(
+				{ id: 1, kind: 'trigger', player: 1, data: { uid: 'c9', slot: 'presence', abilityIndex: 0 } },
+				CONTEXT,
+			),
+		).toBe('a hidden card activates.')
+	})
+
 	it('returns the battlefield a destroyed card was in', () => {
 		expect.hasAssertions()
 

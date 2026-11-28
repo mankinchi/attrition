@@ -319,6 +319,48 @@ describe('applyAction', () => {
 		})
 	})
 
+	describe('trigger events', () => {
+		it('records a trigger event for Night Sentry at Dawn when its lane total is not higher', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const sentry = addToField(state, 0, 1, 'WAT-C1')
+			addFaceDownCards(state, 1, 1, 1)
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).events).toContainEqual({
+				kind: 'trigger',
+				player: 0,
+				data: { uid: sentry, slot: 'stance', abilityIndex: 0 },
+			})
+		})
+
+		it('records no trigger event for Night Sentry at Dawn when its lane total is higher', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 1, 'WAT-C1')
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).events.filter((event) => event.kind === 'trigger')).toStrictEqual([])
+		})
+
+		it('records a trigger event for The Quiet Congregation when a face-down card of yours is flipped face-up', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			const congregation = addToField(state, 0, 0, 'MUR-S3')
+			addToField(state, 0, 1, 'GOR-C2', false)
+			addToDeck(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			const wake = addToHand(state, 0, 'MUR-S2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(wake, 1)).events).toContainEqual({
+				kind: 'trigger',
+				player: 0,
+				data: { uid: congregation, slot: 'presence', abilityIndex: 0 },
+			})
+		})
+	})
+
 	describe('playing cards', () => {
 		it('offers face-up plays only in the lane carrying the card’s species', () => {
 			expect.hasAssertions()

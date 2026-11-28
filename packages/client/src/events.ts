@@ -1,4 +1,4 @@
-import type { PlayerId } from '@attrition/engine'
+import { type AbilitySlot, describeAbility, type PlayerId } from '@attrition/engine'
 import { getCardInfo, getSpeciesName } from './cards.ts'
 import type { LogEntry } from './connection.ts'
 
@@ -62,6 +62,11 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 			return `${who} resupplied.`
 		case 'surge':
 			return `${nameCard(subject, context)} surges${surgeSuffix}`
+		case 'trigger': {
+			const defId = getDefIdForRef(subject, context)
+			const ability = defId ? getCardInfo(defId).card[data.slot as AbilitySlot]?.[Number(data.abilityIndex)] : undefined
+			return `${nameCard(subject, context)}${ability ? ` — ${describeAbility(ability).replaceAll('’', "'")}` : ' activates.'}`
+		}
 		case 'fizzle':
 			return `${nameCard({ uid: String(data.uid) }, context)}'s Surge fizzles: it was no longer face-up and uncovered when it came to resolve.`
 		case 'destroy':

@@ -170,7 +170,7 @@ const describeScaling = (amount: ValueAmount) => {
 	}
 }
 
-const describeAbility = (ability: Ability): string => {
+export const describeAbility = (ability: Ability): string => {
 	switch (ability.kind) {
 		case 'modifyValue': {
 			if (

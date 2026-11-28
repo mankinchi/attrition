@@ -31,11 +31,16 @@ export const collectListeners = (
 	event: GameEventTrigger,
 	isListening: (owner: FieldLocation) => boolean,
 ) =>
-	listActiveAbilities(state).flatMap(({ ability, location }): SortableTrigger[] =>
+	listActiveAbilities(state).flatMap(({ ability, location, slot, abilityIndex }): SortableTrigger[] =>
 		ability.kind === 'onEvent' && ability.event === event && isListening(location)
 			? [
 					{
-						trigger: { kind: 'ability', effects: ability.effects, ctx: getContextForLocation(location) },
+						trigger: {
+							kind: 'ability',
+							ctx: getContextForLocation(location),
+							slot,
+							abilityIndex,
+						},
 						side: location.side,
 						lane: location.lane,
 						index: location.index,

@@ -264,6 +264,11 @@ const runStep = (state: GameState, step: Step): 'done' | 'waiting' => {
 			if (ability?.kind !== 'timed') return 'done'
 			const ctx = getContextForLocation(location)
 			if (ability.condition && !isConditionMet(state, ability.condition, ctx)) return 'done'
+			state.events.push({
+				kind: 'trigger',
+				player: active,
+				data: { uid: step.source, slot: step.slot, abilityIndex: step.abilityIndex },
+			})
 			pushEffects(state, ability.effects, ctx)
 			const doubled = listActiveAbilities(state).some(
 				(entry) =>
@@ -342,7 +347,13 @@ export const continueGame = (state: GameState) => {
 			if (trigger) {
 				state.resolutions += 1
 				if (trigger.kind === 'ability') {
-					pushEffects(state, trigger.effects, trigger.ctx)
+					state.events.push({
+						kind: 'trigger',
+						player: trigger.ctx.controller,
+						data: { uid: trigger.ctx.source, slot: trigger.slot, abilityIndex: trigger.abilityIndex },
+					})
+					const ability = getDef(state, trigger.ctx.source)[trigger.slot]?.[trigger.abilityIndex]
+					if (ability?.kind === 'onEvent') pushEffects(state, ability.effects, trigger.ctx)
 				} else {
 					const location = findOnField(state, trigger.uid)
 					const exposed = location && isExposed(state, location)

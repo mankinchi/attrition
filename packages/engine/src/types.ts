@@ -169,7 +169,11 @@ export type WorkItem = {
 	memo?: string[]
 }
 
-export type QueuedTrigger = { kind: 'surge'; uid: string } | { kind: 'ability'; effects: Effect[]; ctx: EffectContext }
+export type AbilitySlot = 'presence' | 'stance'
+
+export type QueuedTrigger =
+	| { kind: 'surge'; uid: string }
+	| { kind: 'ability'; ctx: EffectContext & { source: string }; slot: AbilitySlot; abilityIndex: number }
 
 export type Step = StepKind & { chosen?: Option[] }
 
@@ -184,7 +188,7 @@ type StepKind =
 	| { kind: 'clearLane'; lane: LaneIndex }
 	| { kind: 'victoryCheck' }
 	| { kind: 'startOfTurn' }
-	| { kind: 'timed'; source: string; abilityIndex: number; slot: 'presence' | 'stance'; repeat?: boolean }
+	| { kind: 'timed'; source: string; abilityIndex: number; slot: AbilitySlot; repeat?: boolean }
 	| { kind: 'battlefieldTimed'; lane: LaneIndex }
 	| { kind: 'action' }
 	| { kind: 'endOfTurn' }

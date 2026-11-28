@@ -2,6 +2,7 @@ import { BATTLEFIELDS } from './data/battlefields.ts'
 import { CARDS } from './data/cards.ts'
 import type {
 	Ability,
+	AbilitySlot,
 	BattlefieldRule,
 	CardDef,
 	CardFilter,
@@ -19,7 +20,7 @@ export const LANES: LaneIndex[] = [0, 1, 2]
 
 export type FieldLocation = { uid: string; side: PlayerId; lane: LaneIndex; index: number; card: FieldCard }
 
-export type ActiveAbility = { location: FieldLocation; ability: Ability }
+export type ActiveAbility = { location: FieldLocation; ability: Ability; slot: AbilitySlot; abilityIndex: number }
 
 export const getOpponent = (player: PlayerId): PlayerId => (player === 0 ? 1 : 0)
 
@@ -62,7 +63,7 @@ export const isUncovered = (state: GameState, location: FieldLocation) =>
 export const isExposed = (state: GameState, location: FieldLocation) =>
 	location.card.faceUp && isUncovered(state, location)
 
-export const isSlotActive = (state: GameState, location: FieldLocation, slot: 'presence' | 'stance') => {
+export const isSlotActive = (state: GameState, location: FieldLocation, slot: AbilitySlot) => {
 	if (!location.card.faceUp) return false
 	const rule = getRuleForLane(state, location.lane)
 	if (slot === 'presence') return rule.kind !== 'noPresence'
@@ -76,13 +77,13 @@ export const listActiveAbilities = (state: GameState) => {
 		for (const slot of ['presence', 'stance'] as const) {
 			const abilities = def[slot]
 			if (!abilities || !isSlotActive(state, location, slot)) continue
-			for (const ability of abilities) active.push({ location, ability })
+			for (const [abilityIndex, ability] of abilities.entries()) active.push({ location, ability, slot, abilityIndex })
 		}
 	}
 	return active
 }
 
-export const getContextForLocation = (location: FieldLocation): EffectContext => ({
+export const getContextForLocation = (location: FieldLocation): EffectContext & { source: string } => ({
 	controller: location.side,
 	source: location.uid,
 	lane: location.lane,
