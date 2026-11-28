@@ -267,7 +267,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 
 ## 🔩 The Rustborn: a nanite tide that eats metal and memory
 *"Everything you built is food."*
-**Values:** low to mid (1–4). The Rustborn win by shrinking everything else.
+**Values:** mid (2–3). The Rustborn win by shrinking everything else.
 **Owns:** lowering opposing values, and eating cards that drop to nothing.
 
 ### Core
@@ -295,7 +295,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 
 ## ⏳ The Last Watch: undying sentries who never leave their post
 *"The night is long. We are longer."*
-**Values:** mid (1–4). A sentry is slow, and pays out every single turn.
+**Values:** mid (2–4). A sentry is slow, and pays out every single turn.
 **Owns:** Dawn and Dusk timed effects.
 
 ### Core
@@ -323,7 +323,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 
 ## 🪖 The Remnant: veterans who outlived every purge
 *"Clear the lane. We'll still be standing."*
-**Values:** mid (1–3). They lose lanes and keep coming.
+**Values:** mid (2–3). They lose lanes and keep coming.
 **Owns:** lane clears and comebacks.
 
 ### Core
@@ -338,7 +338,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | REM-H1 | Bunker Rat | 2 | Cleared: put this card into your hand. | Draw 2. | — |
 | REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. Draw 1. | — | — |
-| REM-H3 | Old Guard | 3 | This card gets +1 for each lane you have marked. | — | — |
+| REM-H3 | Old Guard | 4 | This card gets +1 for each lane you have marked. | — | — |
 
 ### Avengers: every loss is a debt
 | ID | Name | Val | Presence | Surge | Stance |

@@ -1002,7 +1002,7 @@ export const CARDS: CardDef[] = [
 		name: 'Old Guard',
 		species: 'remnant',
 		group: 'holdouts',
-		value: 3,
+		value: 4,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownMarks', every: 1, amount: 1 } }],
 	},
 	{
