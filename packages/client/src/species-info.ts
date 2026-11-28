@@ -92,7 +92,7 @@ export const SPECIES_INFO: Record<SpeciesId, SpeciesInfo> = {
 		},
 	},
 	remnant: {
-		tagline: 'Clear the lane. We will still be standing.',
+		tagline: "Clear the lane. We'll still be standing.",
 		summary: 'Veterans who outlived every purge. Survive lane clears and fight hardest when behind.',
 		subfactions: {
 			holdouts: 'Come back to your hand when their lane is cleared, and grow with your marks.',
