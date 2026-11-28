@@ -412,18 +412,6 @@ describe('applyAction', () => {
 	})
 
 	describe('copying an opposing Surge', () => {
-		it('skips an opposing Wearer when Face-Taker looks for a Surge to resolve', () => {
-			expect.hasAssertions()
-			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
-			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
-			addToField(state, 1, 0, 'WEA-C3')
-			addToDeck(state, 0, 'GOR-C2')
-			const taker = addToHand(state, 0, 'WEA-F1')
-			beginTurn(state, 0)
-
-			expect(choose(state, isPlayOf(taker, 0)).players[0].hand).toStrictEqual([])
-		})
-
 		it('draws for you when Face-Taker resolves an opposing draw Surge', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
@@ -435,6 +423,18 @@ describe('applyAction', () => {
 			beginTurn(state, 0)
 
 			expect(choose(state, isPlayOf(taker, 0)).players[0].hand).toHaveLength(2)
+		})
+
+		it('skips an opposing Wearer when Face-Taker looks for a Surge to resolve', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.players[0].banners = ['wearers', 'murmur', 'tidebound']
+			addToField(state, 1, 0, 'WEA-C3')
+			addToDeck(state, 0, 'GOR-C2')
+			const taker = addToHand(state, 0, 'WEA-F1')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(taker, 0)).players[0].hand).toStrictEqual([])
 		})
 	})
 

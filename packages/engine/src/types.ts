@@ -54,7 +54,7 @@ export type Effect =
 	| { kind: 'stealFromHandThenGive' }
 	| { kind: 'stealFromField'; target: CardFilter }
 	| { kind: 'playFromDeckTop'; look: number; species?: 'same' }
-	| { kind: 'shift'; target: CardFilter | 'self'; optional?: boolean }
+	| { kind: 'shift'; target: CardFilter | 'self'; optional?: boolean; notIntoThisLane?: boolean }
 	| { kind: 'collapse' }
 	| { kind: 'swapWithOpposing' }
 	| { kind: 'realign'; whose?: 'opposing' }
@@ -71,7 +71,13 @@ export type ValueAmount =
 	| { per: 'opposingUncoveredPrinted' }
 	| { per: ValueCount; every: number; amount: number }
 
-export type ValueCount = 'ownScrap' | 'ownHand' | 'otherOwnSpeciesFaceUp' | 'faceUpNonSpeciesInStack' | 'emptyOwnLanes'
+export type ValueCount =
+	| 'ownScrap'
+	| 'ownHand'
+	| 'ownMarks'
+	| 'otherOwnSpeciesFaceUp'
+	| 'faceUpNonSpeciesInStack'
+	| 'emptyOwnLanes'
 
 export type LaneTotalCount = 'ownStackCards' | 'faceDownInLane' | 'ownSpeciesFaceUp'
 
