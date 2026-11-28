@@ -61,6 +61,30 @@ describe('formatLogEntry', () => {
 		).toBe('Clan Brute is destroyed in Open Ground and goes to the scrap.')
 	})
 
+	it('returns where a card shifts from and to', () => {
+		expect.hasAssertions()
+
+		expect(formatLogEntry({ id: 1, kind: 'shift', player: 1, data: { from: 0, to: 2, index: 0 } }, CONTEXT)).toBe(
+			'A card shifts from Trench Line to Open Ground.',
+		)
+	})
+
+	it('returns that every card goes to the scrap when a battlefield is cleared', () => {
+		expect.hasAssertions()
+
+		expect(formatLogEntry({ id: 1, kind: 'clear', data: { lane: 1 } }, CONTEXT)).toBe(
+			'Void Scar is cleared: every card there goes to the scrap.',
+		)
+	})
+
+	it('returns a plain surge line for a hidden card', () => {
+		expect.hasAssertions()
+
+		expect(formatLogEntry({ id: 1, kind: 'surge', player: 1, data: { uid: 'c9' } }, CONTEXT)).toBe(
+			'a hidden card surges.',
+		)
+	})
+
 	it('returns null for an event kind the log does not show', () => {
 		expect.hasAssertions()
 

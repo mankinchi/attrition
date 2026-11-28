@@ -11,18 +11,17 @@ type LogContext = {
 
 type CardRef = { uid?: string; defId?: string }
 
-const findDefId = (ref: CardRef | undefined, context: LogContext) =>
+const getDefIdForRef = (ref: CardRef | undefined, context: LogContext) =>
 	ref?.defId ?? (ref?.uid ? context.known.get(ref.uid) : undefined)
 
 const nameCard = (ref: CardRef | undefined, context: LogContext) => {
-	const defId = findDefId(ref, context)
+	const defId = getDefIdForRef(ref, context)
 	return defId ? getCardInfo(defId).card.name : 'a hidden card'
 }
 
-const describeSurge = (ref: CardRef, context: LogContext) => {
-	const defId = findDefId(ref, context)
-	const surge = defId ? getCardInfo(defId).text.surge : null
-	return surge ? `: ${surge.replaceAll('’', "'")}` : '.'
+const getSurgeTextForRef = (ref: CardRef, context: LogContext) => {
+	const defId = getDefIdForRef(ref, context)
+	return defId ? (getCardInfo(defId).text.surge?.replaceAll('’', "'") ?? null) : null
 }
 
 /* oxlint-disable eslint(complexity) -- one line per event kind */
@@ -35,7 +34,10 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 			: entry.player === context.viewer
 				? 'You'
 				: (context.names[entry.player] ?? 'Opponent')
-	const lane = typeof data.lane === 'number' ? (context.laneNames[data.lane] ?? `lane ${data.lane + 1}`) : ''
+	const lane = typeof data.lane === 'number' ? (context.laneNames[data.lane] ?? 'a battlefield') : ''
+	const subject = { uid: String(data.uid) }
+	const surgeText = getSurgeTextForRef(subject, context)
+	const surgeSuffix = surgeText ? `: ${surgeText}` : '.'
 	const nameCards = (list: unknown) =>
 		((list as CardRef[] | undefined) ?? []).map((card) => nameCard(card, context)).join(', ')
 
@@ -59,9 +61,9 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 		case 'resupply':
 			return `${who} resupplied.`
 		case 'surge':
-			return `${nameCard({ uid: String(data.uid) }, context)} surges${describeSurge({ uid: String(data.uid) }, context)}`
+			return `${nameCard(subject, context)} surges${surgeSuffix}`
 		case 'fizzle':
-			return `${nameCard({ uid: String(data.uid) }, context)}'s Surge fizzles: it was covered or flipped before it resolved.`
+			return `${nameCard({ uid: String(data.uid) }, context)}'s Surge fizzles: it was no longer face-up and uncovered when it came to resolve.`
 		case 'destroy':
 			return `${nameCard(data.card as CardRef, context)} is destroyed in ${lane} and goes to the scrap.`
 		case 'flip':
@@ -77,7 +79,7 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 				? `${who} swapped the opponent's Banners on two battlefields.`
 				: `${who} swapped their Banners on two battlefields.`
 		case 'collapse':
-			return `${who} collapsed ${context.laneNames[Number(data.from)] ?? 'a lane'} into ${context.laneNames[Number(data.to)] ?? 'another lane'}.`
+			return `${who} collapsed ${context.laneNames[Number(data.from)] ?? 'a battlefield'} into ${context.laneNames[Number(data.to)] ?? 'another battlefield'}.`
 		case 'swap':
 			return `${who} swapped bodies with ${nameCard((data.card ?? secret?.card) as CardRef, context)} in ${lane}.`
 		case 'steal':
@@ -93,7 +95,7 @@ export const formatLogEntry = (entry: LogEntry, context: LogContext): string | n
 		case 'scrapToHand':
 			return `${who} took ${nameCard({ uid: String(data.uid) }, context)} back from the scrap.`
 		case 'copySurge':
-			return `${who} copied the Surge of ${nameCard({ uid: String(data.uid) }, context)}${describeSurge({ uid: String(data.uid) }, context)}`
+			return `${who} copied the Surge of ${nameCard(subject, context)}${surgeSuffix}`
 		case 'shuffleIntoDeck':
 			return `${nameCard({ uid: String(data.uid) }, context)} is shuffled into ${who === 'You' ? 'your' : `${who}'s`} deck.`
 		case 'reshuffle':

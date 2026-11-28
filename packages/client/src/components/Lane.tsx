@@ -137,7 +137,9 @@ export const Lane = ({
 		</div>
 	)
 
-	const plateBackground = `linear-gradient(rgb(20 25 28 / 0.55), rgb(20 25 28 / 0.92)), url(/art/${laneView.battlefield}.png)`
+	const plateBackground = laneView.battlefield
+		? `linear-gradient(rgb(20 25 28 / 0.6), rgb(20 25 28 / 0.92)), url(/art/${laneView.battlefield}.png)`
+		: undefined
 
 	const plate = (
 		<>

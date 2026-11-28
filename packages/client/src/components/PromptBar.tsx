@@ -64,6 +64,8 @@ export const PromptBar = ({
 		),
 	]
 	const canConfirm = selected.length >= pending.min && selected.length <= pending.max
+	const canSkip = pending.min === 0 && isPlayChoice
+	const needsConfirm = !isSingle && !isPlayChoice
 
 	return (
 		<section
@@ -72,7 +74,7 @@ export const PromptBar = ({
 		>
 			<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 				<h2 className="font-display text-lg font-semibold tracking-wide text-ember">{PROMPT_TITLE[pending.prompt]}</h2>
-				{!isSingle && !isPlayChoice && (
+				{needsConfirm && (
 					<span className="text-xs text-ash">
 						Pick {pending.min === pending.max ? pending.min : `${pending.min}–${pending.max}`}
 						{pending.ordered ? ', in order' : ''}
@@ -107,9 +109,9 @@ export const PromptBar = ({
 				</div>
 			)}
 
-			{((pending.min === 0 && isPlayChoice) || (!isSingle && !isPlayChoice)) && (
+			{(canSkip || needsConfirm) && (
 				<div className="flex flex-wrap gap-2">
-					{pending.min === 0 && isPlayChoice && (
+					{canSkip && (
 						<button
 							type="button"
 							onClick={() => onSubmit([])}
@@ -118,7 +120,7 @@ export const PromptBar = ({
 							Skip
 						</button>
 					)}
-					{!isSingle && !isPlayChoice && (
+					{needsConfirm && (
 						<button
 							type="button"
 							disabled={!canConfirm}

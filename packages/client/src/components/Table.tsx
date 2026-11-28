@@ -44,6 +44,11 @@ const PlayerBar = ({
 				{seat?.name ?? 'Opponent'}
 				{isViewer ? ' (you)' : ''}
 			</span>
+			{isActive && (
+				<span className="rounded-sm bg-ember px-2 py-0.5 text-xs font-semibold text-ink" aria-live="polite">
+					{isViewer ? 'Your turn' : 'Their turn'}
+				</span>
+			)}
 			{seat && !seat.connected && <span className="text-xs text-blood">disconnected</span>}
 			<span className="flex gap-1" aria-label={`${player.marks.filter(Boolean).length} of 3 lanes marked`}>
 				{player.marks.map((marked, lane) => (
@@ -245,9 +250,11 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 
 	return (
 		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem]">
-			<div className="relative flex min-h-0 flex-1 flex-col">
+			<div className="flex min-h-0 flex-1 flex-col">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} onLeave={connection.leaveRoom} />
-				{promptBar && !isHandOpen && <div className="absolute top-12 left-1/2 z-30 -translate-x-1/2">{promptBar}</div>}
+				{promptBar && (
+					<div className={`flex justify-center px-2 ${isHandOpen ? 'max-lg:hidden' : ''}`}>{promptBar}</div>
+				)}
 				<main className="min-h-0 flex-1 overflow-y-auto px-2 md:px-3">
 					<div className="grid min-h-full grid-cols-3 grid-rows-[1fr_auto_1fr] gap-x-1.5 gap-y-2 py-2 md:grid-cols-[repeat(3,minmax(0,16rem))] md:justify-center md:gap-x-4">
 						{view.lanes.map((_lane, lane) => (
