@@ -131,6 +131,14 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		setFlippedUids(new Set())
 	}, [snapshot.promptId])
 
+	const handUids = new Set((view.players[view.viewer]?.hand ?? []).map((card) => card.uid))
+	const isHandPrompt = Boolean(
+		pending?.forViewer && pending.options.some((option) => option.kind === 'card' && handUids.has(option.uid)),
+	)
+	useEffect(() => {
+		setHandOpen(isHandPrompt)
+	}, [snapshot.promptId, isHandPrompt])
+
 	const myPending = pending?.forViewer ? pending : null
 	const isPlayChoice = Boolean(myPending?.options.some((option) => option.kind === 'play'))
 	const playUids = new Set(myPending?.options.flatMap((option) => (option.kind === 'play' ? [option.uid] : [])) ?? [])
@@ -212,6 +220,17 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		})
 
 	const winner = view.winner
+	const handProps = {
+		cards: hand,
+		playUids,
+		targets,
+		selected,
+		activeUid,
+		flippedUids,
+		onFlip: flip,
+		onPick: toggle,
+		onOpenDetail: setDetailDefId,
+	}
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
 	const promptBar = pending && winner === null && (
 		<PromptBar
@@ -277,17 +296,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
 				<EventLog snapshot={snapshot} view={view} connection={connection} />
 				<Hand
+					{...handProps}
 					layout="fan"
 					onSelect={(uid) => setActiveUid((current) => (current === uid ? null : uid))}
-					cards={hand}
-					playUids={playUids}
-					targets={targets}
-					selected={selected}
-					activeUid={activeUid}
-					flippedUids={flippedUids}
-					onFlip={flip}
-					onPick={toggle}
-					onOpenDetail={setDetailDefId}
 					onDrag={(uid, lane) =>
 						setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane }))
 					}
@@ -298,14 +309,16 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 				/>
 			</aside>
 
-			<button
-				type="button"
-				onClick={() => setHandOpen(true)}
-				className="fixed right-3 bottom-16 z-30 rounded-full border-2 border-ember bg-panel px-4 py-2 font-display text-lg font-extrabold tracking-wide text-ember shadow-xl shadow-black/60 lg:hidden"
-			>
-				Hand · {hand.length}
-			</button>
-			{isHandOpen && (
+			{winner === null && (
+				<button
+					type="button"
+					onClick={() => setHandOpen(true)}
+					className="fixed right-3 bottom-16 z-30 rounded-full border-2 border-ember bg-panel px-4 py-2 font-display text-lg font-extrabold tracking-wide text-ember shadow-xl shadow-black/60 lg:hidden"
+				>
+					Hand · {hand.length}
+				</button>
+			)}
+			{isHandOpen && winner === null && (
 				<div className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-line bg-ink/95 p-3 lg:hidden">
 					<div className="flex items-center justify-between">
 						<h2 className="font-display text-lg font-semibold tracking-wide">Your hand</h2>
@@ -313,27 +326,13 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 							Close
 						</button>
 					</div>
+					{promptBar}
 					<Hand
+						{...handProps}
 						layout="row"
 						onSelect={(uid) => {
 							setActiveUid((current) => (current === uid ? null : uid))
 							setHandOpen(false)
-						}}
-						cards={hand}
-						playUids={playUids}
-						targets={targets}
-						selected={selected}
-						activeUid={activeUid}
-						flippedUids={flippedUids}
-						onFlip={flip}
-						onPick={toggle}
-						onOpenDetail={setDetailDefId}
-						onDrag={(uid, lane) =>
-							setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane }))
-						}
-						onDrop={(uid, lane) => {
-							setDragTarget(null)
-							playIn(uid, lane)
 						}}
 					/>
 				</div>

@@ -42,7 +42,8 @@ export const splitKeywords = (text: string) => text.split(KEYWORD_PATTERN)
 export const getKeywordsForCard = (defId: string) => {
 	const { text } = getCardInfo(defId)
 	const cardText = [text.presence, text.surge, text.stance, text.restriction].filter(Boolean).join(' ')
-	return KEYWORDS.filter((keyword) => new RegExp(`\\b${keyword.name}\\b`).test(cardText))
+	const found = new Set(splitKeywords(cardText).filter((_part, index) => index % 2 === 1))
+	return KEYWORDS.filter((keyword) => found.has(keyword.name))
 }
 
 export const getSpeciesName = (id: string) => SPECIES.find((species) => species.id === id)?.name ?? id

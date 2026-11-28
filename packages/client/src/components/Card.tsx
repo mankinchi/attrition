@@ -54,6 +54,17 @@ const ValueBadge = ({ value, color, large }: { value: number | string; color: st
 	</span>
 )
 
+const KeywordText = ({ text }: { text: string }) =>
+	splitKeywords(text).map((part, index) =>
+		index % 2 === 1 ? (
+			<strong key={index} className="font-semibold text-bone">
+				{part}
+			</strong>
+		) : (
+			part
+		),
+	)
+
 const Slot = ({
 	kind,
 	text,
@@ -77,19 +88,7 @@ const Slot = ({
 		>
 			{SLOT_ICON[kind].icon}
 		</span>
-		<p className={`leading-snug ${text ? '' : 'text-ash/40'}`}>
-			{text
-				? splitKeywords(text).map((part, index) =>
-						index % 2 === 1 ? (
-							<strong key={index} className="font-semibold text-bone">
-								{part}
-							</strong>
-						) : (
-							part
-						),
-					)
-				: '—'}
-		</p>
+		<p className={`leading-snug ${text ? '' : 'text-ash/40'}`}>{text ? <KeywordText text={text} /> : '—'}</p>
 	</div>
 )
 
@@ -141,7 +140,9 @@ export const Card = ({
 				<Slot kind="surge" text={text.surge} color={color} className={`min-h-0 flex-1 ${textSize}`} />
 				<Slot kind="stance" text={text.stance} color={color} className={`shrink-0 ${textSize}`} />
 				{text.restriction && (
-					<p className={`px-1.5 pb-1 leading-snug text-ash italic ${textSize}`}>{text.restriction}</p>
+					<p className={`px-1.5 pb-1 leading-snug text-ash italic ${textSize}`}>
+						<KeywordText text={text.restriction} />
+					</p>
 				)}
 				{isFaceDown && (
 					<div className="absolute inset-0 flex items-center justify-center bg-face-down">
@@ -201,7 +202,9 @@ export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected,
 							<Slot kind="surge" text={info.text.surge} color={color} className={slotText} />
 							<Slot kind="stance" text={info.text.stance} color={color} className={slotText} />
 							{info.text.restriction && (
-								<p className={`px-1.5 pb-1 leading-snug text-ash italic ${slotText}`}>{info.text.restriction}</p>
+								<p className={`px-1.5 pb-1 leading-snug text-ash italic ${slotText}`}>
+									<KeywordText text={info.text.restriction} />
+								</p>
 							)}
 						</>
 					)}

@@ -89,7 +89,7 @@ const Banner = ({ species, isMarked }: { species: SpeciesId | undefined; isMarke
 )
 
 const Score = ({ total, label, className }: { total: number; label: string; className: string }) => (
-	<span className="flex flex-col items-center leading-none" aria-label={`${label} ${total}`}>
+	<span className="flex flex-col items-center leading-none">
 		<span className={`font-display text-3xl font-extrabold tabular-nums md:text-4xl ${className}`}>{total}</span>
 		<span className="text-[10px] text-ash">{label}</span>
 	</span>
@@ -110,7 +110,7 @@ export const Lane = ({
 	onOpenDetail,
 }: LaneProps) => {
 	const laneView = view.lanes[lane]
-	if (!laneView) return null
+	if (!laneView) return <div className="row-span-3" />
 	const battlefield = getBattlefieldInfo(laneView.battlefield ?? '')
 	const { viewer, opponent } = view
 	const [ownTotal, theirTotal] = [laneView.totals[viewer] ?? 0, laneView.totals[opponent] ?? 0]

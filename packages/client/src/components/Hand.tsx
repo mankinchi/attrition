@@ -18,8 +18,8 @@ type HandProps = {
 	onFlip: (uid: string) => void
 	onPick: (optionIndex: number) => void
 	onOpenDetail: (defId: string) => void
-	onDrag: (uid: string, lane: number | null) => void
-	onDrop: (uid: string, lane: number | null) => void
+	onDrag?: (uid: string, lane: number | null) => void
+	onDrop?: (uid: string, lane: number | null) => void
 }
 
 type Point = { x: number; y: number }
@@ -76,7 +76,6 @@ export const Hand = ({
 					const optionIndex = targets.get(card.uid)
 					const flipped = flippedUids.has(card.uid)
 					const isRaised = card.uid === activeUid || card.uid === hoveredUid || dragging?.uid === card.uid
-					const fan = getFanTransform(index, cards.length)
 					const canDrag = isFan && playable
 					const press = () => {
 						if (playable) onSelect(card.uid)
@@ -90,7 +89,11 @@ export const Hand = ({
 							style={{ zIndex: isRaised ? 40 : index }}
 							animate={
 								isFan
-									? { rotate: isRaised ? 0 : fan.rotate, y: isRaised ? -150 : fan.y, scale: isRaised ? 1.08 : 1 }
+									? {
+											rotate: isRaised ? 0 : getFanTransform(index, cards.length).rotate,
+											y: isRaised ? -150 : getFanTransform(index, cards.length).y,
+											scale: isRaised ? 1.08 : 1,
+										}
 									: { y: card.uid === activeUid ? -6 : 0 }
 							}
 							transition={{ type: 'spring', stiffness: 420, damping: 32 }}
@@ -100,12 +103,12 @@ export const Hand = ({
 							onPan={(_event, info) => {
 								if (!canDrag) return
 								setDragging({ uid: card.uid, defId, point: info.point })
-								onDrag(card.uid, findLaneAt(info.point))
+								onDrag?.(card.uid, findLaneAt(info.point))
 							}}
 							onPanEnd={(_event, info) => {
 								if (!canDrag) return
 								setDragging(null)
-								onDrop(card.uid, findLaneAt(info.point))
+								onDrop?.(card.uid, findLaneAt(info.point))
 							}}
 							onTap={(event) => {
 								if (event.target instanceof Element && event.target.closest('button')) return
@@ -118,6 +121,7 @@ export const Hand = ({
 							}}
 							tabIndex={0}
 							onKeyDown={(event) => {
+								if (event.target !== event.currentTarget) return
 								if (event.key === ' ') {
 									event.preventDefault()
 									press()
