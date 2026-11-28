@@ -33,7 +33,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | IND-A1 | Garden Matriarch | 3 | — | Destroy an opposing card with value 2 or less. | — |
 | IND-A2 | Unbroken Saint | 3 | Warded. | Draw 1. | — |
-| IND-A3 | Choir of the Open Sky | 2 | This card gets +2 while you hold 2 or fewer cards. | — | — |
+| IND-A3 | Choir of the Open Sky | 3 | This card gets +2 while you hold 2 or fewer cards. | — | — |
 
 ---
 
@@ -80,7 +80,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Leviathan Herd: tall stacks, huge bodies
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| TID-L1 | Calf of the Deep | 2 | Your total in this lane gets +1 for every 3 cards in your stack here. | — | — |
+| TID-L1 | Calf of the Deep | 2 | Your total in this lane gets +1 for every 4 cards in your stack here. | — | — |
 | TID-L2 | Maw Leviathan | 4 | — | — | — |
 | TID-L3 | Ancient Host | 3 | Your opponent's effects can't affect your covered cards in this lane. | Draw 1. | — |
 
@@ -233,7 +233,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one. | — |
 | DRC-G2 | Infall Choir | 1 | This card gets +2 for each of your other lanes where you have no cards. | — | — |
-| DRC-G3 | The Black Sun | 3 | Opposing cards in this lane get -1. | — | — |
+| DRC-G3 | The Black Sun | 2 | Opposing cards in this lane get -1. | — | — |
 
 ---
 
@@ -337,8 +337,8 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | REM-H1 | Bunker Rat | 2 | Cleared: put this card into your hand. | Draw 2. | — |
-| REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. | — | — |
-| REM-H3 | Old Guard | 3 | This card gets +1 for each lane you have marked. | — | — |
+| REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. Draw 1. | — | — |
+| REM-H3 | Old Guard | 4 | This card gets +1 for each lane you have marked. | — | — |
 
 ### Avengers: every loss is a debt
 | ID | Name | Val | Presence | Surge | Stance |

@@ -88,7 +88,7 @@ export const CARDS: CardDef[] = [
 		name: 'Choir of the Open Sky',
 		species: 'indentured',
 		group: 'saints',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'handAtMost', count: 2 } }],
 	},
 
@@ -198,7 +198,7 @@ export const CARDS: CardDef[] = [
 		species: 'tidebound',
 		group: 'herd',
 		value: 2,
-		presence: [{ kind: 'laneTotal', count: 'ownStackCards', every: 3, amount: 1 }],
+		presence: [{ kind: 'laneTotal', count: 'ownStackCards', every: 4, amount: 1 }],
 	},
 	{
 		id: 'TID-L2',
@@ -667,7 +667,7 @@ export const CARDS: CardDef[] = [
 		name: 'The Black Sun',
 		species: 'drowned',
 		group: 'singularity',
-		value: 3,
+		value: 2,
 		presence: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'any' }, amount: -1 }],
 	},
 	{
@@ -980,14 +980,16 @@ export const CARDS: CardDef[] = [
 		species: 'remnant',
 		group: 'holdouts',
 		value: 3,
-		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }] }],
+		presence: [
+			{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }, { kind: 'draw', count: 1 }] },
+		],
 	},
 	{
 		id: 'REM-H3',
 		name: 'Old Guard',
 		species: 'remnant',
 		group: 'holdouts',
-		value: 3,
+		value: 4,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownMarks', every: 1, amount: 1 } }],
 	},
 	{
