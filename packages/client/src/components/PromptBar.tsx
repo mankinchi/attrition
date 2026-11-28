@@ -1,5 +1,6 @@
 import type { Pending, View } from '../prompts.ts'
 import { Card } from './Card.tsx'
+import { Modal } from './Modal.tsx'
 
 const PROMPT_TITLE: Record<Pending['prompt'], string> = {
 	draftSpecies: 'Draft a species',
@@ -66,72 +67,82 @@ export const PromptBar = ({
 	const canConfirm = selected.length >= pending.min && selected.length <= pending.max
 	const canSkip = pending.min === 0 && isPlayChoice
 	const needsConfirm = !isSingle && !isPlayChoice
+	const hasOffBoard = offBoardCards.length > 0 || offBoardPlays.length > 0
+	const title = PROMPT_TITLE[pending.prompt]
 
+	const pickCount = needsConfirm && (
+		<span className="text-xs text-ash">
+			Pick {pending.min === pending.max ? pending.min : `${pending.min}–${pending.max}`}
+			{pending.ordered ? ', in order' : ''}
+		</span>
+	)
+	const offBoard = hasOffBoard && (
+		<div className="flex flex-wrap justify-center gap-2">
+			{offBoardCards.map(({ index, defId }) => {
+				const position = selected.indexOf(index)
+				return (
+					<div key={index} className="relative">
+						<Card defId={defId} selected={position >= 0} targetable onClick={() => onToggle(index)} />
+						{pending.ordered && position >= 0 && (
+							<span className="absolute top-1 left-1 z-10 flex size-6 items-center justify-center rounded-full bg-ember text-xs font-bold text-ink">
+								{position + 1}
+							</span>
+						)}
+					</div>
+				)
+			})}
+			{offBoardPlays.map(([uid, defId]) => (
+				<Card
+					key={uid}
+					defId={defId}
+					targetable
+					selected={uid === activePlayUid}
+					onClick={() => onSelectPlayCard(uid)}
+				/>
+			))}
+		</div>
+	)
+	const actions = (canSkip || needsConfirm) && (
+		<div className="flex flex-wrap justify-end gap-2">
+			{canSkip && (
+				<button
+					type="button"
+					onClick={() => onSubmit([])}
+					className="rounded-md border border-line px-3 py-1.5 text-sm text-ash hover:border-ash"
+				>
+					Skip
+				</button>
+			)}
+			{needsConfirm && (
+				<button
+					type="button"
+					disabled={!canConfirm}
+					onClick={() => onSubmit(selected)}
+					className="rounded-md bg-ember px-4 py-1.5 text-sm font-semibold text-ink disabled:opacity-40"
+				>
+					{selected.length === 0 && pending.min === 0 ? 'Skip' : 'Confirm'}
+				</button>
+			)}
+		</div>
+	)
+
+	if (hasOffBoard && !activePlayUid) {
+		return (
+			<Modal title={title}>
+				{pickCount}
+				{offBoard}
+				{actions}
+			</Modal>
+		)
+	}
 	return (
 		<section
-			className="flex flex-col gap-2 rounded-lg border-2 border-ember/70 bg-panel/95 px-4 py-3 shadow-xl shadow-black/70"
+			className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border-2 border-ember/70 bg-panel/95 px-4 py-2 shadow-xl shadow-black/70"
 			aria-live="polite"
 		>
-			<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-				<h2 className="font-display text-lg font-semibold tracking-wide text-ember">{PROMPT_TITLE[pending.prompt]}</h2>
-				{needsConfirm && (
-					<span className="text-xs text-ash">
-						Pick {pending.min === pending.max ? pending.min : `${pending.min}–${pending.max}`}
-						{pending.ordered ? ', in order' : ''}
-					</span>
-				)}
-			</div>
-
-			{(offBoardCards.length > 0 || offBoardPlays.length > 0) && (
-				<div className="flex flex-wrap gap-2">
-					{offBoardCards.map(({ index, defId }) => {
-						const position = selected.indexOf(index)
-						return (
-							<div key={index} className="relative">
-								<Card defId={defId} selected={position >= 0} targetable onClick={() => onToggle(index)} />
-								{pending.ordered && position >= 0 && (
-									<span className="absolute top-1 left-1 z-10 flex size-6 items-center justify-center rounded-full bg-ember text-xs font-bold text-ink">
-										{position + 1}
-									</span>
-								)}
-							</div>
-						)
-					})}
-					{offBoardPlays.map(([uid, defId]) => (
-						<Card
-							key={uid}
-							defId={defId}
-							targetable
-							selected={uid === activePlayUid}
-							onClick={() => onSelectPlayCard(uid)}
-						/>
-					))}
-				</div>
-			)}
-
-			{(canSkip || needsConfirm) && (
-				<div className="flex flex-wrap gap-2">
-					{canSkip && (
-						<button
-							type="button"
-							onClick={() => onSubmit([])}
-							className="rounded-md border border-line px-3 py-1.5 text-sm text-ash hover:border-ash"
-						>
-							Skip
-						</button>
-					)}
-					{needsConfirm && (
-						<button
-							type="button"
-							disabled={!canConfirm}
-							onClick={() => onSubmit(selected)}
-							className="rounded-md bg-ember px-4 py-1.5 text-sm font-semibold text-ink disabled:opacity-40"
-						>
-							{selected.length === 0 && pending.min === 0 ? 'Skip' : 'Confirm'}
-						</button>
-					)}
-				</div>
-			)}
+			<h2 className="font-display text-lg font-semibold tracking-wide text-ember">{title}</h2>
+			{pickCount}
+			{actions}
 		</section>
 	)
 }

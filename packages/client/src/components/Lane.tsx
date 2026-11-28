@@ -13,8 +13,9 @@ type LaneProps = {
 	laneOptionIndex: number | undefined
 	isWinPrompt: boolean
 	dragPreview: PlayPreview | null
-	playChoices: { up: number | undefined; down: number | undefined } | null
-	onPlay: (optionIndex: number) => void
+	canChoosePlay: boolean
+	onChoosePlay: () => void
+	onShowScore: (side: PlayerId) => void
 	onPick: (optionIndex: number) => void
 	onOpenDetail: (defId: string) => void
 }
@@ -87,12 +88,36 @@ const Banner = ({ species, isMarked }: { species: SpeciesId | undefined; isMarke
 	</div>
 )
 
-const Score = ({ total, label, className }: { total: number; label: string; className: string }) => (
-	<span className="flex flex-col items-center leading-none">
-		<span className={`font-display text-3xl font-extrabold tabular-nums md:text-4xl ${className}`}>{total}</span>
-		<span className="text-[10px] text-ash">{label}</span>
-	</span>
-)
+const Score = ({
+	total,
+	label,
+	className,
+	onShow,
+}: {
+	total: number
+	label: string
+	className: string
+	onShow: (() => void) | undefined
+}) => {
+	const content = (
+		<>
+			<span className={`font-display text-3xl font-extrabold tabular-nums md:text-4xl ${className}`}>{total}</span>
+			<span className="text-[10px] text-ash">{label}</span>
+		</>
+	)
+	return onShow ? (
+		<button
+			type="button"
+			onClick={onShow}
+			aria-label={`Show how ${label === 'you' ? 'your' : 'their'} ${total} is counted`}
+			className="flex flex-col items-center rounded-md px-1 leading-none hover:bg-ink/60"
+		>
+			{content}
+		</button>
+	) : (
+		<span className="flex flex-col items-center leading-none">{content}</span>
+	)
+}
 
 export const Lane = ({
 	view,
@@ -102,8 +127,9 @@ export const Lane = ({
 	laneOptionIndex,
 	isWinPrompt,
 	dragPreview,
-	playChoices,
-	onPlay,
+	canChoosePlay,
+	onChoosePlay,
+	onShowScore,
 	onPick,
 	onOpenDetail,
 }: LaneProps) => {
@@ -115,27 +141,10 @@ export const Lane = ({
 	const ownMarked = view.players[viewer]?.marks[lane] ?? false
 	const stackProps = { view, lane, targets, selected, onPick, onOpenDetail }
 	const isLaneOption = laneOptionIndex !== undefined
-	const canPlay = dragPreview === 'up' || dragPreview === 'down' || playChoices !== null
+	const canPlay = dragPreview === 'up' || dragPreview === 'down' || canChoosePlay
+	const isPlateButton = isLaneOption || canChoosePlay
 	const plateAction = isWinPrompt ? (ownMarked ? 'Breach' : 'Claim') : 'Choose'
 	const isPlateSelected = isLaneOption && selected.includes(laneOptionIndex)
-	const facingButtons = playChoices && (
-		<div className="mt-1 grid grid-cols-2 gap-1">
-			{(['up', 'down'] as const).map((facing) => {
-				const optionIndex = playChoices[facing]
-				return (
-					<button
-						key={facing}
-						type="button"
-						disabled={optionIndex === undefined}
-						onClick={() => optionIndex !== undefined && onPlay(optionIndex)}
-						className="rounded-sm bg-ember px-1 py-1 font-display text-sm font-extrabold tracking-wide text-ink hover:brightness-110 disabled:bg-line disabled:text-ash"
-					>
-						{facing === 'up' ? 'Face-up' : 'Face-down'}
-					</button>
-				)
-			})}
-		</div>
-	)
 
 	const plateBackground = laneView.battlefield
 		? `linear-gradient(rgb(20 25 28 / 0.6), rgb(20 25 28 / 0.92)), url(/art/${laneView.battlefield}.png)`
@@ -148,16 +157,26 @@ export const Lane = ({
 			</span>
 			<p className="text-[10px] leading-snug text-ash md:text-xs">{battlefield.rule}</p>
 			<div className="mt-1 flex items-center justify-around">
-				<Score total={theirTotal} label="them" className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'} />
+				<Score
+					total={theirTotal}
+					label="them"
+					className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'}
+					onShow={isPlateButton ? undefined : () => onShowScore(opponent)}
+				/>
 				<span className="flex flex-col items-center gap-0.5" title={`Win with ${laneView.threshold} or more`}>
 					<PowerBadge value={laneView.threshold} color="var(--color-ember)" large />
 					<span className="text-[10px] text-ash">to win</span>
 				</span>
-				<Score total={ownTotal} label="you" className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'} />
+				<Score
+					total={ownTotal}
+					label="you"
+					className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'}
+					onShow={isPlateButton ? undefined : () => onShowScore(viewer)}
+				/>
 			</div>
-			{isLaneOption && (
+			{isPlateButton && (
 				<span className="mt-1 self-center rounded-sm bg-ember px-3 py-0.5 font-display text-sm font-extrabold tracking-wider text-ink">
-					{plateAction}
+					{canChoosePlay ? 'Play here' : plateAction}
 				</span>
 			)}
 		</>
@@ -176,10 +195,10 @@ export const Lane = ({
 				/>
 				<Stack {...stackProps} side={opponent} ghost={null} />
 			</div>
-			{isLaneOption ? (
+			{isPlateButton ? (
 				<button
 					type="button"
-					onClick={() => onPick(laneOptionIndex)}
+					onClick={() => (isLaneOption ? onPick(laneOptionIndex) : onChoosePlay())}
 					aria-pressed={isPlateSelected}
 					className={`flex flex-col gap-0.5 rounded-lg border-2 border-ember bg-panel bg-cover bg-center p-2 text-left shadow-[0_0_24px_-6px] shadow-ember/60 ${isPlateSelected ? 'ring-2 ring-ember' : ''}`}
 					style={{ backgroundImage: plateBackground }}
@@ -192,7 +211,6 @@ export const Lane = ({
 					style={{ backgroundImage: plateBackground }}
 				>
 					{plate}
-					{facingButtons}
 				</div>
 			)}
 			<div className="flex flex-col justify-start gap-2">

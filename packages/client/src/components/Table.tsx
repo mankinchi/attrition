@@ -1,11 +1,12 @@
 import type { PlayerId } from '@attrition/engine'
 import type { Snapshot } from '@attrition/server/protocol'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { getBattlefieldInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } from '../cards.ts'
+import { getBattlefieldInfo, getCardInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } from '../cards.ts'
 import type { ConnectionApi } from '../connection.ts'
 import { formatLogEntry } from '../events.ts'
 import type { OptionView, View } from '../prompts.ts'
-import { CardBack } from './Card.tsx'
+import { Card, CardBack } from './Card.tsx'
+import { Modal } from './Modal.tsx'
 import { CardDetail } from './CardDetail.tsx'
 import { Hand } from './Hand.tsx'
 import { Lane, type PlayPreview } from './Lane.tsx'
@@ -126,6 +127,12 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [flippedUids, setFlippedUids] = useState<Set<string>>(new Set())
 	const [detailDefId, setDetailDefId] = useState<string | null>(null)
 	const [isHandOpen, setHandOpen] = useState(false)
+	const [facingLane, setFacingLane] = useState<number | null>(null)
+	const [scoreView, setScoreView] = useState<{ lane: number; side: PlayerId } | null>(null)
+	const findLatestLook = () =>
+		connection.log.findLast((entry) => entry.kind === 'look' && entry.player === view.viewer && entry.secret?.cards)
+	const [seenLookId, setSeenLookId] = useState(() => findLatestLook()?.id ?? -1)
+	const latestLook = findLatestLook()
 	const pending = view.pending
 
 	useEffect(() => {
@@ -133,6 +140,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		setActiveUid(null)
 		setDragTarget(null)
 		setFlippedUids(new Set())
+		setFacingLane(null)
 	}, [snapshot.promptId])
 
 	const handUids = new Set((view.players[view.viewer]?.hand ?? []).map((card) => card.uid))
@@ -253,7 +261,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 			<div className="flex min-h-0 flex-1 flex-col">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} onLeave={connection.leaveRoom} />
 				{promptBar && (
-					<div className={`flex justify-center px-2 ${isHandOpen ? 'max-lg:hidden' : ''}`}>{promptBar}</div>
+					<div className="pointer-events-none fixed inset-x-0 top-14 z-40 flex justify-center px-2 lg:right-[26rem]">
+						<div className="pointer-events-auto">{promptBar}</div>
+					</div>
 				)}
 				<main className="min-h-0 flex-1 overflow-y-auto px-2 md:px-3">
 					<div className="grid min-h-full grid-cols-3 grid-rows-[1fr_auto_1fr] gap-x-1.5 gap-y-2 py-2 md:grid-cols-[repeat(3,minmax(0,16rem))] md:justify-center md:gap-x-4">
@@ -267,8 +277,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								laneOptionIndex={getLaneOptionIndex(lane)}
 								isWinPrompt={myPending?.prompt === 'winLane'}
 								dragPreview={getDragPreviewForLane(lane)}
-								playChoices={getPlayChoicesForLane(lane)}
-								onPlay={(optionIndex) => submit([optionIndex])}
+								canChoosePlay={getPlayChoicesForLane(lane) !== null}
+								onChoosePlay={() => setFacingLane(lane)}
+								onShowScore={(side) => setScoreView({ lane, side })}
 								onPick={toggle}
 								onOpenDetail={setDetailDefId}
 							/>
@@ -328,7 +339,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 							Close
 						</button>
 					</div>
-					{promptBar}
 					<Hand
 						{...handProps}
 						layout="row"
@@ -341,6 +351,91 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 			)}
 
 			{detailDefId && <CardDetail defId={detailDefId} onClose={() => setDetailDefId(null)} />}
+
+			{facingLane !== null && activeUid && getPlayChoicesForLane(facingLane) && (
+				<Modal
+					title={`Play ${getCardInfo(hand.find((card) => card.uid === activeUid)?.defId ?? '').card.name} in ${getBattlefieldInfo(view.lanes[facingLane]?.battlefield ?? '').name}`}
+					onClose={() => setFacingLane(null)}
+				>
+					<div className="grid grid-cols-2 gap-2">
+						{(['up', 'down'] as const).map((facing) => {
+							const optionIndex = getPlayChoicesForLane(facingLane)?.[facing]
+							return (
+								<button
+									key={facing}
+									type="button"
+									disabled={optionIndex === undefined}
+									onClick={() => optionIndex !== undefined && submit([optionIndex])}
+									className="rounded-md bg-ember px-6 py-3 font-display text-xl font-extrabold tracking-wide text-ink hover:brightness-110 disabled:bg-line disabled:text-ash"
+								>
+									{facing === 'up' ? 'Face-up' : 'Face-down'}
+								</button>
+							)
+						})}
+					</div>
+				</Modal>
+			)}
+
+			{scoreView && (
+				<Modal
+					title={`${scoreView.side === view.viewer ? 'Your' : 'Their'} score in ${getBattlefieldInfo(view.lanes[scoreView.lane]?.battlefield ?? '').name}`}
+					onClose={() => setScoreView(null)}
+				>
+					<ul className="flex flex-col gap-1 text-sm">
+						{(view.lanes[scoreView.lane]?.stacks[scoreView.side] ?? []).map((card, index) => {
+							const printed = card.faceUp && card.defId ? getCardInfo(card.defId).card.value : null
+							const change = printed === null ? 0 : (card.value ?? 0) - printed
+							return (
+								<li key={card.uid ?? index} className="flex items-baseline justify-between gap-6">
+									<span>
+										{card.faceUp && card.defId ? getCardInfo(card.defId).card.name : 'Face-down card'}
+										<span className="text-ash">
+											{printed === null
+												? ' (face-down base)'
+												: change === 0
+													? ` (printed ${printed})`
+													: ` (printed ${printed}, ${change > 0 ? '+' : ''}${change} from effects)`}
+										</span>
+									</span>
+									<span className="font-display text-lg font-extrabold tabular-nums">{card.value ?? 0}</span>
+								</li>
+							)
+						})}
+						{(() => {
+							const laneView = view.lanes[scoreView.lane]
+							const total = laneView?.totals[scoreView.side] ?? 0
+							const sum = (laneView?.stacks[scoreView.side] ?? []).reduce((acc, card) => acc + (card.value ?? 0), 0)
+							return (
+								<>
+									{total !== sum && (
+										<li className="flex items-baseline justify-between gap-6 text-ash">
+											<span>Battlefield-wide bonus</span>
+											<span className="font-display text-lg font-extrabold tabular-nums">
+												{total - sum > 0 ? '+' : ''}
+												{total - sum}
+											</span>
+										</li>
+									)}
+									<li className="mt-1 flex items-baseline justify-between gap-6 border-t border-line pt-1 font-semibold">
+										<span>Total</span>
+										<span className="font-display text-2xl font-extrabold tabular-nums">{total}</span>
+									</li>
+								</>
+							)
+						})()}
+					</ul>
+				</Modal>
+			)}
+
+			{latestLook && latestLook.id > seenLookId && (
+				<Modal title="You looked at" onClose={() => setSeenLookId(latestLook.id)}>
+					<div className="flex flex-wrap justify-center gap-2">
+						{((latestLook.secret?.cards ?? []) as { uid?: string; defId?: string }[]).map((card, index) =>
+							card.defId ? <Card key={card.uid ?? index} defId={card.defId} /> : null,
+						)}
+					</div>
+				</Modal>
+			)}
 
 			{winner !== null && (
 				<div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/80 p-4">
