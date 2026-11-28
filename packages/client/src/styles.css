@@ -32,7 +32,7 @@
 :root {
 	color-scheme: dark;
 	--board-card-w: 12rem;
-	--board-reveal: 1.5rem;
+	--board-header-h: 1.5rem;
 	--board-text: 11px;
 	--hand-card-w: 10.5rem;
 }
@@ -40,7 +40,7 @@
 :root {
 	@variant max-md {
 		--board-card-w: 6.5rem;
-		--board-reveal: 1.25rem;
+		--board-header-h: 1.25rem;
 		--board-text: 8px;
 		--hand-card-w: 7.5rem;
 	}

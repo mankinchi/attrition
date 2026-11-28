@@ -17,14 +17,10 @@ type LaneProps = {
 	playChoices: { up: number | undefined; down: number | undefined } | null
 	onPlay: (optionIndex: number) => void
 	onPick: (optionIndex: number) => void
-	onInspect: (defId: string) => void
 	onOpenDetail: (defId: string) => void
 }
 
-type StackProps = Pick<
-	LaneProps,
-	'view' | 'lane' | 'targets' | 'selected' | 'onPick' | 'onInspect' | 'onOpenDetail'
-> & {
+type StackProps = Pick<LaneProps, 'view' | 'lane' | 'targets' | 'selected' | 'onPick' | 'onOpenDetail'> & {
 	side: PlayerId
 	ghost: PlayPreview | null
 }
@@ -35,7 +31,7 @@ const PREVIEW_LABEL: Record<PlayPreview, string> = {
 	blocked: 'Can’t play here',
 }
 
-const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onInspect, onOpenDetail }: StackProps) => {
+const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onOpenDetail }: StackProps) => {
 	const stack = view.lanes[lane]?.stacks[side] ?? []
 	return (
 		<div
@@ -62,7 +58,6 @@ const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onInspect, 
 										? () => onOpenDetail(card.defId ?? '')
 										: undefined
 							}
-							onInspect={onInspect}
 						/>
 					</div>
 				)
@@ -132,7 +127,6 @@ export const Lane = ({
 	playChoices,
 	onPlay,
 	onPick,
-	onInspect,
 	onOpenDetail,
 }: LaneProps) => {
 	const laneView = view.lanes[lane]
@@ -141,12 +135,9 @@ export const Lane = ({
 	const { viewer, opponent } = view
 	const [ownTotal, theirTotal] = [laneView.totals[viewer] ?? 0, laneView.totals[opponent] ?? 0]
 	const ownMarked = view.players[viewer]?.marks[lane] ?? false
-	const stackProps = { view, lane, targets, selected, onPick, onInspect, onOpenDetail }
+	const stackProps = { view, lane, targets, selected, onPick, onOpenDetail }
 	const isLaneOption = laneOptionIndex !== undefined
-	const canPlay =
-		dragPreview === 'up' ||
-		dragPreview === 'down' ||
-		(playChoices !== null && (playChoices.up !== undefined || playChoices.down !== undefined))
+	const canPlay = dragPreview === 'up' || dragPreview === 'down' || playChoices !== null
 	const plateAction = isWinPrompt ? (ownMarked ? 'Breach' : 'Claim') : 'Choose'
 	const isPlateSelected = isLaneOption && selected.includes(laneOptionIndex)
 	const facingButtons = playChoices && (

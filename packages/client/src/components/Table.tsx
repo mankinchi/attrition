@@ -1,6 +1,6 @@
 import type { PlayerId } from '@attrition/engine'
 import type { Snapshot } from '@attrition/server/protocol'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { getBattlefieldInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } from '../cards.ts'
 import type { ConnectionApi } from '../connection.ts'
 import { formatLogEntry } from '../events.ts'
@@ -22,11 +22,13 @@ const PlayerBar = ({
 	snapshot,
 	view,
 	side,
+	action,
 	onLeave,
 }: {
 	snapshot: Snapshot
 	view: View
 	side: PlayerId
+	action?: ReactNode
 	onLeave?: () => void
 }) => {
 	const player = view.players[side]
@@ -36,6 +38,7 @@ const PlayerBar = ({
 	const isActive = view.active === side && view.winner === null
 	return (
 		<div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm">
+			{action}
 			<span className={`font-display text-xl font-semibold tracking-wide ${isActive ? 'text-ember' : ''}`}>
 				{seat?.name ?? 'Opponent'}
 				{isViewer ? ' (you)' : ''}
@@ -161,10 +164,12 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const getDragPreviewForLane = (lane: number) =>
 		dragTarget && dragTarget.lane === lane ? resolvePlay(dragTarget.uid, lane).preview : null
 
-	const getPlayChoicesForLane = (lane: number) =>
-		isPlayChoice && activeUid && !dragTarget
-			? { up: findPlayIndex(activeUid, lane, true), down: findPlayIndex(activeUid, lane, false) }
-			: null
+	const getPlayChoicesForLane = (lane: number) => {
+		if (!isPlayChoice || !activeUid || dragTarget) return null
+		const up = flippedUids.has(activeUid) ? undefined : findPlayIndex(activeUid, lane, true)
+		const down = findPlayIndex(activeUid, lane, false)
+		return up === undefined && down === undefined ? null : { up, down }
+	}
 
 	const getLaneOptionIndex = (lane: number) => {
 		const index = myPending?.options.findIndex((option) => option.kind === 'lane' && option.lane === lane) ?? -1
@@ -228,7 +233,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 
 	return (
 		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_22rem]">
-			<div className="relative flex min-h-0 flex-1 flex-col">
+			<div className="flex min-h-0 flex-1 flex-col">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} onLeave={connection.leaveRoom} />
 				<main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2 md:px-3">
 					<div className="my-auto grid grid-cols-3 gap-1.5 md:grid-cols-[repeat(3,minmax(0,16rem))] md:justify-center md:gap-4">
@@ -246,25 +251,31 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								playChoices={getPlayChoicesForLane(lane)}
 								onPlay={(optionIndex) => submit([optionIndex])}
 								onPick={toggle}
-								onInspect={setInspected}
 								onOpenDetail={openDetail}
 							/>
 						))}
 					</div>
 				</main>
-				<PlayerBar snapshot={snapshot} view={view} side={view.viewer} />
-				{resupplyIndex !== -1 && (
-					<button
-						type="button"
-						onClick={() => submit([resupplyIndex])}
-						className="absolute bottom-12 left-3 rounded-lg border-2 border-ember bg-panel px-4 py-2 font-display text-xl leading-none font-extrabold tracking-wide text-ember shadow-xl shadow-black/60 hover:bg-ember/15"
-					>
-						Resupply
-					</button>
-				)}
+				<PlayerBar
+					snapshot={snapshot}
+					view={view}
+					side={view.viewer}
+					action={
+						resupplyIndex !== -1 &&
+						winner === null && (
+							<button
+								type="button"
+								onClick={() => submit([resupplyIndex])}
+								className="rounded-lg border-2 border-ember bg-panel px-4 py-1.5 font-display text-xl leading-none font-extrabold tracking-wide text-ember hover:bg-ember/15"
+							>
+								Resupply
+							</button>
+						)
+					}
+				/>
 			</div>
 
-			<aside className="flex min-h-0 flex-col gap-2 border-line/60 bg-ink/60 p-2 max-lg:border-t lg:gap-3 lg:border-l lg:p-3">
+			<aside className="flex min-h-0 flex-col gap-2 border-line/60 bg-ink/60 p-2 max-lg:max-h-[45dvh] max-lg:border-t lg:gap-3 lg:border-l lg:p-3">
 				{promptBar}
 				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
 				<Hand
@@ -284,7 +295,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 						setDragTarget(null)
 						playIn(uid, lane)
 					}}
-					onInspect={setInspected}
 				/>
 				<div className="hidden h-44 shrink-0 lg:flex">
 					<EventLog snapshot={snapshot} view={view} connection={connection} />

@@ -69,15 +69,14 @@ const Slot = ({
 		className={`flex gap-1 overflow-hidden px-1.5 py-1 ${SLOT_CLASS[kind]} ${className}`}
 		style={kind === 'presence' && text ? { borderColor: color, background: tint(color, 14) } : undefined}
 	>
-		{text ? (
-			<span className="shrink-0 text-ember" role="img" aria-label={SLOT_ICON[kind].label}>
-				{SLOT_ICON[kind].icon}
-			</span>
-		) : (
-			<span className="shrink-0 text-ash/40" aria-hidden>
-				{SLOT_ICON[kind].icon}
-			</span>
-		)}
+		<span
+			className={`shrink-0 ${text ? 'text-ember' : 'text-ash/40'}`}
+			role={text ? 'img' : undefined}
+			aria-label={text ? SLOT_ICON[kind].label : undefined}
+			aria-hidden={!text}
+		>
+			{SLOT_ICON[kind].icon}
+		</span>
 		<p className={`leading-snug ${text ? '' : 'text-ash/40'}`}>{text ?? '—'}</p>
 	</div>
 )
@@ -90,10 +89,9 @@ type CardProps = {
 	dimmed?: boolean
 	children?: ReactNode
 	onClick?: () => void
-	onInspect?: (defId: string) => void
 }
 
-export const Card = ({ defId, size = 'md', selected, targetable, dimmed, children, onClick, onInspect }: CardProps) => {
+export const Card = ({ defId, size = 'md', selected, targetable, dimmed, children, onClick }: CardProps) => {
 	const { card, text } = getCardInfo(defId)
 	const color = SPECIES_COLOR[card.species]
 	const large = size === 'lg'
@@ -106,7 +104,6 @@ export const Card = ({ defId, size = 'md', selected, targetable, dimmed, childre
 			aria-label={card.name}
 			onClick={onClick}
 			onKeyDown={pressOnKey(onClick)}
-			onMouseEnter={() => onInspect?.(defId)}
 			className={`relative flex shrink-0 flex-col overflow-hidden rounded-lg border-2 bg-panel-raised text-left shadow-xl shadow-black/60 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${large ? 'w-72' : 'w-(--hand-card-w)'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
 		>
@@ -137,7 +134,6 @@ type BoardCardProps = {
 	dimmed?: boolean
 	children?: ReactNode
 	onClick?: () => void
-	onInspect?: (defId: string) => void
 }
 
 export const BoardCard = ({
@@ -151,7 +147,6 @@ export const BoardCard = ({
 	dimmed,
 	children,
 	onClick,
-	onInspect,
 }: BoardCardProps) => {
 	const info = defId ? getCardInfo(defId) : null
 	const color = info && faceUp ? SPECIES_COLOR[info.card.species] : 'var(--color-ash)'
@@ -164,12 +159,11 @@ export const BoardCard = ({
 			aria-label={info ? `${info.card.name}${faceUp ? '' : ', face-down'}` : 'Face-down card'}
 			onClick={onClick}
 			onKeyDown={pressOnKey(onClick)}
-			onMouseEnter={() => defId && onInspect?.(defId)}
 			className={`relative flex shrink-0 flex-col overflow-hidden border bg-panel-raised shadow-lg shadow-black/70 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${wide ? 'w-full' : 'w-(--board-card-w)'} ${covered ? 'rounded-t-md border-b-0' : 'rounded-md'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
 		>
 			<div
-				className="flex h-(--board-reveal) shrink-0 items-center gap-1 px-1"
+				className="flex h-(--board-header-h) shrink-0 items-center gap-1 px-1"
 				style={{ background: faceUp ? tint(color, 30) : 'var(--color-panel)' }}
 			>
 				<ValueBadge value={value ?? info?.card.value ?? '?'} color={faceUp ? color : 'var(--color-ash)'} />
