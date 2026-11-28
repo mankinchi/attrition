@@ -224,7 +224,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Event Horizon: drag the enemy out of position
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| DRC-H1 | Undertow | 3 | — | Shift an opposing card. | — |
+| DRC-H1 | Undertow | 3 | — | Shift an opposing card. Draw 1. | — |
 | DRC-H2 | Pull of the Abyss | 3 | — | Realign two of your opponent's Banners. Draw 1. | — |
 | DRC-H3 | Riptide Herald | 3 | — | You may Shift another card of yours, but not into this lane. | — |
 
