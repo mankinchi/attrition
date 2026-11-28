@@ -61,6 +61,7 @@ const describeEffect = (effect: Effect): string => {
 		case 'discardThenDraw':
 			return `Discard up to ${pluralise(effect.max, 'card')}, then draw that many plus ${effect.bonus}.`
 		case 'playFromHand':
+			if (effect.optional && effect.facing === 'down' && !effect.species) return 'Smuggle.'
 			return `${effect.optional ? 'You may play' : 'Play'} a card${effect.species === 'same' ? ' of this species' : effect.species === 'other' ? ' of another species' : ''} from your hand face-${effect.facing}.`
 		case 'playFromScrap':
 			return `Play a card with printed value ${effect.printedMax} or less from your scrap face-${effect.facing}.`
@@ -77,10 +78,16 @@ const describeEffect = (effect: Effect): string => {
 		case 'destroySelf':
 			return 'Destroy this card.'
 		case 'flip':
+			if (effect.to === 'down' && effect.target.side === 'opposing') {
+				return `${effect.optional ? 'You may silence' : 'Silence'} ${describeFilter(effect.target)}.`
+			}
 			return `${effect.optional ? 'You may flip' : 'Flip'} ${describeFilter(effect.target)}${effect.to ? ` face-${effect.to}` : ''}.`
 		case 'flipSelf':
 			return `${effect.optional ? 'You may flip' : 'Flip'} this card face-${effect.to}.`
 		case 'flipAll':
+			if (effect.to === 'down' && effect.target.side === 'opposing') {
+				return `Silence all ${describeFilter(effect.target, true)}.`
+			}
 			return `Flip all ${describeFilter(effect.target, true)} face-${effect.to}.`
 		case 'tuckFromDeck':
 			return 'Put the top card of your deck face-down directly under this card.'
@@ -111,11 +118,17 @@ const describeEffect = (effect: Effect): string => {
 		case 'lookOpponentHand':
 			return 'Look at your opponent’s hand.'
 		case 'millTopOptional':
-			return 'Look at the top card of your deck. You may put it into your scrap.'
+			return 'Sift.'
 	}
 }
 
 const describeEffects = (effects: Effect[]) => effects.map(describeEffect).join(' ')
+
+const EVENT_KEYWORD: Partial<Record<GameEventTrigger, string>> = {
+	selfCovered: 'Buried',
+	selfDestroyed: 'Last rites',
+	youWinLane: 'Spoils',
+}
 
 const EVENT_TEXT: Record<GameEventTrigger, string> = {
 	ownFaceDownFlippedUp: 'Whenever one of your face-down cards is flipped face-up',
@@ -153,6 +166,14 @@ const describeScaling = (amount: ValueAmount) => {
 const describeAbility = (ability: Ability): string => {
 	switch (ability.kind) {
 		case 'modifyValue': {
+			if (
+				ability.applies === 'self' &&
+				typeof ability.amount !== 'number' &&
+				ability.amount.per === 'otherOwnSpeciesFaceUp' &&
+				ability.amount.every === 1
+			) {
+				return `Kin +${ability.amount.amount}.`
+			}
 			const { amount } = ability
 			const bonus = typeof amount === 'number' ? amount : 'amount' in amount ? amount.amount : null
 			const sign = bonus === null ? 'a bonus' : bonus >= 0 ? `+${bonus}` : `${bonus}`
@@ -174,7 +195,7 @@ const describeAbility = (ability: Ability): string => {
 		}
 		case 'protect':
 			return ability.applies === 'self'
-				? 'Your opponent’s effects can’t affect this card.'
+				? 'Warded.'
 				: 'Your opponent’s effects can’t affect your covered cards in this lane.'
 		case 'forbidOpposingFaceDown':
 			return 'Your opponent can’t play cards face-down in this lane.'
@@ -185,12 +206,15 @@ const describeAbility = (ability: Ability): string => {
 		case 'seeTopOfDeck':
 			return 'You may look at the top card of your deck at any time.'
 		case 'timed': {
-			const timing = ability.timing === 'startOfTurn' ? 'Start of your turn' : 'End of your turn'
+			const timing = ability.timing === 'startOfTurn' ? 'Dawn' : 'Dusk'
 			const condition = ability.condition ? `${describeCondition(ability.condition, 'if')}, ` : ''
 			return `${timing}: ${condition}${lowerFirst(describeEffects(ability.effects))}`
 		}
-		case 'onEvent':
+		case 'onEvent': {
+			const keyword = EVENT_KEYWORD[ability.event]
+			if (keyword) return `${keyword}: ${lowerFirst(describeEffects(ability.effects))}`
 			return `${EVENT_TEXT[ability.event]}, ${lowerFirst(describeEffects(ability.effects))}`
+		}
 	}
 }
 
@@ -227,3 +251,22 @@ export const describeBattlefield = (rule: BattlefieldRule) => {
 			return 'Cards can’t be played face-down in this lane.'
 	}
 }
+
+export const KEYWORDS = [
+	{ name: 'Dawn', reminder: 'Happens at the start of your turn while this slot is active.' },
+	{ name: 'Dusk', reminder: 'Happens at the end of your turn while this slot is active.' },
+	{ name: 'Warded', reminder: 'Your opponent’s effects can’t affect this card.' },
+	{ name: 'Buried', reminder: 'Happens when a card is placed on top of this one.' },
+	{ name: 'Last rites', reminder: 'Happens when this card is destroyed.' },
+	{ name: 'Spoils', reminder: 'Happens whenever you win a lane.' },
+	{ name: 'Sift', reminder: 'Look at the top card of your deck. You may put it into your scrap.' },
+	{ name: 'Smuggle', reminder: 'You may play a card from your hand face-down.' },
+	{ name: 'Silence', reminder: 'Flip a face-up card face-down. It loses its effects.' },
+	{ name: 'Kin', reminder: 'This card gets the bonus for each of your other face-up cards of its species.' },
+	{ name: 'Shift', reminder: 'Move a card to the top of another stack on the same side.' },
+	{ name: 'Recall', reminder: 'Return a card from the field to its owner’s hand.' },
+	{ name: 'Realign', reminder: 'Swap the Banners of two lanes. Cards stay where they are.' },
+	{ name: 'Collapse', reminder: 'Move all your cards from another lane, in order, under your stack here.' },
+	{ name: 'Steal', reminder: 'Take a card from your opponent. It becomes yours for good.' },
+	{ name: 'Resupply', reminder: 'Draw until you have 5 cards.' },
+]

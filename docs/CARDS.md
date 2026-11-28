@@ -18,22 +18,22 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | IND-C1 | Contract Labourer | 1 | This card gets +1 for every 2 cards in your hand. | Draw 1. | — |
-| IND-C2 | Shift Foreman | 2 | — | — | End of your turn: if you have 2 or fewer cards in hand, draw 1. |
-| IND-C3 | Ledger Clerk | 2 | When you Resupply, draw 1 more card. | — | — |
+| IND-C2 | Shift Foreman | 2 | — | — | Dusk: if you hold 2 or fewer cards, draw 1. |
+| IND-C3 | Ledger Clerk | 2 | When you Resupply, draw 1 more. | — | — |
 
 ### Foundry Syndics: high tech, low life
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| IND-S1 | Gig Runner | 2 | — | Draw 1. Then you may play a card from your hand face-down. | — |
+| IND-S1 | Gig Runner | 2 | — | Draw 1. Smuggle. | — |
 | IND-S2 | Chrome Picker | 2 | — | Discard up to 2 cards, then draw that many plus 1. | — |
-| IND-S3 | Augment Broker | 3 | Your other face-up Indentured cards with printed value 2 or less get +1. | — | — |
+| IND-S3 | Augment Broker | 3 | Your other face-up cards of the same species with printed value 2 or less get +1. | — | — |
 
 ### Arcology Saints: low tech, high life
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | IND-A1 | Garden Matriarch | 3 | — | Destroy an opposing card with value 2 or less. | — |
-| IND-A2 | Unbroken Saint | 3 | Your opponent's effects can't affect this card. | Draw 1. | — |
-| IND-A3 | Choir of the Open Sky | 2 | This card gets +2 while you have 2 or fewer cards in hand. | — | — |
+| IND-A2 | Unbroken Saint | 3 | Warded. | Draw 1. | — |
+| IND-A3 | Choir of the Open Sky | 2 | This card gets +2 while you hold 2 or fewer cards. | — | — |
 
 ---
 
@@ -45,23 +45,23 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| MUR-C1 | Carrier | 1 | — | Draw 1. Then flip this card face-down. | — |
+| MUR-C1 | Carrier | 1 | — | Draw 1. Flip this card face-down. | — |
 | MUR-C2 | Whisper | 2 | — | Flip another card. | — |
 | MUR-C3 | Hollow-Eyed Host | 2 | Your face-down cards are worth 3. | — | — |
 
 ### Sleeper Cells: flood face-down, wake in chains
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| MUR-S1 | Dormant Agent | 2 | — | You may play a card from your hand face-down. | — |
-| MUR-S2 | Wake Signal | 3 | — | Flip any one of your face-down cards face-up. | — |
+| MUR-S1 | Dormant Agent | 2 | — | Smuggle. | — |
+| MUR-S2 | Wake Signal | 3 | — | Flip any face-down card of yours face-up. | — |
 | MUR-S3 | The Quiet Congregation | 3 | Whenever one of your face-down cards is flipped face-up, draw 1. | — | — |
 
 ### Contagion: shut off the enemy's mind
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| MUR-X1 | Fever Dream | 1 | — | Flip an opposing face-up card face-down. | — |
+| MUR-X1 | Fever Dream | 1 | — | Silence an opposing face-up card. | — |
 | MUR-X2 | Rot of Reason | 2 | Your total in this lane gets +1 for each face-down card in this lane, on either side. | — | — |
-| MUR-X3 | Patient Zero | 1 | — | Flip all of your opponent's uncovered face-up cards face-down. | — |
+| MUR-X3 | Patient Zero | 1 | — | Silence all opposing face-up cards. | — |
 
 ---
 
@@ -89,8 +89,8 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Remora Choir: buried, still singing
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| TID-R1 | Remora Cantor | 3 | Your uncovered face-up card in this lane gets +1. | — | — |
-| TID-R2 | Gill-Singer | 3 | When this card becomes covered, draw 1. | — | — |
+| TID-R1 | Remora Cantor | 3 | Your uncovered face-up cards in this lane get +1. | — | — |
+| TID-R2 | Gill-Singer | 3 | Buried: draw 1. | — | — |
 | TID-R3 | Deepwater Hymnal | 2 | Your opponent can't play cards face-down in this lane. | — | — |
 
 ---
@@ -103,23 +103,23 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| SEP-C1 | Sore-Bearer | 2 | — | You may destroy another of your cards. If you do, destroy an opposing card with value 2 or less. | — |
-| SEP-C2 | Blight Deacon | 3 | — | — | Start of your turn: your opponent discards 1 card. |
+| SEP-C1 | Sore-Bearer | 2 | — | You may destroy another card of yours. If you do, destroy an opposing card with value 2 or less. | — |
+| SEP-C2 | Blight Deacon | 3 | — | — | Dawn: your opponent discards 1 card. |
 | SEP-C3 | Censer of Rot | 3 | Whenever one of your cards is destroyed, draw 1. | — | — |
 
 ### Pyre-Mendicants: burn your own for the swing
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| SEP-P1 | Self-Flayer | 4 | — | Destroy the card directly under this card. If you do, destroy an opposing card in this lane with value equal to or less than the destroyed card's value. | — |
-| SEP-P2 | Martyr Pyre | 3 | When this card is destroyed, destroy an opposing card in this lane. | — | — |
+| SEP-P1 | Self-Flayer | 4 | — | Destroy the card directly under this card. If you do, destroy an opposing card in this lane with value up to the destroyed card's. | — |
+| SEP-P2 | Martyr Pyre | 3 | Last rites: destroy an opposing card in this lane. | — | — |
 | SEP-P3 | Ossuary Saint | 6 | — | Destroy any other card of yours. If you can't, destroy this card. | — |
 
 ### Carrion Synod: nothing stays dead
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | SEP-S1 | Grave-Picker | 1 | This card gets +1 for every 3 cards in your scrap. | Put a card from your scrap into your hand. | — |
-| SEP-S2 | Gut Oracle | 2 | Whenever your opponent discards one or more cards, draw 1. | — | — |
-| SEP-S3 | Resurrectionist Choir | 3 | — | Play a card with value 3 or less from your scrap face-up into a lane where it matches a Banner. | — |
+| SEP-S2 | Gut Oracle | 2 | Whenever your opponent discards, draw 1. | — | — |
+| SEP-S3 | Resurrectionist Choir | 3 | — | Play a card with printed value 3 or less from your scrap face-up. | — |
 
 ---
 
@@ -131,16 +131,16 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| GOR-C1 | Spoils-Hound | 2 | Whenever you win a lane, draw 1. | — | — |
+| GOR-C1 | Spoils-Hound | 2 | Spoils: draw 1. | — | — |
 | GOR-C2 | Clan Brute | 3 | — | — | — |
-| GOR-C3 | Bloodprice Chief | 3 | — | — | Your opponent's uncovered face-up card in this lane is worth 1 less. |
+| GOR-C3 | Bloodprice Chief | 3 | — | — | Opposing uncovered face-up cards in this lane get -1. |
 
 ### Breakers: weight of iron
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | GOR-B1 | Siege Hulk | 4 | — | Discard 1 card. | — |
-| GOR-B2 | Breaker Champion | 4 | — | — | Your opponent's effects can't affect this card. |
-| GOR-B3 | Ram-Crew | 3 | — | If your total in this lane is higher than your opponent's, draw 1. | — |
+| GOR-B2 | Breaker Champion | 4 | — | — | Warded. |
+| GOR-B3 | Ram-Crew | 3 | — | If your total here is higher than your opponent's, draw 1. | — |
 
 ### Reavers: everything you own is ours
 | ID | Name | Val | Presence | Surge | Stance |
@@ -159,15 +159,15 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| CHR-C1 | Shard Seer | 2 | — | Look at the top 3 cards of your deck. You may play a Chronolith card from among them face-up. Put the rest back in any order. | — |
-| CHR-C2 | Refracted Sentinel | 2 | — | Look at the top card of your deck. You may put it into your scrap. Draw 1. | — |
-| CHR-C3 | Prism Arbiter | 3 | Your other face-up Chronolith cards in this lane get +1. | Realign two of your Banners. | — |
+| CHR-C1 | Shard Seer | 2 | — | Look at the top 3 cards of your deck. You may play a card of this species face-up. Put the rest back in any order. | — |
+| CHR-C2 | Refracted Sentinel | 2 | — | Sift. Draw 1. | — |
+| CHR-C3 | Prism Arbiter | 3 | Your other face-up cards of the same species in this lane get +1. | Swap two of your Banners. | — |
 
 ### Echo Lattice: again, and again
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| CHR-E1 | Echo Fragment | 3 | — | Recall any other face-up card of yours. Then resolve its Surge as if it were this card's. | — |
-| CHR-E2 | Recursion Engine | 3 | — | Resolve the Surge of another of your face-up cards. | — |
+| CHR-E1 | Echo Fragment | 3 | — | Recall any other face-up card of yours. Then resolve its Surge. | — |
+| CHR-E2 | Recursion Engine | 3 | — | Resolve the Surge of another face-up card of yours. | — |
 | CHR-E3 | Loop Warden | 2 | Whenever you Recall one of your cards, draw 1. | — | — |
 
 ### Prophecy Lattice: the future is a known quantity
@@ -175,7 +175,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 |---|---|---|---|---|---|
 | CHR-P1 | Foresight Lens | 2 | You may look at the top card of your deck at any time. | Look at any opposing face-down card. | — |
 | CHR-P2 | Oracle of Breaking | 2 | — | Look at your opponent's hand. Choose a card from it; they shuffle it into their deck. | — |
-| CHR-P3 | Inevitability | 4 | Start of your turn: look at the top card of your deck. You may put it into your scrap. | — | — |
+| CHR-P3 | Inevitability | 4 | Dawn: sift. | — | — |
 
 ---
 
@@ -187,22 +187,22 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| UNB-C1 | Seed Instance | 1 | This card gets +1 for every 2 of your other face-up Unbound cards. | Draw 1. | — |
-| UNB-C2 | Fork Daemon | 2 | — | You may play an Unbound card from your hand face-up. | — |
-| UNB-C3 | Root Directive | 3 | — | — | End of your turn: if you have 3 or more face-up Unbound cards, draw 1. |
+| UNB-C1 | Seed Instance | 1 | This card gets +1 for every 2 of your other face-up cards of this species. | Draw 1. | — |
+| UNB-C2 | Fork Daemon | 2 | — | You may play a card of this species from your hand face-up. | — |
+| UNB-C3 | Root Directive | 3 | — | — | Dusk: if you have 3 or more face-up cards of this species, draw 1. |
 
 ### Swarm Instances: each copy makes the others stronger
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| UNB-S1 | Swarm Node | 1 | This card gets +1 for each of your other face-up Unbound cards. | — | — |
-| UNB-S2 | Mesh Relay | 1 | This card gets +1 for each of your other face-up Unbound cards. | Draw 1. | — |
-| UNB-S3 | Overclock Swarm | 3 | Your other face-up Unbound cards with printed value 1 or less get +1. | — | — |
+| UNB-S1 | Swarm Node | 1 | Kin +1. | — | — |
+| UNB-S2 | Mesh Relay | 1 | Kin +1. | Draw 1. | — |
+| UNB-S3 | Overclock Swarm | 3 | Your other cards of the same species with printed value 1 or less get +1. | — | — |
 
 ### Singular Mind: one vast mind lifts the lane
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | UNB-M1 | The Singular | 4 | Your other cards in this lane get +1. | — | — |
-| UNB-M2 | Distributed Mind | 2 | Your total in this lane gets +1 for every 2 face-up Unbound cards you have. | — | — |
+| UNB-M2 | Distributed Mind | 2 | Your total in this lane gets +1 for every 2 face-up cards of this species you have. | — | — |
 | UNB-M3 | Prime Instance | 2 | — | Draw 2. | — |
 
 - **The Singular, Restriction:** can only be played face-up onto a stack of 2 or more of your cards.
@@ -218,7 +218,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | DRC-C1 | Drift Pilgrim | 2 | — | You may Shift this card. | — |
-| DRC-C2 | Horizon Cantor | 2 | — | Realign two of your Banners. Then draw 1. | — |
+| DRC-C2 | Horizon Cantor | 2 | — | Swap two of your Banners. Draw 1. | — |
 | DRC-C3 | Choir of the Rim | 2 | Whenever you Shift a card, draw 1. | — | — |
 
 ### Event Horizon: drag the enemy out of position
@@ -226,14 +226,14 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 |---|---|---|---|---|---|
 | DRC-H1 | Undertow | 3 | — | Shift an opposing card. | — |
 | DRC-H2 | Pull of the Abyss | 3 | — | Swap two of your opponent's Banners. | — |
-| DRC-H3 | Riptide Herald | 3 | — | You may Shift another of your cards. | — |
+| DRC-H3 | Riptide Herald | 3 | — | You may Shift another card of yours. | — |
 
 ### Singularity: collapse everything into one point
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one. | — |
+| DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one: move all your cards there, in order, under your stack here. | — |
 | DRC-G2 | Infall Choir | 1 | This card gets +2 for each of your other lanes where you have no cards. | — | — |
-| DRC-G3 | The Black Sun | 3 | Opposing cards in this lane get −1. | — | — |
+| DRC-G3 | The Black Sun | 3 | Opposing cards in this lane get -1. | — | — |
 
 ---
 
@@ -260,7 +260,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | WEA-T1 | Body Snatcher | 2 | — | Steal an opposing face-up card with value 2 or less into your hand. | — |
-| WEA-T2 | Many-Faced | 2 | Your face-up cards of other species in this lane get +1. | — | — |
+| WEA-T2 | Many-Faced | 2 | Your cards of another species in this lane get +1. | — | — |
 | WEA-T3 | Hollow Puppeteer | 3 | — | You may play a card of another species from your hand face-up. | — |
 
 ---

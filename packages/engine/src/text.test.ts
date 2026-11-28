@@ -43,7 +43,7 @@ describe('describeCard', () => {
 					},
 				],
 			}).stance,
-		).toBe('End of your turn: if you hold 2 or fewer cards, draw 1.')
+		).toBe('Dusk: if you hold 2 or fewer cards, draw 1.')
 	})
 
 	it('returns a value modifier on your own cards with the possessive first', () => {
@@ -57,6 +57,40 @@ describe('describeCard', () => {
 				],
 			}).presence,
 		).toBe('Your uncovered face-up cards in this lane get +1.')
+	})
+
+	it('returns Warded for protection of the card itself', () => {
+		expect.hasAssertions()
+
+		expect(describeCard({ ...CARD, presence: [{ kind: 'protect', applies: 'self' }] }).presence).toBe('Warded.')
+	})
+
+	it('returns Buried for an effect when the card becomes covered', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [{ kind: 'onEvent', event: 'selfCovered', effects: [{ kind: 'draw', count: 1 }] }],
+			}).presence,
+		).toBe('Buried: draw 1.')
+	})
+
+	it('returns Silence for flipping an opposing card face-down', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({ ...CARD, surge: [{ kind: 'flip', target: { side: 'opposing', facing: 'up' }, to: 'down' }] })
+				.surge,
+		).toBe('Silence an opposing face-up card.')
+	})
+
+	it('returns Smuggle for an optional face-down play from hand', () => {
+		expect.hasAssertions()
+
+		expect(describeCard({ ...CARD, surge: [{ kind: 'playFromHand', facing: 'down', optional: true }] }).surge).toBe(
+			'Smuggle.',
+		)
 	})
 })
 

@@ -42,6 +42,22 @@ Slots are named **Presence** (top), **Surge** (middle) and **Stance** (bottom).
 | **Breach** | Win a lane you have already marked. You steal a card. |
 | **Steal** | Take a card from your opponent. It becomes yours in every way, permanently. |
 
+### 2.1 Keywords
+Card text uses these keywords. They are shorthand only; each means exactly its expansion.
+
+| Keyword | Means |
+|---|---|
+| **Dawn:** | "Start of your turn:" (a timed effect, §3.1). |
+| **Dusk:** | "End of your turn:" (a timed effect, §3.1). |
+| **Warded** | Your opponent's effects can't affect this card. |
+| **Buried:** | "When this card becomes covered," (§3.2). |
+| **Last rites:** | "When this card is destroyed," (§3.2). |
+| **Spoils:** | "Whenever you win a lane," (§3.2). |
+| **Sift** | Look at the top card of your deck. You may put it into your scrap. |
+| **Smuggle** | You may play a card from your hand face-down. |
+| **Silence** | Flip a face-up card face-down. |
+| **Kin +N** | This card gets +N for each of your other face-up cards of its species. The Unbound's keyword. |
+
 ## 3. 🃏 Card anatomy
 
 Every card has:
