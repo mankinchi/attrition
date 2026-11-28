@@ -281,7 +281,7 @@ export const CARDS: CardDef[] = [
 		name: 'Censer of Rot',
 		species: 'sepsis',
 		group: 'core',
-		value: 3,
+		value: 2,
 		presence: [{ kind: 'onEvent', event: 'ownCardDestroyed', effects: [{ kind: 'draw', count: 1 }] }],
 	},
 	{

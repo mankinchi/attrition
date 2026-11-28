@@ -105,7 +105,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | SEP-C1 | Sore-Bearer | 2 | — | You may destroy another card of yours. If you do, destroy an opposing card with value 2 or less. | — |
 | SEP-C2 | Blight Deacon | 3 | — | — | Dawn: your opponent discards 1 card. |
-| SEP-C3 | Censer of Rot | 3 | Whenever one of your cards is destroyed, draw 1. | — | — |
+| SEP-C3 | Censer of Rot | 2 | Whenever one of your cards is destroyed, draw 1. | — | — |
 
 ### Pyre-Mendicants: burn your own for the swing
 | ID | Name | Val | Presence | Surge | Stance |
