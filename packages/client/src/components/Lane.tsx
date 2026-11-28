@@ -13,8 +13,9 @@ type LaneProps = {
 	selected: number[]
 	laneOptionIndex: number | undefined
 	isWinPrompt: boolean
-	preview: PlayPreview | null
-	onPlay: () => void
+	dragPreview: PlayPreview | null
+	playChoices: { up: number | undefined; down: number | undefined } | null
+	onPlay: (optionIndex: number) => void
 	onPick: (optionIndex: number) => void
 	onInspect: (defId: string) => void
 	onOpenDetail: (defId: string) => void
@@ -38,7 +39,7 @@ const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onInspect, 
 	const stack = view.lanes[lane]?.stacks[side] ?? []
 	return (
 		<div
-			className="flex min-h-(--board-card-h) flex-col items-center"
+			className="flex min-h-16 flex-col items-center"
 			role="group"
 			aria-label={side === view.viewer ? 'Your stack' : 'Opposing stack'}
 		>
@@ -46,14 +47,7 @@ const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onInspect, 
 				const key = card.uid ?? `hidden:${side}:${lane}:${index}`
 				const optionIndex = targets.get(key)
 				return (
-					<div
-						key={key}
-						className="relative"
-						style={{
-							marginTop: index === 0 ? 0 : 'calc(var(--board-reveal) - var(--board-card-h))',
-							zIndex: index,
-						}}
-					>
+					<div key={key} className="relative">
 						<BoardCard
 							defId={card.defId}
 							faceUp={card.faceUp}
@@ -75,11 +69,7 @@ const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onInspect, 
 			})}
 			{ghost && (
 				<div
-					className={`flex h-(--board-card-h) w-(--board-card-w) items-center justify-center rounded-md border-2 border-dashed bg-ink/85 px-1 text-center text-xs font-semibold ${ghost === 'blocked' ? 'border-blood/70 text-blood' : 'border-ember text-ember'}`}
-					style={{
-						marginTop: stack.length === 0 ? 0 : 'calc(var(--board-reveal) - var(--board-card-h))',
-						zIndex: stack.length,
-					}}
+					className={`flex h-16 w-(--board-card-w) items-center justify-center rounded-md border-2 border-dashed bg-ink/85 px-1 text-center text-xs font-semibold ${ghost === 'blocked' ? 'border-blood/70 text-blood' : 'border-ember text-ember'}`}
 				>
 					{PREVIEW_LABEL[ghost]}
 				</div>
@@ -138,7 +128,8 @@ export const Lane = ({
 	selected,
 	laneOptionIndex,
 	isWinPrompt,
-	preview,
+	dragPreview,
+	playChoices,
 	onPlay,
 	onPick,
 	onInspect,
@@ -152,9 +143,30 @@ export const Lane = ({
 	const ownMarked = view.players[viewer]?.marks[lane] ?? false
 	const stackProps = { view, lane, targets, selected, onPick, onInspect, onOpenDetail }
 	const isLaneOption = laneOptionIndex !== undefined
-	const isPlayable = preview === 'up' || preview === 'down'
-	const plateAction = isPlayable ? 'Play in' : isWinPrompt ? (ownMarked ? 'Breach' : 'Claim') : 'Choose'
+	const canPlay =
+		dragPreview === 'up' ||
+		dragPreview === 'down' ||
+		(playChoices !== null && (playChoices.up !== undefined || playChoices.down !== undefined))
+	const plateAction = isWinPrompt ? (ownMarked ? 'Breach' : 'Claim') : 'Choose'
 	const isPlateSelected = isLaneOption && selected.includes(laneOptionIndex)
+	const facingButtons = playChoices && (
+		<div className="mt-1 grid grid-cols-2 gap-1">
+			{(['up', 'down'] as const).map((facing) => {
+				const optionIndex = playChoices[facing]
+				return (
+					<button
+						key={facing}
+						type="button"
+						disabled={optionIndex === undefined}
+						onClick={() => optionIndex !== undefined && onPlay(optionIndex)}
+						className="rounded-sm bg-ember px-1 py-1 font-display text-sm font-extrabold tracking-wide text-ink hover:brightness-110 disabled:bg-line disabled:text-ash"
+					>
+						{facing === 'up' ? 'Face-up' : 'Face-down'}
+					</button>
+				)
+			})}
+		</div>
+	)
 
 	const plate = (
 		<>
@@ -169,7 +181,7 @@ export const Lane = ({
 				<TallyBar total={theirTotal} threshold={laneView.threshold} color="var(--color-blood)" label="Opponent" />
 				<TallyBar total={ownTotal} threshold={laneView.threshold} color="var(--color-verdant)" label="You" />
 			</div>
-			{(isLaneOption || isPlayable) && (
+			{isLaneOption && (
 				<span className="mt-1 self-center rounded-sm bg-ember px-3 py-0.5 font-display text-sm font-extrabold tracking-wider text-ink">
 					{plateAction} {laneName}
 				</span>
@@ -180,24 +192,29 @@ export const Lane = ({
 	return (
 		<section
 			data-lane={lane}
-			className={`flex min-w-0 flex-col gap-2 rounded-xl border p-2 transition-colors ${isPlayable ? 'border-ember/80 bg-ember/5' : 'border-line/60 bg-panel/40'}`}
+			className={`flex min-w-0 flex-col gap-2 rounded-xl border p-2 transition-colors ${canPlay ? 'border-ember/80 bg-ember/5' : 'border-line/60 bg-panel/40'}`}
 			aria-label={`${laneName} lane, ${battlefield.name}`}
 		>
 			<Banner species={view.players[opponent]?.banners[lane]} isMarked={view.players[opponent]?.marks[lane] ?? false} />
 			<Stack {...stackProps} side={opponent} ghost={null} />
-			{isLaneOption || isPlayable ? (
+			{isLaneOption ? (
 				<button
 					type="button"
-					onClick={() => (isLaneOption ? onPick(laneOptionIndex) : onPlay())}
-					aria-pressed={isLaneOption ? isPlateSelected : undefined}
+					onClick={() => onPick(laneOptionIndex)}
+					aria-pressed={isPlateSelected}
 					className={`flex flex-col gap-0.5 rounded-lg border-2 border-ember p-2 text-left shadow-[0_0_24px_-6px] shadow-ember/60 ${isPlateSelected ? 'bg-ember/18' : 'bg-panel'}`}
 				>
 					{plate}
 				</button>
 			) : (
-				<div className="flex flex-col gap-0.5 rounded-lg border border-line bg-panel p-2">{plate}</div>
+				<div
+					className={`flex flex-col gap-0.5 rounded-lg border bg-panel p-2 ${canPlay ? 'border-ember' : 'border-line'}`}
+				>
+					{plate}
+					{facingButtons}
+				</div>
 			)}
-			<Stack {...stackProps} side={viewer} ghost={preview} />
+			<Stack {...stackProps} side={viewer} ghost={dragPreview} />
 			<Banner species={view.players[viewer]?.banners[lane]} isMarked={ownMarked} />
 		</section>
 	)

@@ -31,19 +31,6 @@ type PromptBarProps = {
 	onSelectPlayCard: (uid: string) => void
 }
 
-const getHint = (pending: Pending, isPlayChoice: boolean, activePlayUid: string | null) => {
-	if (isPlayChoice) {
-		return activePlayUid
-			? 'Click a lane to play it there, or click the card again to put it back.'
-			: 'Drag a card onto a lane, or tap it and then a lane. To play it face-down, right-click it, press F or use its flip button.'
-	}
-	if (pending.prompt === 'winLane') return 'Click a lane to win it.'
-	if (pending.options.some((option) => option.kind === 'card' || option.kind === 'hiddenCard')) {
-		return 'Click a highlighted card.'
-	}
-	return null
-}
-
 export const PromptBar = ({
 	view,
 	pending,
@@ -86,9 +73,8 @@ export const PromptBar = ({
 			),
 		),
 	]
-	const chips = indexedOptions.filter(({ option }) => option.kind === 'resupply' || option.kind === 'lane')
+	const chips = indexedOptions.filter(({ option }) => option.kind === 'lane')
 	const canConfirm = selected.length >= pending.min && selected.length <= pending.max
-	const hint = getHint(pending, isPlayChoice, activePlayUid)
 	const marks = view.players[view.viewer]?.marks
 
 	return (
@@ -102,7 +88,6 @@ export const PromptBar = ({
 					</span>
 				)}
 			</div>
-			{hint && <p className="text-sm text-ash">{hint}</p>}
 
 			{(offBoardCards.length > 0 || offBoardPlays.length > 0) && (
 				<div className="flex flex-wrap gap-2">

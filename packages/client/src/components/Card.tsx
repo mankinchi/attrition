@@ -9,7 +9,11 @@ const SLOT_ICON: Record<SlotKind, { icon: string; label: string }> = {
 	stance: { icon: '⛨', label: 'Stance' },
 }
 
-const SLOT_KINDS: SlotKind[] = ['presence', 'surge', 'stance']
+const SLOT_CLASS: Record<SlotKind, string> = {
+	presence: 'border-l-[3px] border-line',
+	surge: 'bg-ember/10',
+	stance: 'border-t border-line bg-ink/60',
+}
 
 const tint = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`
 
@@ -50,6 +54,34 @@ const ValueBadge = ({ value, color, large }: { value: number | string; color: st
 	</span>
 )
 
+const Slot = ({
+	kind,
+	text,
+	color,
+	className,
+}: {
+	kind: SlotKind
+	text: string | null
+	color: string
+	className: string
+}) => (
+	<div
+		className={`flex gap-1 overflow-hidden px-1.5 py-1 ${SLOT_CLASS[kind]} ${className}`}
+		style={kind === 'presence' && text ? { borderColor: color, background: tint(color, 14) } : undefined}
+	>
+		{text ? (
+			<span className="shrink-0 text-ember" role="img" aria-label={SLOT_ICON[kind].label}>
+				{SLOT_ICON[kind].icon}
+			</span>
+		) : (
+			<span className="shrink-0 text-ash/40" aria-hidden>
+				{SLOT_ICON[kind].icon}
+			</span>
+		)}
+		<p className={`leading-snug ${text ? '' : 'text-ash/40'}`}>{text ?? '—'}</p>
+	</div>
+)
+
 type CardProps = {
 	defId: string
 	size?: 'md' | 'lg'
@@ -65,7 +97,7 @@ export const Card = ({ defId, size = 'md', selected, targetable, dimmed, childre
 	const { card, text } = getCardInfo(defId)
 	const color = SPECIES_COLOR[card.species]
 	const large = size === 'lg'
-	const slots = SLOT_KINDS.flatMap((kind) => (text[kind] ? [{ kind, text: text[kind] }] : []))
+	const textSize = large ? 'text-sm' : 'text-[10px]'
 
 	return (
 		<div
@@ -75,29 +107,20 @@ export const Card = ({ defId, size = 'md', selected, targetable, dimmed, childre
 			onClick={onClick}
 			onKeyDown={pressOnKey(onClick)}
 			onMouseEnter={() => onInspect?.(defId)}
-			className={`relative flex shrink-0 flex-col overflow-hidden rounded-lg border-2 bg-panel-raised text-left shadow-xl shadow-black/60 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${large ? 'w-72' : 'aspect-5/7 w-(--hand-card-w)'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
+			className={`relative flex shrink-0 flex-col overflow-hidden rounded-lg border-2 bg-panel-raised text-left shadow-xl shadow-black/60 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${large ? 'w-72' : 'w-(--hand-card-w)'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
 		>
-			<div className="flex items-center gap-1.5 px-1.5 py-1" style={{ background: tint(color, 22) }}>
+			<div className="flex shrink-0 items-center gap-1.5 px-1.5 py-1" style={{ background: tint(color, 22) }}>
 				<ValueBadge value={card.value} color={color} large={large} />
 				<span className={`truncate font-display font-semibold tracking-wide ${large ? 'text-xl' : 'text-[13px]'}`}>
 					{card.name}
 				</span>
 			</div>
-			<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-4/3' : 'aspect-16/10'}`} />
-			<div className={`flex min-h-0 flex-1 flex-col gap-1 overflow-hidden ${large ? 'p-3' : 'p-1.5'}`}>
-				{slots.map((slot) => (
-					<p key={slot.kind} className={`flex gap-1 leading-snug ${large ? 'text-sm' : 'text-[10px]'}`}>
-						<span className="shrink-0 text-ember" role="img" aria-label={SLOT_ICON[slot.kind].label}>
-							{SLOT_ICON[slot.kind].icon}
-						</span>
-						<span>{slot.text}</span>
-					</p>
-				))}
-				{text.restriction && (
-					<p className={`leading-snug text-ash italic ${large ? 'text-sm' : 'text-[10px]'}`}>{text.restriction}</p>
-				)}
-			</div>
+			<Slot kind="presence" text={text.presence} color={color} className={`shrink-0 ${textSize}`} />
+			<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-3/1'}`} />
+			<Slot kind="surge" text={text.surge} color={color} className={`flex-1 ${textSize}`} />
+			<Slot kind="stance" text={text.stance} color={color} className={`shrink-0 ${textSize}`} />
+			{text.restriction && <p className={`px-1.5 pb-1 leading-snug text-ash italic ${textSize}`}>{text.restriction}</p>}
 			{children}
 		</div>
 	)
@@ -107,9 +130,12 @@ type BoardCardProps = {
 	defId?: string
 	faceUp: boolean
 	value?: number
-	covered?: boolean
+	covered: boolean
+	wide?: boolean
 	targetable?: boolean
 	selected?: boolean
+	dimmed?: boolean
+	children?: ReactNode
 	onClick?: () => void
 	onInspect?: (defId: string) => void
 }
@@ -119,14 +145,17 @@ export const BoardCard = ({
 	faceUp,
 	value,
 	covered,
+	wide,
 	targetable,
 	selected,
+	dimmed,
+	children,
 	onClick,
 	onInspect,
 }: BoardCardProps) => {
 	const info = defId ? getCardInfo(defId) : null
 	const color = info && faceUp ? SPECIES_COLOR[info.card.species] : 'var(--color-ash)'
-	const slotKinds = info && faceUp ? SLOT_KINDS.filter((kind) => info.text[kind]) : []
+	const slotText = wide ? 'text-[11px]' : 'text-(length:--board-text)'
 
 	return (
 		<div
@@ -136,7 +165,7 @@ export const BoardCard = ({
 			onClick={onClick}
 			onKeyDown={pressOnKey(onClick)}
 			onMouseEnter={() => defId && onInspect?.(defId)}
-			className={`relative flex h-(--board-card-h) w-(--board-card-w) shrink-0 flex-col overflow-hidden rounded-md border bg-panel-raised shadow-lg shadow-black/70 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${onClick ? 'cursor-pointer' : ''} ${getRingClass(selected, targetable)}`}
+			className={`relative flex shrink-0 flex-col overflow-hidden border bg-panel-raised shadow-lg shadow-black/70 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${wide ? 'w-full' : 'w-(--board-card-w)'} ${covered ? 'rounded-t-md border-b-0' : 'rounded-md'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
 		>
 			<div
@@ -150,25 +179,23 @@ export const BoardCard = ({
 			</div>
 			{faceUp && info ? (
 				<>
-					<CardArt defId={info.card.id} color={color} className="min-h-0 w-full flex-1" />
-					{!covered && slotKinds.length > 0 && (
-						<div className="absolute right-1 bottom-1 flex gap-0.5">
-							{slotKinds.map((kind) => (
-								<span
-									key={kind}
-									className="flex size-4 items-center justify-center rounded-sm bg-ink/80 text-[10px] text-ember"
-									role="img"
-									aria-label={SLOT_ICON[kind].label}
-								>
-									{SLOT_ICON[kind].icon}
-								</span>
-							))}
-						</div>
+					{(!covered || info.text.presence) && (
+						<Slot kind="presence" text={info.text.presence} color={color} className={slotText} />
+					)}
+					{!covered && (
+						<>
+							<Slot kind="surge" text={info.text.surge} color={color} className={slotText} />
+							<Slot kind="stance" text={info.text.stance} color={color} className={slotText} />
+							{info.text.restriction && (
+								<p className={`px-1.5 pb-1 leading-snug text-ash italic ${slotText}`}>{info.text.restriction}</p>
+							)}
+						</>
 					)}
 				</>
 			) : (
-				<div className="min-h-0 flex-1 bg-face-down" />
+				!covered && <div className="h-16 bg-face-down" />
 			)}
+			{children}
 		</div>
 	)
 }

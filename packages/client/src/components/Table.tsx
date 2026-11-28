@@ -131,7 +131,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const isPlayChoice = Boolean(myPending?.options.some((option) => option.kind === 'play'))
 	const playUids = new Set(myPending?.options.flatMap((option) => (option.kind === 'play' ? [option.uid] : [])) ?? [])
 	const hand = view.players[view.viewer]?.hand ?? []
-	const heldUid = isPlayChoice ? (dragTarget?.uid ?? activeUid) : null
+	const resupplyIndex = myPending?.options.findIndex((option) => option.kind === 'resupply') ?? -1
 
 	const targets = useMemo(() => {
 		const map = new Map<string, number>()
@@ -158,11 +158,13 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		return { preview: 'blocked' }
 	}
 
-	const getPreviewForLane = (lane: number) => {
-		if (!heldUid) return null
-		if (dragTarget && dragTarget.lane !== lane) return null
-		return resolvePlay(heldUid, lane).preview
-	}
+	const getDragPreviewForLane = (lane: number) =>
+		dragTarget && dragTarget.lane === lane ? resolvePlay(dragTarget.uid, lane).preview : null
+
+	const getPlayChoicesForLane = (lane: number) =>
+		isPlayChoice && activeUid && !dragTarget
+			? { up: findPlayIndex(activeUid, lane, true), down: findPlayIndex(activeUid, lane, false) }
+			: null
 
 	const getLaneOptionIndex = (lane: number) => {
 		const index = myPending?.options.findIndex((option) => option.kind === 'lane' && option.lane === lane) ?? -1
@@ -225,11 +227,11 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	)
 
 	return (
-		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_21rem]">
-			<div className="flex min-h-0 flex-1 flex-col">
+		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_22rem]">
+			<div className="relative flex min-h-0 flex-1 flex-col">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} onLeave={connection.leaveRoom} />
 				<main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2 md:px-3">
-					<div className="my-auto grid grid-cols-3 gap-1.5 md:grid-cols-[repeat(3,minmax(0,17rem))] md:justify-center md:gap-4">
+					<div className="my-auto grid grid-cols-3 gap-1.5 md:grid-cols-[repeat(3,minmax(0,16rem))] md:justify-center md:gap-4">
 						{view.lanes.map((_lane, lane) => (
 							<Lane
 								key={lane}
@@ -240,8 +242,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								selected={selected}
 								laneOptionIndex={getLaneOptionIndex(lane)}
 								isWinPrompt={myPending?.prompt === 'winLane'}
-								preview={getPreviewForLane(lane)}
-								onPlay={() => heldUid && playIn(heldUid, lane)}
+								dragPreview={getDragPreviewForLane(lane)}
+								playChoices={getPlayChoicesForLane(lane)}
+								onPlay={(optionIndex) => submit([optionIndex])}
 								onPick={toggle}
 								onInspect={setInspected}
 								onOpenDetail={openDetail}
@@ -249,8 +252,21 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 						))}
 					</div>
 				</main>
-				<div className="px-2 lg:hidden">{promptBar}</div>
 				<PlayerBar snapshot={snapshot} view={view} side={view.viewer} />
+				{resupplyIndex !== -1 && (
+					<button
+						type="button"
+						onClick={() => submit([resupplyIndex])}
+						className="absolute bottom-12 left-3 rounded-lg border-2 border-ember bg-panel px-4 py-2 font-display text-xl leading-none font-extrabold tracking-wide text-ember shadow-xl shadow-black/60 hover:bg-ember/15"
+					>
+						Resupply
+					</button>
+				)}
+			</div>
+
+			<aside className="flex min-h-0 flex-col gap-2 border-line/60 bg-ink/60 p-2 max-lg:border-t lg:gap-3 lg:border-l lg:p-3">
+				{promptBar}
+				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
 				<Hand
 					cards={hand}
 					playUids={playUids}
@@ -270,19 +286,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 					}}
 					onInspect={setInspected}
 				/>
-			</div>
-
-			<aside className="hidden min-h-0 flex-col gap-3 border-l border-line/60 bg-ink/60 p-3 lg:flex">
-				{promptBar}
-				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
-				<section className="flex justify-center" aria-label="Card detail">
-					{inspected ? (
-						<Card defId={inspected} size="lg" />
-					) : (
-						<p className="py-16 text-center text-sm text-ash">Point at a card to read it here.</p>
-					)}
-				</section>
-				<EventLog snapshot={snapshot} view={view} connection={connection} />
+				<div className="hidden h-44 shrink-0 lg:flex">
+					<EventLog snapshot={snapshot} view={view} connection={connection} />
+				</div>
 			</aside>
 
 			{inspected && isSheetOpen && (
