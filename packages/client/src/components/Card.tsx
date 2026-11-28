@@ -45,7 +45,7 @@ const CardArt = ({ defId, color, className }: { defId: string; color: string; cl
 	)
 }
 
-const ValueBadge = ({ value, color, large }: { value: number | string; color: string; large?: boolean }) => (
+export const PowerBadge = ({ value, color, large }: { value: number | string; color: string; large?: boolean }) => (
 	<span
 		className={`flex shrink-0 items-center justify-center rounded-sm font-display leading-none font-extrabold text-ink tabular-nums ${large ? 'size-8 text-2xl' : 'size-5 text-sm'}`}
 		style={{ background: color, clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)' }}
@@ -129,7 +129,7 @@ export const Card = ({
 			style={{ borderColor: color }}
 		>
 			<div className="flex shrink-0 items-center gap-1.5 px-1.5 py-1" style={{ background: tint(color, 22) }}>
-				<ValueBadge value={card.value} color={color} large={large} />
+				<PowerBadge value={card.value} color={color} large={large} />
 				<span className={`truncate font-display font-semibold tracking-wide ${large ? 'text-xl' : 'text-[13px]'}`}>
 					{card.name}
 				</span>
@@ -184,7 +184,7 @@ export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected,
 				className="flex h-(--board-header-h) shrink-0 items-center gap-1 px-1"
 				style={{ background: faceUp ? tint(color, 30) : 'var(--color-panel)' }}
 			>
-				<ValueBadge value={value ?? info?.card.value ?? '?'} color={faceUp ? color : 'var(--color-ash)'} />
+				<PowerBadge value={value ?? info?.card.value ?? '?'} color={faceUp ? color : 'var(--color-ash)'} />
 				<span className="truncate font-display text-xs leading-none font-semibold tracking-wide">
 					{faceUp ? info?.card.name : info ? `(${info.card.name})` : ''}
 				</span>

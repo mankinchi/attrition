@@ -39,6 +39,28 @@ describe('formatLogEntry', () => {
 		).toBe('You drew 1 (Contract Labourer).')
 	})
 
+	it('returns the Surge text of a known card that surges', () => {
+		expect.hasAssertions()
+
+		expect(
+			formatLogEntry(
+				{ id: 1, kind: 'surge', player: 0, data: { uid: 'c3' } },
+				{ ...CONTEXT, known: new Map([['c3', 'IND-C1']]) },
+			),
+		).toBe('Contract Labourer surges: Draw 1.')
+	})
+
+	it('returns the battlefield a destroyed card was in', () => {
+		expect.hasAssertions()
+
+		expect(
+			formatLogEntry(
+				{ id: 1, kind: 'destroy', player: 1, data: { lane: 2, card: { uid: 'c4', defId: 'GOR-C2' } } },
+				CONTEXT,
+			),
+		).toBe('Clan Brute is destroyed in Open Ground and goes to the scrap.')
+	})
+
 	it('returns null for an event kind the log does not show', () => {
 		expect.hasAssertions()
 

@@ -1,15 +1,15 @@
-import { describeOption, type Pending, type View } from '../prompts.ts'
+import type { Pending, View } from '../prompts.ts'
 import { Card } from './Card.tsx'
 
 const PROMPT_TITLE: Record<Pending['prompt'], string> = {
 	draftSpecies: 'Draft a species',
 	chooseSubfactions: 'Choose a sub-faction for each species',
-	assignBanners: 'Assign your Banners to the lanes',
+	assignBanners: 'Assign your Banners to the battlefields',
 	mainAction: 'Your move',
-	winLane: 'Win a lane',
+	winLane: 'Win a battlefield',
 	cull: 'Discard down to 5 cards',
 	chooseTarget: 'Choose a target',
-	chooseLane: 'Choose a lane',
+	chooseLane: 'Choose a battlefield',
 	chooseDiscard: 'Choose cards to discard',
 	chooseFromScrap: 'Choose a card from your scrap',
 	chooseFromDeck: 'Play a card from your deck',
@@ -22,10 +22,8 @@ const PROMPT_TITLE: Record<Pending['prompt'], string> = {
 type PromptBarProps = {
 	view: View
 	pending: Pending
-	laneNames: string[]
 	selected: number[]
 	activePlayUid: string | null
-	waitingFor: string
 	onToggle: (index: number) => void
 	onSubmit: (picks: number[]) => void
 	onSelectPlayCard: (uid: string) => void
@@ -34,21 +32,13 @@ type PromptBarProps = {
 export const PromptBar = ({
 	view,
 	pending,
-	laneNames,
 	selected,
 	activePlayUid,
-	waitingFor,
 	onToggle,
 	onSubmit,
 	onSelectPlayCard,
 }: PromptBarProps) => {
-	if (!pending.forViewer) {
-		return (
-			<div className="rounded-md border border-line bg-panel px-4 py-3 text-ash" aria-live="polite">
-				Waiting for {waitingFor}…
-			</div>
-		)
-	}
+	if (!pending.forViewer || pending.prompt === 'mainAction' || pending.prompt === 'winLane') return null
 
 	const isPlayChoice = pending.options.some((option) => option.kind === 'play')
 	const isSingle = pending.min === 1 && pending.max === 1
@@ -73,14 +63,15 @@ export const PromptBar = ({
 			),
 		),
 	]
-	const chips = indexedOptions.filter(({ option }) => option.kind === 'lane')
 	const canConfirm = selected.length >= pending.min && selected.length <= pending.max
-	const marks = view.players[view.viewer]?.marks
 
 	return (
-		<section className="flex flex-col gap-2 rounded-md border border-ember/60 bg-panel px-4 py-3" aria-live="polite">
-			<div className="flex flex-wrap items-baseline justify-between gap-2">
-				<h2 className="font-display text-base text-ember">{PROMPT_TITLE[pending.prompt]}</h2>
+		<section
+			className="flex flex-col gap-2 rounded-lg border-2 border-ember/70 bg-panel/95 px-4 py-3 shadow-xl shadow-black/70"
+			aria-live="polite"
+		>
+			<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+				<h2 className="font-display text-lg font-semibold tracking-wide text-ember">{PROMPT_TITLE[pending.prompt]}</h2>
 				{!isSingle && !isPlayChoice && (
 					<span className="text-xs text-ash">
 						Pick {pending.min === pending.max ? pending.min : `${pending.min}–${pending.max}`}
@@ -108,7 +99,6 @@ export const PromptBar = ({
 						<Card
 							key={uid}
 							defId={defId}
-
 							targetable
 							selected={uid === activePlayUid}
 							onClick={() => onSelectPlayCard(uid)}
@@ -117,41 +107,29 @@ export const PromptBar = ({
 				</div>
 			)}
 
-			<div className="flex flex-wrap gap-2">
-				{chips.map(({ option, index }) => (
-					<button
-						key={index}
-						type="button"
-						onClick={() => onToggle(index)}
-						className={`rounded-md border px-3 py-1.5 text-sm transition ${
-							selected.includes(index) ? 'border-ember bg-ember/15 text-bone' : 'border-line hover:border-ember'
-						}`}
-					>
-						{option.kind === 'lane' && pending.prompt === 'winLane'
-							? `${marks?.[option.lane] ? 'Breach' : 'Claim'} ${laneNames[option.lane]}`
-							: describeOption(option, laneNames)}
-					</button>
-				))}
-				{pending.min === 0 && isPlayChoice && (
-					<button
-						type="button"
-						onClick={() => onSubmit([])}
-						className="rounded-md border border-line px-3 py-1.5 text-sm text-ash hover:border-ash"
-					>
-						Skip
-					</button>
-				)}
-				{!isSingle && !isPlayChoice && (
-					<button
-						type="button"
-						disabled={!canConfirm}
-						onClick={() => onSubmit(selected)}
-						className="rounded-md bg-ember px-4 py-1.5 text-sm font-semibold text-ink disabled:opacity-40"
-					>
-						{selected.length === 0 && pending.min === 0 ? 'Skip' : 'Confirm'}
-					</button>
-				)}
-			</div>
+			{((pending.min === 0 && isPlayChoice) || (!isSingle && !isPlayChoice)) && (
+				<div className="flex flex-wrap gap-2">
+					{pending.min === 0 && isPlayChoice && (
+						<button
+							type="button"
+							onClick={() => onSubmit([])}
+							className="rounded-md border border-line px-3 py-1.5 text-sm text-ash hover:border-ash"
+						>
+							Skip
+						</button>
+					)}
+					{!isSingle && !isPlayChoice && (
+						<button
+							type="button"
+							disabled={!canConfirm}
+							onClick={() => onSubmit(selected)}
+							className="rounded-md bg-ember px-4 py-1.5 text-sm font-semibold text-ink disabled:opacity-40"
+						>
+							{selected.length === 0 && pending.min === 0 ? 'Skip' : 'Confirm'}
+						</button>
+					)}
+				</div>
+			)}
 		</section>
 	)
 }

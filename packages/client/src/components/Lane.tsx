@@ -1,14 +1,13 @@
 import type { PlayerId, SpeciesId } from '@attrition/engine'
 import { getBattlefieldInfo, getSpeciesName, SPECIES_COLOR } from '../cards.ts'
 import type { View } from '../prompts.ts'
-import { BoardCard } from './Card.tsx'
+import { BoardCard, PowerBadge } from './Card.tsx'
 
 export type PlayPreview = 'up' | 'down' | 'blocked'
 
 type LaneProps = {
 	view: View
 	lane: number
-	laneName: string
 	targets: Map<string, number>
 	selected: number[]
 	laneOptionIndex: number | undefined
@@ -98,7 +97,6 @@ const Score = ({ total, label, className }: { total: number; label: string; clas
 export const Lane = ({
 	view,
 	lane,
-	laneName,
 	targets,
 	selected,
 	laneOptionIndex,
@@ -143,20 +141,21 @@ export const Lane = ({
 
 	const plate = (
 		<>
-			<div className="flex flex-wrap items-baseline justify-between gap-x-2">
-				<span className="font-display text-sm leading-tight font-semibold tracking-wide md:text-lg">
-					{battlefield.name}
-				</span>
-				<span className="text-[10px] text-ash md:text-xs">needs {laneView.threshold}</span>
-			</div>
+			<span className="font-display text-sm leading-tight font-semibold tracking-wide md:text-lg">
+				{battlefield.name}
+			</span>
 			<p className="text-[10px] leading-snug text-ash md:text-xs">{battlefield.rule}</p>
-			<div className="mt-1 flex items-end justify-around">
+			<div className="mt-1 flex items-center justify-around">
 				<Score total={theirTotal} label="them" className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'} />
+				<span className="flex flex-col items-center gap-0.5" title={`Win with ${laneView.threshold} or more`}>
+					<PowerBadge value={laneView.threshold} color="var(--color-ember)" large />
+					<span className="text-[10px] text-ash">to win</span>
+				</span>
 				<Score total={ownTotal} label="you" className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'} />
 			</div>
 			{isLaneOption && (
 				<span className="mt-1 self-center rounded-sm bg-ember px-3 py-0.5 font-display text-sm font-extrabold tracking-wider text-ink">
-					{plateAction} {laneName}
+					{plateAction}
 				</span>
 			)}
 		</>
@@ -166,7 +165,7 @@ export const Lane = ({
 		<section
 			data-lane={lane}
 			className={`row-span-3 grid min-w-0 grid-rows-subgrid gap-2 rounded-xl border p-2 transition-colors ${canPlay ? 'border-ember/80 bg-ember/5' : 'border-line/60 bg-panel/40'}`}
-			aria-label={`${laneName} lane, ${battlefield.name}`}
+			aria-label={battlefield.name}
 		>
 			<div className="flex flex-col justify-end gap-2">
 				<Banner

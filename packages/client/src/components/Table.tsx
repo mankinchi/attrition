@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { getBattlefieldInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } from '../cards.ts'
 import type { ConnectionApi } from '../connection.ts'
 import { formatLogEntry } from '../events.ts'
-import { getLaneNames, type OptionView, type View } from '../prompts.ts'
+import type { OptionView, View } from '../prompts.ts'
 import { CardBack } from './Card.tsx'
 import { CardDetail } from './CardDetail.tsx'
 import { Hand } from './Hand.tsx'
@@ -122,7 +122,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [detailDefId, setDetailDefId] = useState<string | null>(null)
 	const [isHandOpen, setHandOpen] = useState(false)
 	const pending = view.pending
-	const laneNames = getLaneNames(view)
 
 	useEffect(() => {
 		setSelected([])
@@ -236,10 +235,8 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		<PromptBar
 			view={view}
 			pending={pending}
-			laneNames={laneNames}
 			selected={selected}
 			activePlayUid={isPlayChoice ? activeUid : null}
-			waitingFor={opponentName}
 			onToggle={toggle}
 			onSubmit={submit}
 			onSelectPlayCard={(uid) => setActiveUid((current) => (current === uid ? null : uid))}
@@ -248,8 +245,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 
 	return (
 		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem]">
-			<div className="flex min-h-0 flex-1 flex-col">
+			<div className="relative flex min-h-0 flex-1 flex-col">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} onLeave={connection.leaveRoom} />
+				{promptBar && !isHandOpen && <div className="absolute top-12 left-1/2 z-30 -translate-x-1/2">{promptBar}</div>}
 				<main className="min-h-0 flex-1 overflow-y-auto px-2 md:px-3">
 					<div className="grid min-h-full grid-cols-3 grid-rows-[1fr_auto_1fr] gap-x-1.5 gap-y-2 py-2 md:grid-cols-[repeat(3,minmax(0,16rem))] md:justify-center md:gap-x-4">
 						{view.lanes.map((_lane, lane) => (
@@ -257,7 +255,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								key={lane}
 								view={view}
 								lane={lane}
-								laneName={laneNames[lane] ?? ''}
 								targets={targets}
 								selected={selected}
 								laneOptionIndex={getLaneOptionIndex(lane)}
@@ -271,7 +268,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 						))}
 					</div>
 				</main>
-				<div className="px-2 lg:hidden">{promptBar}</div>
 				<PlayerBar
 					snapshot={snapshot}
 					view={view}
@@ -292,7 +288,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 			</div>
 
 			<aside className="hidden min-h-0 flex-col gap-3 border-l border-line/60 bg-ink/60 p-3 lg:flex">
-				{promptBar}
 				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
 				<EventLog snapshot={snapshot} view={view} connection={connection} />
 				<Hand

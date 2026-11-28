@@ -3,7 +3,7 @@ import type { Snapshot } from '@attrition/server/protocol'
 import { useState } from 'react'
 import { getBattlefieldInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } from '../cards.ts'
 import type { ConnectionApi } from '../connection.ts'
-import { getLaneNames, type OptionView, type View } from '../prompts.ts'
+import type { OptionView, View } from '../prompts.ts'
 import { SPECIES_INFO } from '../species-info.ts'
 import { Card } from './Card.tsx'
 
@@ -115,15 +115,7 @@ const SubfactionPicker = ({ view, onConfirm }: { view: View; onConfirm: (picks: 
 	)
 }
 
-const BannerPicker = ({
-	view,
-	laneNames,
-	onConfirm,
-}: {
-	view: View
-	laneNames: string[]
-	onConfirm: (order: SpeciesId[]) => void
-}) => {
+const BannerPicker = ({ view, onConfirm }: { view: View; onConfirm: (order: SpeciesId[]) => void }) => {
 	const player = view.players[view.viewer]
 	const [order, setOrder] = useState<SpeciesId[]>(player?.species ?? [])
 	const assignSpeciesToLane = (lane: number, species: SpeciesId) =>
@@ -144,7 +136,6 @@ const BannerPicker = ({
 					const species = order[index]
 					return (
 						<label key={lane.battlefield} className="flex flex-col gap-1 rounded-md border border-line bg-ink/50 p-3">
-							<span className="text-xs text-ash">{laneNames[index]}</span>
 							<span className="font-display">{battlefield.name}</span>
 							<span className="text-xs text-ash">{battlefield.rule}</span>
 							<select
@@ -180,7 +171,6 @@ export const Setup = ({
 	view: View
 	connection: ConnectionApi
 }) => {
-	const laneNames = getLaneNames(view)
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
 	const [inspected, setInspected] = useState<SpeciesId>(view.players[view.viewer]?.species[0] ?? 'indentured')
 	const getOwnerOfSpecies = (species: SpeciesId) => view.players.findIndex((player) => player.species.includes(species))
@@ -227,7 +217,6 @@ export const Setup = ({
 			{myPrompt === 'assignBanners' && (
 				<BannerPicker
 					view={view}
-					laneNames={laneNames}
 					onConfirm={(order) =>
 						submitMatching(
 							(option) => option.kind === 'banners' && option.order.every((species, index) => species === order[index]),
@@ -274,11 +263,10 @@ export const Setup = ({
 
 			{view.lanes.length > 0 && myPrompt !== 'assignBanners' && (
 				<section className="grid gap-3 md:grid-cols-3" aria-label="Battlefields">
-					{view.lanes.map((lane, index) => {
+					{view.lanes.map((lane) => {
 						const battlefield = getBattlefieldInfo(lane.battlefield ?? '')
 						return (
 							<div key={lane.battlefield} className="rounded-lg border border-line bg-panel p-3">
-								<span className="text-xs text-ash">{laneNames[index]}</span>
 								<h2 className="font-display">{battlefield.name}</h2>
 								<p className="text-sm text-ash">{battlefield.rule}</p>
 							</div>
