@@ -248,7 +248,11 @@ describe('createRoomManager', () => {
 			for (let step = 0; step < 40; step++) {
 				await vi.advanceTimersByTimeAsync(BOT_DELAY_MS)
 				const latest = updates.at(-1)?.snapshot
-				if (latest?.view?.pending?.forViewer) rooms.makeMove(host.code, host.token, [0], latest.promptId)
+				const pending = latest?.view?.pending
+				if (latest && pending?.forViewer) {
+					const picks = Array.from({ length: Math.max(1, pending.min) }, (_, index) => index)
+					rooms.makeMove(host.code, host.token, picks, latest.promptId)
+				}
 			}
 			const log = logs.at(-1)
 			const replayed = (log?.moves ?? []).reduce(
