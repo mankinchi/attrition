@@ -60,7 +60,7 @@ export const askQuestion = (state: GameState, item: WorkItem | null, question: Q
 		min: Math.min(question.min, question.options.length),
 		max: Math.min(question.max, question.options.length),
 	}
-	const auto = getAutoAnswer(clamped)
+	const auto = state.alwaysAsk[clamped.player] && clamped.options.length > 0 ? null : getAutoAnswer(clamped)
 	if (auto) return auto
 	state.pending = {
 		...clamped,

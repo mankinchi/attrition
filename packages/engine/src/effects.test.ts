@@ -12,6 +12,29 @@ import {
 } from './testing.ts'
 
 describe('applyAction', () => {
+	describe('forced choices', () => {
+		it('picks the only target itself when the player does not always ask', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			addToField(state, 1, 0, 'GOR-C2')
+			const whisper = addToHand(state, 0, 'MUR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(whisper, 1)).pending?.prompt).toBe('mainAction')
+		})
+
+		it('asks for the only target when the player always asks', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
+			state.alwaysAsk = [true, false]
+			addToField(state, 1, 0, 'GOR-C2')
+			const whisper = addToHand(state, 0, 'MUR-C2')
+			beginTurn(state, 0)
+
+			expect(choose(state, isPlayOf(whisper, 1)).pending?.prompt).toBe('chooseTarget')
+		})
+	})
+
 	describe('reach', () => {
 		it('leaves a covered card alone when an effect reaches only uncovered cards', () => {
 			expect.hasAssertions()

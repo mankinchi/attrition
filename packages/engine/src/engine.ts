@@ -367,9 +367,9 @@ export const continueGame = (state: GameState) => {
 	}
 }
 
-type GameConfig = { seed: number; loadout?: Loadout }
+type GameConfig = { seed: number; loadout?: Loadout; alwaysAsk?: [boolean, boolean] }
 
-export const createGame = ({ seed, loadout }: GameConfig) => {
+export const createGame = ({ seed, loadout, alwaysAsk = [false, false] }: GameConfig) => {
 	const state: GameState = {
 		rng: seedRng(seed),
 		phase: 'draft',
@@ -385,6 +385,7 @@ export const createGame = ({ seed, loadout }: GameConfig) => {
 		queue: [],
 		pending: null,
 		resolutions: 0,
+		alwaysAsk,
 		winner: null,
 		events: [],
 	}

@@ -225,7 +225,7 @@ describe('createRoomManager', () => {
 			const log = logs.at(-1)
 			const replayed = (log?.moves ?? []).reduce(
 				(state, move) => applyAction(state, move),
-				createGame({ seed: log?.seed ?? 0 }),
+				createGame({ seed: log?.seed ?? 0, alwaysAsk: log?.alwaysAsk }),
 			)
 
 			expect(getView(replayed, 0)).toStrictEqual(updates.filter((update) => update.seat === 0).at(-1)?.snapshot.view)
@@ -253,7 +253,7 @@ describe('createRoomManager', () => {
 			const log = logs.at(-1)
 			const replayed = (log?.moves ?? []).reduce(
 				(state, move) => applyAction(state, move),
-				createGame({ seed: log?.seed ?? 0 }),
+				createGame({ seed: log?.seed ?? 0, alwaysAsk: log?.alwaysAsk }),
 			)
 
 			expect(getView(replayed, 0)).toStrictEqual(updates.at(-1)?.snapshot.view)

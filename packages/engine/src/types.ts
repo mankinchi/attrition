@@ -251,6 +251,7 @@ export type GameState = {
 	queue: QueuedTrigger[]
 	pending: Choice | null
 	resolutions: number
+	alwaysAsk: [boolean, boolean]
 	winner: PlayerId | 'draw' | null
 	events: GameEvent[]
 }

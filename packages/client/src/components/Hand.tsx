@@ -12,14 +12,10 @@ type HandProps = {
 	playUids: Set<string>
 	targets: Map<string, number>
 	selected: number[]
-	activeUid: string | null
-	flippedUids: Set<string>
-	onSelect: (uid: string) => void
-	onFlip: (uid: string) => void
 	onPick: (optionIndex: number) => void
 	onOpenDetail: (defId: string) => void
-	onDrag?: (uid: string, lane: number | null) => void
-	onDrop?: (uid: string, lane: number | null) => void
+	onDrag: (uid: string, lane: number | null) => void
+	onDrop: (uid: string, lane: number | null) => void
 }
 
 type Point = { x: number; y: number }
@@ -47,10 +43,6 @@ export const Hand = ({
 	playUids,
 	targets,
 	selected,
-	activeUid,
-	flippedUids,
-	onSelect,
-	onFlip,
 	onPick,
 	onOpenDetail,
 	onDrag,
@@ -74,18 +66,12 @@ export const Hand = ({
 					const defId = card.defId
 					const playable = playUids.has(card.uid)
 					const optionIndex = targets.get(card.uid)
-					const flipped = flippedUids.has(card.uid)
-					const isRaised = card.uid === activeUid || card.uid === hoveredUid || dragging?.uid === card.uid
-					const canDrag = isFan && playable
-					const press = () => {
-						if (playable) onSelect(card.uid)
-						else if (optionIndex !== undefined) onPick(optionIndex)
-						else onOpenDetail(defId)
-					}
+					const isRaised = card.uid === hoveredUid || dragging?.uid === card.uid
+					const press = () => (optionIndex === undefined ? onOpenDetail(defId) : onPick(optionIndex))
 					return (
 						<motion.div
 							key={card.uid}
-							className={`relative shrink-0 ${canDrag ? 'touch-none' : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
+							className={`relative shrink-0 ${playable ? 'touch-none' : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
 							style={{ zIndex: isRaised ? 40 : index }}
 							animate={
 								isFan
@@ -94,70 +80,36 @@ export const Hand = ({
 											y: isRaised ? -150 : getFanTransform(index, cards.length).y,
 											scale: isRaised ? 1.08 : 1,
 										}
-									: { y: card.uid === activeUid ? -6 : 0 }
+									: { y: 0 }
 							}
 							transition={{ type: 'spring', stiffness: 420, damping: 32 }}
 							onHoverStart={() => setHoveredUid(card.uid)}
 							onHoverEnd={() => setHoveredUid((current) => (current === card.uid ? null : current))}
-							onPanStart={(_event, info) => canDrag && setDragging({ uid: card.uid, defId, point: info.point })}
+							onPanStart={(_event, info) => playable && setDragging({ uid: card.uid, defId, point: info.point })}
 							onPan={(_event, info) => {
-								if (!canDrag) return
+								if (!playable) return
 								setDragging({ uid: card.uid, defId, point: info.point })
-								onDrag?.(card.uid, findLaneAt(info.point))
+								onDrag(card.uid, findLaneAt(info.point))
 							}}
 							onPanEnd={(_event, info) => {
-								if (!canDrag) return
-								setDragging(null)
-								onDrop?.(card.uid, findLaneAt(info.point))
-							}}
-							onTap={(event) => {
-								if (event.target instanceof Element && event.target.closest('button')) return
-								press()
-							}}
-							onContextMenu={(event) => {
 								if (!playable) return
-								event.preventDefault()
-								onFlip(card.uid)
+								setDragging(null)
+								onDrop(card.uid, findLaneAt(info.point))
 							}}
+							onTap={press}
 							tabIndex={0}
 							onKeyDown={(event) => {
-								if (event.target !== event.currentTarget) return
-								if (event.key === ' ') {
-									event.preventDefault()
-									press()
-								}
-								const hasModifier = event.ctrlKey || event.metaKey || event.altKey
-								if (playable && !hasModifier && event.key.toLowerCase() === 'f') onFlip(card.uid)
+								if (event.key !== ' ') return
+								event.preventDefault()
+								press()
 							}}
 						>
 							<Card
 								defId={defId}
-								selected={card.uid === activeUid || (optionIndex !== undefined && selected.includes(optionIndex))}
-								targetable={(playable && !activeUid) || optionIndex !== undefined}
+								selected={optionIndex !== undefined && selected.includes(optionIndex)}
+								targetable={playable || optionIndex !== undefined}
 								dimmed={playUids.size > 0 && !playable}
-								isFaceDown={flipped}
-							>
-								<div className="absolute top-9 right-1 flex gap-1">
-									{playable && (
-										<button
-											type="button"
-											onClick={() => onFlip(card.uid)}
-											aria-pressed={flipped}
-											className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${flipped ? 'border-bone bg-bone text-ink' : 'border-line bg-ink/90 text-ash hover:border-ember hover:text-bone'}`}
-										>
-											{flipped ? 'Face-down ✓' : 'Face-down'}
-										</button>
-									)}
-									<button
-										type="button"
-										onClick={() => onOpenDetail(defId)}
-										aria-label="Open full card"
-										className="rounded-sm border border-line bg-ink/90 px-1.5 py-0.5 text-[10px] font-semibold text-ash hover:border-ember hover:text-bone"
-									>
-										⤢
-									</button>
-								</div>
-							</Card>
+							/>
 						</motion.div>
 					)
 				})}
@@ -168,7 +120,7 @@ export const Hand = ({
 						className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-6 rotate-2 opacity-95"
 						style={{ left: toClientPoint(dragging.point).x, top: toClientPoint(dragging.point).y }}
 					>
-						<Card defId={dragging.defId} isFaceDown={flippedUids.has(dragging.uid)} />
+						<Card defId={dragging.defId} />
 					</div>,
 					document.body,
 				)}

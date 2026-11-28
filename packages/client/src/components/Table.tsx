@@ -124,10 +124,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [selected, setSelected] = useState<number[]>([])
 	const [activeUid, setActiveUid] = useState<string | null>(null)
 	const [dragTarget, setDragTarget] = useState<{ uid: string; lane: number | null } | null>(null)
-	const [flippedUids, setFlippedUids] = useState<Set<string>>(new Set())
 	const [detailDefId, setDetailDefId] = useState<string | null>(null)
 	const [isHandOpen, setHandOpen] = useState(false)
-	const [facingLane, setFacingLane] = useState<number | null>(null)
+	const [playIntent, setPlayIntent] = useState<{ uid: string; lane: number } | null>(null)
 	const [scoreView, setScoreView] = useState<{ lane: number; side: PlayerId } | null>(null)
 	const findLatestLook = () =>
 		connection.log.findLast((entry) => entry.kind === 'look' && entry.player === view.viewer && entry.secret?.cards)
@@ -139,8 +138,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		setSelected([])
 		setActiveUid(null)
 		setDragTarget(null)
-		setFlippedUids(new Set())
-		setFacingLane(null)
+		setPlayIntent(null)
 	}, [snapshot.promptId])
 
 	const handUids = new Set((view.players[view.viewer]?.hand ?? []).map((card) => card.uid))
@@ -174,23 +172,19 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		return index === -1 ? undefined : index
 	}
 
-	const resolvePlay = (uid: string, lane: number): { preview: PlayPreview; index?: number } => {
-		const up = flippedUids.has(uid) ? undefined : findPlayIndex(uid, lane, true)
-		if (up !== undefined) return { preview: 'up', index: up }
+	const getPlayChoices = (uid: string, lane: number) => {
+		const up = findPlayIndex(uid, lane, true)
 		const down = findPlayIndex(uid, lane, false)
-		if (down !== undefined) return { preview: 'down', index: down }
-		return { preview: 'blocked' }
-	}
-
-	const getDragPreviewForLane = (lane: number) =>
-		dragTarget && dragTarget.lane === lane ? resolvePlay(dragTarget.uid, lane).preview : null
-
-	const getPlayChoicesForLane = (lane: number) => {
-		if (!isPlayChoice || !activeUid || dragTarget) return null
-		const up = flippedUids.has(activeUid) ? undefined : findPlayIndex(activeUid, lane, true)
-		const down = findPlayIndex(activeUid, lane, false)
 		return up === undefined && down === undefined ? null : { up, down }
 	}
+
+	const getDragPreviewForLane = (lane: number): PlayPreview | null => {
+		if (!dragTarget || dragTarget.lane !== lane) return null
+		return getPlayChoices(dragTarget.uid, lane) ? 'up' : 'blocked'
+	}
+
+	const getPlayChoicesForLane = (lane: number) =>
+		isPlayChoice && activeUid && !dragTarget ? getPlayChoices(activeUid, lane) : null
 
 	const getLaneOptionIndex = (lane: number) => {
 		const index = myPending?.options.findIndex((option) => option.kind === 'lane' && option.lane === lane) ?? -1
@@ -203,10 +197,8 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		setActiveUid(null)
 	}
 
-	const playIn = (uid: string, lane: number | null) => {
-		if (lane === null) return
-		const { index } = resolvePlay(uid, lane)
-		if (index !== undefined) submit([index])
+	const choosePlayIn = (uid: string, lane: number | null) => {
+		if (lane !== null && getPlayChoices(uid, lane)) setPlayIntent({ uid, lane })
 	}
 
 	const toggle = (index: number) => {
@@ -224,24 +216,21 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		)
 	}
 
-	const flip = (uid: string) =>
-		setFlippedUids((current) => {
-			const next = new Set(current)
-			if (!next.delete(uid)) next.add(uid)
-			return next
-		})
-
 	const winner = view.winner
 	const handProps = {
 		cards: hand,
 		playUids,
 		targets,
 		selected,
-		activeUid,
-		flippedUids,
-		onFlip: flip,
 		onPick: toggle,
 		onOpenDetail: setDetailDefId,
+		onDrag: (uid: string, lane: number | null) =>
+			setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane })),
+		onDrop: (uid: string, lane: number | null) => {
+			setDragTarget(null)
+			setHandOpen(false)
+			choosePlayIn(uid, lane)
+		},
 	}
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
 	const promptBar = pending && winner === null && (
@@ -278,7 +267,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								isWinPrompt={myPending?.prompt === 'winLane'}
 								dragPreview={getDragPreviewForLane(lane)}
 								canChoosePlay={getPlayChoicesForLane(lane) !== null}
-								onChoosePlay={() => setFacingLane(lane)}
+								onChoosePlay={() => activeUid && setPlayIntent({ uid: activeUid, lane })}
 								onShowScore={(side) => setScoreView({ lane, side })}
 								onPick={toggle}
 								onOpenDetail={setDetailDefId}
@@ -308,18 +297,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 			<aside className="hidden min-h-0 flex-col gap-3 border-l border-line/60 bg-ink/60 p-3 lg:flex">
 				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
 				<EventLog snapshot={snapshot} view={view} connection={connection} />
-				<Hand
-					{...handProps}
-					layout="fan"
-					onSelect={(uid) => setActiveUid((current) => (current === uid ? null : uid))}
-					onDrag={(uid, lane) =>
-						setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane }))
-					}
-					onDrop={(uid, lane) => {
-						setDragTarget(null)
-						playIn(uid, lane)
-					}}
-				/>
+				<Hand {...handProps} layout="fan" />
 			</aside>
 
 			{winner === null && (
@@ -339,27 +317,20 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 							Close
 						</button>
 					</div>
-					<Hand
-						{...handProps}
-						layout="row"
-						onSelect={(uid) => {
-							setActiveUid((current) => (current === uid ? null : uid))
-							setHandOpen(false)
-						}}
-					/>
+					<Hand {...handProps} layout="row" />
 				</div>
 			)}
 
 			{detailDefId && <CardDetail defId={detailDefId} onClose={() => setDetailDefId(null)} />}
 
-			{facingLane !== null && activeUid && getPlayChoicesForLane(facingLane) && (
+			{playIntent && getPlayChoices(playIntent.uid, playIntent.lane) && (
 				<Modal
-					title={`Play ${getCardInfo(hand.find((card) => card.uid === activeUid)?.defId ?? '').card.name} in ${getBattlefieldInfo(view.lanes[facingLane]?.battlefield ?? '').name}`}
-					onClose={() => setFacingLane(null)}
+					title={`Play ${getCardInfo(connection.knownCards.get(playIntent.uid) ?? '').card.name} in ${getBattlefieldInfo(view.lanes[playIntent.lane]?.battlefield ?? '').name}`}
+					onClose={() => setPlayIntent(null)}
 				>
 					<div className="grid grid-cols-2 gap-2">
 						{(['up', 'down'] as const).map((facing) => {
-							const optionIndex = getPlayChoicesForLane(facingLane)?.[facing]
+							const optionIndex = getPlayChoices(playIntent.uid, playIntent.lane)?.[facing]
 							return (
 								<button
 									key={facing}

@@ -26,7 +26,7 @@ type StackProps = Pick<LaneProps, 'view' | 'lane' | 'targets' | 'selected' | 'on
 }
 
 const PREVIEW_LABEL: Record<PlayPreview, string> = {
-	up: 'Face-up',
+	up: 'Drop here',
 	down: 'Face-down',
 	blocked: 'Can’t play here',
 }

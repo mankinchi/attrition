@@ -39,6 +39,7 @@ export type GameLog = {
 	startedAt: string
 	seed: number
 	seats: { name: string; bot: BotName | null }[]
+	alwaysAsk: [boolean, boolean]
 	moves: Action[]
 	winner: PlayerId | 'draw' | null
 }
@@ -148,8 +149,11 @@ export const createRoomManager = ({
 			seats: room.seats.map((entry) => ({ name: entry?.name ?? '', bot: entry?.bot ?? null })),
 			moves: [],
 			winner: null,
+			alwaysAsk: [false, false],
 		}
-		record(room, createGame({ seed }), null)
+		const alwaysAsk = room.seats.map((entry) => !entry?.bot) as [boolean, boolean]
+		room.gameLog.alwaysAsk = alwaysAsk
+		record(room, createGame({ seed, alwaysAsk }), null)
 		scheduleBots(room)
 	}
 
