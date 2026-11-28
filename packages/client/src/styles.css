@@ -34,14 +34,7 @@
 
 @utility hand-fan {
 	& > * + * {
-		margin-left: min(0rem, calc((100cqw - var(--hand-card-w) * var(--hand-count)) / var(--hand-gaps)));
-	}
-
-	@variant lg {
-		& > * + * {
-			margin-left: 0;
-			margin-top: min(0rem, calc((100cqh - var(--hand-card-h) * var(--hand-count)) / var(--hand-gaps)));
-		}
+		margin-left: min(-1.5rem, calc((100cqw - var(--hand-card-w) * var(--hand-count)) / var(--hand-gaps)));
 	}
 }
 
@@ -50,15 +43,14 @@
 	--board-card-w: 12rem;
 	--board-header-h: 1.5rem;
 	--board-text: 11px;
-	--hand-card-w: 13rem;
-	--hand-card-h: calc(var(--hand-card-w) * 1.4);
+	--hand-card-w: 11rem;
 	--hand-text: 11px;
 }
 
 :root {
 	@variant max-lg {
-		--hand-card-w: 7.5rem;
-		--hand-text: 8px;
+		--hand-card-w: 9.5rem;
+		--hand-text: 9px;
 	}
 
 	@variant max-md {

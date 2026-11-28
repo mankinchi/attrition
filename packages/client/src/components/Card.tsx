@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useState } from 'react'
-import { getCardInfo, SPECIES_COLOR } from '../cards.ts'
+import { getCardInfo, SPECIES_COLOR, splitKeywords } from '../cards.ts'
 
 type SlotKind = 'presence' | 'surge' | 'stance'
 
@@ -77,7 +77,19 @@ const Slot = ({
 		>
 			{SLOT_ICON[kind].icon}
 		</span>
-		<p className={`leading-snug ${text ? '' : 'text-ash/40'}`}>{text ?? '—'}</p>
+		<p className={`leading-snug ${text ? '' : 'text-ash/40'}`}>
+			{text
+				? splitKeywords(text).map((part, index) =>
+						index % 2 === 1 ? (
+							<strong key={index} className="font-semibold text-bone">
+								{part}
+							</strong>
+						) : (
+							part
+						),
+					)
+				: '—'}
+		</p>
 	</div>
 )
 
@@ -124,8 +136,8 @@ export const Card = ({
 				</span>
 			</div>
 			<div className="relative flex min-h-0 flex-1 flex-col">
+				<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-2/1'}`} />
 				<Slot kind="presence" text={text.presence} color={color} className={`shrink-0 ${textSize}`} />
-				<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-3/1'}`} />
 				<Slot kind="surge" text={text.surge} color={color} className={`min-h-0 flex-1 ${textSize}`} />
 				<Slot kind="stance" text={text.stance} color={color} className={`shrink-0 ${textSize}`} />
 				{text.restriction && (
@@ -178,12 +190,14 @@ export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected,
 			</div>
 			{faceUp && info ? (
 				<>
+					{!covered && (
+						<CardArt defId={info.card.id} color={color} className="aspect-3/1 w-full shrink-0 max-md:hidden" />
+					)}
 					{(!covered || info.text.presence) && (
 						<Slot kind="presence" text={info.text.presence} color={color} className={slotText} />
 					)}
 					{!covered && (
 						<>
-							<CardArt defId={info.card.id} color={color} className="aspect-3/1 w-full shrink-0" />
 							<Slot kind="surge" text={info.text.surge} color={color} className={slotText} />
 							<Slot kind="stance" text={info.text.stance} color={color} className={slotText} />
 							{info.text.restriction && (

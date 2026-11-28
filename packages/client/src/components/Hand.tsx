@@ -8,6 +8,7 @@ type HandCard = NonNullable<View['players'][number]['hand']>[number]
 
 type HandProps = {
 	cards: HandCard[]
+	layout: 'fan' | 'row'
 	playUids: Set<string>
 	targets: Map<string, number>
 	selected: number[]
@@ -16,6 +17,7 @@ type HandProps = {
 	onSelect: (uid: string) => void
 	onFlip: (uid: string) => void
 	onPick: (optionIndex: number) => void
+	onOpenDetail: (defId: string) => void
 	onDrag: (uid: string, lane: number | null) => void
 	onDrop: (uid: string, lane: number | null) => void
 }
@@ -32,8 +34,16 @@ const findLaneAt = (point: Point) => {
 	return lane ? Number(lane.dataset.lane) : null
 }
 
+/* oxlint-disable eslint(no-magic-numbers) -- fan geometry in degrees and px */
+const getFanTransform = (index: number, count: number) => {
+	const offset = index - (count - 1) / 2
+	return { rotate: offset * 3, y: Math.abs(offset) ** 1.6 * 4 }
+}
+/* oxlint-enable eslint(no-magic-numbers) */
+
 export const Hand = ({
 	cards,
+	layout,
 	playUids,
 	targets,
 	selected,
@@ -42,19 +52,21 @@ export const Hand = ({
 	onSelect,
 	onFlip,
 	onPick,
+	onOpenDetail,
 	onDrag,
 	onDrop,
 }: HandProps) => {
 	const [hoveredUid, setHoveredUid] = useState<string | null>(null)
 	const [dragging, setDragging] = useState<{ uid: string; defId: string; point: Point } | null>(null)
+	const isFan = layout === 'fan'
 
 	return (
 		<section
-			className="flex min-h-0 justify-center px-2 pt-4 @container lg:flex-1 lg:flex-col lg:justify-start lg:px-0 lg:pt-0 lg:[container-type:size]"
+			className={isFan ? 'relative h-44 shrink-0 @container' : 'overflow-x-auto'}
 			aria-label={`Your hand, ${cards.length} cards`}
 		>
 			<div
-				className="flex hand-fan lg:flex-col lg:items-center"
+				className={isFan ? 'flex hand-fan justify-center' : 'flex gap-2 pt-2 pb-1'}
 				style={{ '--hand-count': cards.length, '--hand-gaps': Math.max(1, cards.length - 1) } as CSSProperties}
 			>
 				{cards.map((card, index) => {
@@ -63,28 +75,35 @@ export const Hand = ({
 					const playable = playUids.has(card.uid)
 					const optionIndex = targets.get(card.uid)
 					const flipped = flippedUids.has(card.uid)
-					const isRaised = card.uid === activeUid || card.uid === hoveredUid
+					const isRaised = card.uid === activeUid || card.uid === hoveredUid || dragging?.uid === card.uid
+					const fan = getFanTransform(index, cards.length)
+					const canDrag = isFan && playable
 					const press = () => {
 						if (playable) onSelect(card.uid)
 						else if (optionIndex !== undefined) onPick(optionIndex)
+						else onOpenDetail(defId)
 					}
 					return (
 						<motion.div
 							key={card.uid}
-							className={`relative ${playable ? 'touch-none' : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
+							className={`relative shrink-0 ${canDrag ? 'touch-none' : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
 							style={{ zIndex: isRaised ? 40 : index }}
-							animate={{ y: isRaised ? -8 : 0, x: card.uid === activeUid ? -12 : 0 }}
+							animate={
+								isFan
+									? { rotate: isRaised ? 0 : fan.rotate, y: isRaised ? -150 : fan.y, scale: isRaised ? 1.08 : 1 }
+									: { y: card.uid === activeUid ? -6 : 0 }
+							}
 							transition={{ type: 'spring', stiffness: 420, damping: 32 }}
 							onHoverStart={() => setHoveredUid(card.uid)}
 							onHoverEnd={() => setHoveredUid((current) => (current === card.uid ? null : current))}
-							onPanStart={(_event, info) => playable && setDragging({ uid: card.uid, defId, point: info.point })}
+							onPanStart={(_event, info) => canDrag && setDragging({ uid: card.uid, defId, point: info.point })}
 							onPan={(_event, info) => {
-								if (!playable) return
+								if (!canDrag) return
 								setDragging({ uid: card.uid, defId, point: info.point })
 								onDrag(card.uid, findLaneAt(info.point))
 							}}
 							onPanEnd={(_event, info) => {
-								if (!playable) return
+								if (!canDrag) return
 								setDragging(null)
 								onDrop(card.uid, findLaneAt(info.point))
 							}}
@@ -97,7 +116,7 @@ export const Hand = ({
 								event.preventDefault()
 								onFlip(card.uid)
 							}}
-							tabIndex={playable || optionIndex !== undefined ? 0 : -1}
+							tabIndex={0}
 							onKeyDown={(event) => {
 								if (event.key === ' ') {
 									event.preventDefault()
@@ -114,16 +133,26 @@ export const Hand = ({
 								dimmed={playUids.size > 0 && !playable}
 								isFaceDown={flipped}
 							>
-								{playable && (
+								<div className="absolute top-9 right-1 flex gap-1">
+									{playable && (
+										<button
+											type="button"
+											onClick={() => onFlip(card.uid)}
+											aria-pressed={flipped}
+											className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${flipped ? 'border-bone bg-bone text-ink' : 'border-line bg-ink/90 text-ash hover:border-ember hover:text-bone'}`}
+										>
+											{flipped ? 'Face-down ✓' : 'Face-down'}
+										</button>
+									)}
 									<button
 										type="button"
-										onClick={() => onFlip(card.uid)}
-										aria-pressed={flipped}
-										className={`absolute top-1 right-1 rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${flipped ? 'border-bone bg-bone text-ink' : 'border-line bg-ink/90 text-ash hover:border-ember hover:text-bone'}`}
+										onClick={() => onOpenDetail(defId)}
+										aria-label="Open full card"
+										className="rounded-sm border border-line bg-ink/90 px-1.5 py-0.5 text-[10px] font-semibold text-ash hover:border-ember hover:text-bone"
 									>
-										{flipped ? 'Face-down ✓' : 'Face-down'}
+										⤢
 									</button>
-								)}
+								</div>
 							</Card>
 						</motion.div>
 					)

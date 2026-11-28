@@ -1,4 +1,12 @@
-import { BATTLEFIELDS, CARDS, describeBattlefield, describeCard, SPECIES, type SpeciesId } from '@attrition/engine'
+import {
+	BATTLEFIELDS,
+	CARDS,
+	describeBattlefield,
+	describeCard,
+	KEYWORDS,
+	SPECIES,
+	type SpeciesId,
+} from '@attrition/engine'
 
 export const SPECIES_COLOR: Record<SpeciesId, string> = {
 	indentured: 'var(--color-indentured)',
@@ -21,6 +29,20 @@ export const getCardInfo = (defId: string) => {
 	const info = CARD_TEXT.get(defId)
 	if (!info) throw new Error(`Unknown card ${defId}`)
 	return info
+}
+
+const KEYWORD_PATTERN = new RegExp(
+	`\\b(${KEYWORDS.map((keyword) => keyword.name)
+		.toSorted((a, b) => b.length - a.length)
+		.join('|')})\\b`,
+)
+
+export const splitKeywords = (text: string) => text.split(KEYWORD_PATTERN)
+
+export const getKeywordsForCard = (defId: string) => {
+	const { text } = getCardInfo(defId)
+	const cardText = [text.presence, text.surge, text.stance, text.restriction].filter(Boolean).join(' ')
+	return KEYWORDS.filter((keyword) => new RegExp(`\\b${keyword.name}\\b`).test(cardText))
 }
 
 export const getSpeciesName = (id: string) => SPECIES.find((species) => species.id === id)?.name ?? id

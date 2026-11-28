@@ -5,7 +5,8 @@ import { getBattlefieldInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } 
 import type { ConnectionApi } from '../connection.ts'
 import { formatLogEntry } from '../events.ts'
 import { getLaneNames, type OptionView, type View } from '../prompts.ts'
-import { Card, CardBack } from './Card.tsx'
+import { CardBack } from './Card.tsx'
+import { CardDetail } from './CardDetail.tsx'
 import { Hand } from './Hand.tsx'
 import { Lane, type PlayPreview } from './Lane.tsx'
 import { PromptBar } from './PromptBar.tsx'
@@ -118,8 +119,8 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [activeUid, setActiveUid] = useState<string | null>(null)
 	const [dragTarget, setDragTarget] = useState<{ uid: string; lane: number | null } | null>(null)
 	const [flippedUids, setFlippedUids] = useState<Set<string>>(new Set())
-	const [inspected, setInspected] = useState<string | null>(null)
-	const [isSheetOpen, setSheetOpen] = useState(false)
+	const [detailDefId, setDetailDefId] = useState<string | null>(null)
+	const [isHandOpen, setHandOpen] = useState(false)
 	const pending = view.pending
 	const laneNames = getLaneNames(view)
 
@@ -210,11 +211,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 			return next
 		})
 
-	const openDetail = (defId: string) => {
-		setInspected(defId)
-		setSheetOpen(true)
-	}
-
 	const winner = view.winner
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
 	const promptBar = pending && winner === null && (
@@ -232,11 +228,11 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	)
 
 	return (
-		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_22rem]">
+		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem]">
 			<div className="flex min-h-0 flex-1 flex-col">
 				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} onLeave={connection.leaveRoom} />
-				<main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2 md:px-3">
-					<div className="my-auto grid grid-cols-3 gap-1.5 md:grid-cols-[repeat(3,minmax(0,16rem))] md:justify-center md:gap-4">
+				<main className="min-h-0 flex-1 overflow-y-auto px-2 md:px-3">
+					<div className="grid min-h-full grid-cols-3 grid-rows-[1fr_auto_1fr] gap-x-1.5 gap-y-2 py-2 md:grid-cols-[repeat(3,minmax(0,16rem))] md:justify-center md:gap-x-4">
 						{view.lanes.map((_lane, lane) => (
 							<Lane
 								key={lane}
@@ -251,11 +247,12 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								playChoices={getPlayChoicesForLane(lane)}
 								onPlay={(optionIndex) => submit([optionIndex])}
 								onPick={toggle}
-								onOpenDetail={openDetail}
+								onOpenDetail={setDetailDefId}
 							/>
 						))}
 					</div>
 				</main>
+				<div className="px-2 lg:hidden">{promptBar}</div>
 				<PlayerBar
 					snapshot={snapshot}
 					view={view}
@@ -275,19 +272,22 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 				/>
 			</div>
 
-			<aside className="flex min-h-0 flex-col gap-2 border-line/60 bg-ink/60 p-2 max-lg:max-h-[45dvh] max-lg:border-t lg:gap-3 lg:border-l lg:p-3">
+			<aside className="hidden min-h-0 flex-col gap-3 border-l border-line/60 bg-ink/60 p-3 lg:flex">
 				{promptBar}
 				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
+				<EventLog snapshot={snapshot} view={view} connection={connection} />
 				<Hand
+					layout="fan"
+					onSelect={(uid) => setActiveUid((current) => (current === uid ? null : uid))}
 					cards={hand}
 					playUids={playUids}
 					targets={targets}
 					selected={selected}
 					activeUid={activeUid}
 					flippedUids={flippedUids}
-					onSelect={(uid) => setActiveUid((current) => (current === uid ? null : uid))}
 					onFlip={flip}
 					onPick={toggle}
+					onOpenDetail={setDetailDefId}
 					onDrag={(uid, lane) =>
 						setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane }))
 					}
@@ -296,21 +296,50 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 						playIn(uid, lane)
 					}}
 				/>
-				<div className="hidden h-44 shrink-0 lg:flex">
-					<EventLog snapshot={snapshot} view={view} connection={connection} />
-				</div>
 			</aside>
 
-			{inspected && isSheetOpen && (
-				<button
-					type="button"
-					aria-label="Close card detail"
-					onClick={() => setSheetOpen(false)}
-					className="fixed inset-0 z-30 flex items-center justify-center bg-ink/70 p-4 lg:hidden"
-				>
-					<Card defId={inspected} size="lg" />
-				</button>
+			<button
+				type="button"
+				onClick={() => setHandOpen(true)}
+				className="fixed right-3 bottom-16 z-30 rounded-full border-2 border-ember bg-panel px-4 py-2 font-display text-lg font-extrabold tracking-wide text-ember shadow-xl shadow-black/60 lg:hidden"
+			>
+				Hand · {hand.length}
+			</button>
+			{isHandOpen && (
+				<div className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-line bg-ink/95 p-3 lg:hidden">
+					<div className="flex items-center justify-between">
+						<h2 className="font-display text-lg font-semibold tracking-wide">Your hand</h2>
+						<button type="button" onClick={() => setHandOpen(false)} className="text-sm text-ash hover:text-bone">
+							Close
+						</button>
+					</div>
+					<Hand
+						layout="row"
+						onSelect={(uid) => {
+							setActiveUid((current) => (current === uid ? null : uid))
+							setHandOpen(false)
+						}}
+						cards={hand}
+						playUids={playUids}
+						targets={targets}
+						selected={selected}
+						activeUid={activeUid}
+						flippedUids={flippedUids}
+						onFlip={flip}
+						onPick={toggle}
+						onOpenDetail={setDetailDefId}
+						onDrag={(uid, lane) =>
+							setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane }))
+						}
+						onDrop={(uid, lane) => {
+							setDragTarget(null)
+							playIn(uid, lane)
+						}}
+					/>
+				</div>
 			)}
+
+			{detailDefId && <CardDetail defId={detailDefId} onClose={() => setDetailDefId(null)} />}
 
 			{winner !== null && (
 				<div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/80 p-4">

@@ -88,31 +88,11 @@ const Banner = ({ species, isMarked }: { species: SpeciesId | undefined; isMarke
 	</div>
 )
 
-const TallyBar = ({
-	total,
-	threshold,
-	color,
-	label,
-}: {
-	total: number
-	threshold: number
-	color: string
-	label: string
-}) => (
-	<div className="flex items-center gap-1.5 md:gap-2" aria-label={`${label} ${total} of ${threshold}`}>
-		<span
-			className="w-6 text-right font-display text-2xl leading-none font-extrabold tabular-nums md:w-8 md:text-3xl"
-			style={{ color }}
-		>
-			{total}
-		</span>
-		<div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/80">
-			<div
-				className="h-full rounded-full transition-[width] duration-500"
-				style={{ width: `${Math.min(100, (total / threshold) * 100)}%`, background: color }}
-			/>
-		</div>
-	</div>
+const Score = ({ total, label, className }: { total: number; label: string; className: string }) => (
+	<span className="flex flex-col items-center leading-none" aria-label={`${label} ${total}`}>
+		<span className={`font-display text-3xl font-extrabold tabular-nums md:text-4xl ${className}`}>{total}</span>
+		<span className="text-[10px] text-ash">{label}</span>
+	</span>
 )
 
 export const Lane = ({
@@ -168,9 +148,9 @@ export const Lane = ({
 				<span className="text-[10px] text-ash md:text-xs">needs {laneView.threshold}</span>
 			</div>
 			<p className="text-[10px] leading-snug text-ash md:text-xs">{battlefield.rule}</p>
-			<div className="mt-1 flex flex-col gap-1">
-				<TallyBar total={theirTotal} threshold={laneView.threshold} color="var(--color-blood)" label="Opponent" />
-				<TallyBar total={ownTotal} threshold={laneView.threshold} color="var(--color-verdant)" label="You" />
+			<div className="mt-1 flex items-end justify-around">
+				<Score total={theirTotal} label="them" className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'} />
+				<Score total={ownTotal} label="you" className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'} />
 			</div>
 			{isLaneOption && (
 				<span className="mt-1 self-center rounded-sm bg-ember px-3 py-0.5 font-display text-sm font-extrabold tracking-wider text-ink">
@@ -183,11 +163,16 @@ export const Lane = ({
 	return (
 		<section
 			data-lane={lane}
-			className={`flex min-w-0 flex-col gap-2 rounded-xl border p-2 transition-colors ${canPlay ? 'border-ember/80 bg-ember/5' : 'border-line/60 bg-panel/40'}`}
+			className={`row-span-3 grid min-w-0 grid-rows-subgrid gap-2 rounded-xl border p-2 transition-colors ${canPlay ? 'border-ember/80 bg-ember/5' : 'border-line/60 bg-panel/40'}`}
 			aria-label={`${laneName} lane, ${battlefield.name}`}
 		>
-			<Banner species={view.players[opponent]?.banners[lane]} isMarked={view.players[opponent]?.marks[lane] ?? false} />
-			<Stack {...stackProps} side={opponent} ghost={null} />
+			<div className="flex flex-col justify-end gap-2">
+				<Banner
+					species={view.players[opponent]?.banners[lane]}
+					isMarked={view.players[opponent]?.marks[lane] ?? false}
+				/>
+				<Stack {...stackProps} side={opponent} ghost={null} />
+			</div>
 			{isLaneOption ? (
 				<button
 					type="button"
@@ -205,8 +190,10 @@ export const Lane = ({
 					{facingButtons}
 				</div>
 			)}
-			<Stack {...stackProps} side={viewer} ghost={dragPreview} />
-			<Banner species={view.players[viewer]?.banners[lane]} isMarked={ownMarked} />
+			<div className="flex flex-col justify-start gap-2">
+				<Stack {...stackProps} side={viewer} ghost={dragPreview} />
+				<Banner species={view.players[viewer]?.banners[lane]} isMarked={ownMarked} />
+			</div>
 		</section>
 	)
 }
