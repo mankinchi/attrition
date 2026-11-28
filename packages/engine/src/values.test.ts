@@ -134,6 +134,25 @@ describe('getLaneTotal', () => {
 
 			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('SEP-S1'))
 		})
+
+		it("returns Spoils-Hound's value plus 2 with 2 lanes marked by its owner", () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'GOR-C1')
+			state.players[0].marks = [true, true, false]
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('GOR-C1') + 2)
+		})
+
+		it("returns Spoils-Hound's value with 2 lanes marked by the opponent", () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'GOR-C1')
+			state.players[1].marks = [true, true, false]
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('GOR-C1'))
+		})
+
 		it('returns Swarm Node’s value plus 2 with two other face-up Unbound cards in other lanes', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])

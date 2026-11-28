@@ -42,6 +42,8 @@ const getCountForValueAmount = (state: GameState, per: ValueCount, owner: FieldL
 			return ownerState.scrap.length
 		case 'ownHand':
 			return ownerState.hand.length
+		case 'ownMarks':
+			return ownerState.marks.filter(Boolean).length
 		case 'otherOwnSpeciesFaceUp':
 			return countFaceUpOfSpecies(state, owner.side, species) - 1
 		case 'faceUpNonSpeciesInStack':

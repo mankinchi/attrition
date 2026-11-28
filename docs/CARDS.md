@@ -131,7 +131,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| GOR-C1 | Spoils-Hound | 2 | Whenever you win a lane, draw 1. | — | — |
+| GOR-C1 | Spoils-Hound | 2 | This card gets +1 for each lane you have marked. Whenever you win a lane, draw 1. | — | — |
 | GOR-C2 | Clan Brute | 3 | — | — | — |
 | GOR-C3 | Bloodprice Chief | 3 | — | — | Your opponent's uncovered face-up card in this lane is worth 1 less. |
 
@@ -201,7 +201,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ### Singular Mind: one vast mind lifts the lane
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| UNB-M1 | The Singular | 4 | Your other cards in this lane get +1. | — | — |
+| UNB-M1 | The Singular | 3 | Your other cards in this lane get +1. | — | — |
 | UNB-M2 | Distributed Mind | 2 | Your total in this lane gets +1 for every 2 face-up Unbound cards you have. | — | — |
 | UNB-M3 | Prime Instance | 2 | — | Draw 2. | — |
 

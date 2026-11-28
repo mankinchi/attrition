@@ -137,6 +137,8 @@ const describeScaling = (amount: ValueAmount) => {
 			return ` for every ${amount.every} cards in your scrap`
 		case 'ownHand':
 			return ` for every ${amount.every} cards in your hand`
+		case 'ownMarks':
+			return ' for each lane you have marked'
 		case 'otherOwnSpeciesFaceUp':
 			return amount.every === 1
 				? ' for each of your other face-up cards of this species'

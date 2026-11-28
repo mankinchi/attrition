@@ -358,7 +358,10 @@ export const CARDS: CardDef[] = [
 		species: 'gorrak',
 		group: 'core',
 		value: 2,
-		presence: [{ kind: 'onEvent', event: 'youWinLane', effects: [{ kind: 'draw', count: 1 }] }],
+		presence: [
+			{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownMarks', every: 1, amount: 1 } },
+			{ kind: 'onEvent', event: 'youWinLane', effects: [{ kind: 'draw', count: 1 }] },
+		],
 	},
 	{ id: 'GOR-C2', name: 'Clan Brute', species: 'gorrak', group: 'core', value: 3 },
 	{
@@ -572,7 +575,7 @@ export const CARDS: CardDef[] = [
 		name: 'The Singular',
 		species: 'unbound',
 		group: 'singular',
-		value: 4,
+		value: 3,
 		presence: [{ kind: 'modifyValue', applies: { side: 'own', lane: 'this', reach: 'any', other: true }, amount: 1 }],
 		restriction: { minOwnStack: 2 },
 	},

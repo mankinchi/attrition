@@ -71,7 +71,13 @@ export type ValueAmount =
 	| { per: 'opposingUncoveredPrinted' }
 	| { per: ValueCount; every: number; amount: number }
 
-export type ValueCount = 'ownScrap' | 'ownHand' | 'otherOwnSpeciesFaceUp' | 'faceUpNonSpeciesInStack' | 'emptyOwnLanes'
+export type ValueCount =
+	| 'ownScrap'
+	| 'ownHand'
+	| 'ownMarks'
+	| 'otherOwnSpeciesFaceUp'
+	| 'faceUpNonSpeciesInStack'
+	| 'emptyOwnLanes'
 
 export type LaneTotalCount = 'ownStackCards' | 'faceDownInLane' | 'ownSpeciesFaceUp'
 
