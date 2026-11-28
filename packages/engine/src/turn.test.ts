@@ -180,7 +180,17 @@ describe('applyAction', () => {
 			addFaceDownCards(state, 0, 0, 4)
 			const survivor = addToField(state, 0, 0, 'REM-C1')
 
-			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toStrictEqual([survivor])
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toContain(survivor)
+		})
+
+		it('draws 1 with Survivor after returning it to hand when its lane is cleared', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addFaceDownCards(state, 0, 0, 4)
+			const survivor = addToField(state, 0, 0, 'REM-C1')
+			const drawn = addToDeck(state, 0, 'GOR-C2')
+
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toStrictEqual([survivor, drawn])
 		})
 
 		it('draws with Burial Detail when another lane is cleared', () => {
