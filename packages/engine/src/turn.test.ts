@@ -291,6 +291,7 @@ describe('applyAction', () => {
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addToField(state, 0, 1, 'WAT-C2')
 			addToField(state, 0, 1, 'WAT-C3')
+			addFaceDownCards(state, 1, 1, 3)
 			addToDeck(state, 0, 'GOR-C2')
 			addToDeck(state, 0, 'GOR-C2')
 			const filler = addToHand(state, 0, 'GOR-C2')

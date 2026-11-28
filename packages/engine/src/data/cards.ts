@@ -88,7 +88,7 @@ export const CARDS: CardDef[] = [
 		name: 'Choir of the Open Sky',
 		species: 'indentured',
 		group: 'saints',
-		value: 3,
+		value: 2,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'handAtMost', count: 2 } }],
 	},
 
@@ -624,7 +624,10 @@ export const CARDS: CardDef[] = [
 		species: 'drowned',
 		group: 'horizon',
 		value: 3,
-		surge: [{ kind: 'shift', target: { side: 'opposing' } }, { kind: 'draw', count: 1 }],
+		surge: [
+			{ kind: 'shift', target: { side: 'opposing' } },
+			{ kind: 'draw', count: 1 },
+		],
 	},
 	{
 		id: 'DRC-H2',
@@ -771,7 +774,9 @@ export const CARDS: CardDef[] = [
 		species: 'rustborn',
 		group: 'core',
 		value: 3,
-		presence: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'covered', facing: 'up' }, amount: -1 }],
+		presence: [
+			{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'covered', facing: 'up' }, amount: -1 },
+		],
 	},
 	{
 		id: 'RUS-E1',
@@ -859,7 +864,14 @@ export const CARDS: CardDef[] = [
 		species: 'watch',
 		group: 'core',
 		value: 3,
-		stance: [{ kind: 'timed', timing: 'endOfTurn', effects: [{ kind: 'draw', count: 1 }] }],
+		stance: [
+			{
+				kind: 'timed',
+				timing: 'endOfTurn',
+				condition: { kind: 'notAheadInLane' },
+				effects: [{ kind: 'draw', count: 1 }],
+			},
+		],
 	},
 	{
 		id: 'WAT-D1',
@@ -946,7 +958,9 @@ export const CARDS: CardDef[] = [
 		species: 'remnant',
 		group: 'core',
 		value: 2,
-		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }, { kind: 'draw', count: 1 }] }],
+		presence: [
+			{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }, { kind: 'draw', count: 1 }] },
+		],
 	},
 	{
 		id: 'REM-C2',

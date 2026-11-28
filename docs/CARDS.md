@@ -33,7 +33,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | IND-A1 | Garden Matriarch | 3 | — | Destroy an opposing card with value 2 or less. | — |
 | IND-A2 | Unbroken Saint | 3 | Warded. | Draw 1. | — |
-| IND-A3 | Choir of the Open Sky | 3 | This card gets +2 while you hold 2 or fewer cards. | — | — |
+| IND-A3 | Choir of the Open Sky | 2 | This card gets +2 while you hold 2 or fewer cards. | — | — |
 
 ---
 
@@ -303,7 +303,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | WAT-C1 | Night Sentry | 2 | — | — | Dawn: if your total here isn't higher than your opponent's, put the top card of your deck face-down directly under this card. |
 | WAT-C2 | Bell of Hours | 2 | Your Dawn and Dusk effects in this lane happen twice. | — | — |
-| WAT-C3 | Watch-Captain | 3 | — | — | Dusk: draw 1. |
+| WAT-C3 | Watch-Captain | 3 | — | — | Dusk: if your total here isn't higher than your opponent's, draw 1. |
 
 ### Dawnguard: every morning, a little more
 | ID | Name | Val | Presence | Surge | Stance |
