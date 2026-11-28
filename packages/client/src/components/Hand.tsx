@@ -68,49 +68,57 @@ export const Hand = ({
 					const optionIndex = targets.get(card.uid)
 					const isRaised = card.uid === hoveredUid || dragging?.uid === card.uid
 					const press = () => (optionIndex === undefined ? onOpenDetail(defId) : onPick(optionIndex))
+					const fanTransform = getFanTransform(index, cards.length)
 					return (
-						<motion.div
+						<div
 							key={card.uid}
-							className={`relative shrink-0 ${playable ? 'touch-none' : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
-							style={{ zIndex: isRaised ? 40 : index }}
-							animate={
-								isFan
-									? {
-											rotate: isRaised ? 0 : getFanTransform(index, cards.length).rotate,
-											y: isRaised ? -150 : getFanTransform(index, cards.length).y,
-											scale: isRaised ? 1.08 : 1,
-										}
-									: { y: 0 }
-							}
-							transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-							onHoverStart={() => setHoveredUid(card.uid)}
-							onHoverEnd={() => setHoveredUid((current) => (current === card.uid ? null : current))}
-							onPanStart={(_event, info) => playable && setDragging({ uid: card.uid, defId, point: info.point })}
-							onPan={(_event, info) => {
-								if (!playable) return
-								setDragging({ uid: card.uid, defId, point: info.point })
-								onDrag(card.uid, findLaneAt(info.point))
+							className="relative shrink-0"
+							style={{
+								zIndex: isRaised ? 40 : index,
+								transform: isFan ? `translateY(${fanTransform.y}px) rotate(${fanTransform.rotate}deg)` : undefined,
 							}}
-							onPanEnd={(_event, info) => {
-								if (!playable) return
-								setDragging(null)
-								onDrop(card.uid, findLaneAt(info.point))
-							}}
-							onTap={press}
-							tabIndex={0}
-							onKeyDown={(event) => {
-								if (event.key !== ' ') return
-								event.preventDefault()
-								press()
-							}}
+							onMouseEnter={() => setHoveredUid(card.uid)}
+							onMouseLeave={() => setHoveredUid((current) => (current === card.uid ? null : current))}
 						>
-							<Card
-								defId={defId}
-								selected={optionIndex !== undefined && selected.includes(optionIndex)}
-								targetable={playable || optionIndex !== undefined}
-								dimmed={playUids.size > 0 && !playable}
-							/>
-						</motion.div>
+							<motion.div
+								className={`${playable ? (isFan ? 'touch-none' : 'touch-pan-x') : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
+								animate={
+									isFan && isRaised
+										? { y: -150 - fanTransform.y, rotate: -fanTransform.rotate, scale: 1.08 }
+										: { y: 0, rotate: 0, scale: 1 }
+								}
+								transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+								onPanStart={(_event, info) => playable && setDragging({ uid: card.uid, defId, point: info.point })}
+								onPan={(_event, info) => {
+									if (!playable) return
+									setDragging({ uid: card.uid, defId, point: info.point })
+									onDrag(card.uid, findLaneAt(info.point))
+								}}
+								onPanEnd={(_event, info) => {
+									if (!playable) return
+									setDragging(null)
+									onDrop(card.uid, findLaneAt(info.point))
+								}}
+								onTap={(event) => {
+									if (event.target instanceof Element && event.target.closest('button')) return
+									press()
+								}}
+								tabIndex={0}
+								onKeyDown={(event) => {
+									if (event.key !== ' ') return
+									event.preventDefault()
+									press()
+								}}
+							>
+								<Card
+									defId={defId}
+									selected={optionIndex !== undefined && selected.includes(optionIndex)}
+									targetable={playable || optionIndex !== undefined}
+									dimmed={playUids.size > 0 && !playable}
+									onInfo={() => onOpenDetail(defId)}
+								/>
+							</motion.div>
+						</div>
 					)
 				})}
 			</div>

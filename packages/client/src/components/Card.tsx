@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, type ReactNode, useState } from 'react'
 import { getCardInfo, SPECIES_COLOR, splitKeywords } from '../cards.ts'
 
 type SlotKind = 'presence' | 'surge' | 'stance'
@@ -92,6 +92,27 @@ const Slot = ({
 	</div>
 )
 
+const InfoButton = ({ onInfo }: { onInfo: () => void }) => (
+	<button
+		type="button"
+		aria-label="Open full card"
+		onPointerDown={(event) => event.stopPropagation()}
+		onClick={(event) => {
+			event.stopPropagation()
+			onInfo()
+		}}
+		className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full border border-line bg-ink/90 text-[11px] font-semibold text-bone hover:border-ember"
+	>
+		i
+	</button>
+)
+
+const openInfoOnContextMenu = (onInfo: (() => void) | undefined) => (event: MouseEvent) => {
+	if (!onInfo) return
+	event.preventDefault()
+	onInfo()
+}
+
 type CardProps = {
 	defId: string
 	size?: 'md' | 'lg'
@@ -101,6 +122,7 @@ type CardProps = {
 	isFaceDown?: boolean
 	children?: ReactNode
 	onClick?: () => void
+	onInfo?: () => void
 }
 
 export const Card = ({
@@ -112,6 +134,7 @@ export const Card = ({
 	isFaceDown,
 	children,
 	onClick,
+	onInfo,
 }: CardProps) => {
 	const { card, text } = getCardInfo(defId)
 	const color = SPECIES_COLOR[card.species]
@@ -124,6 +147,7 @@ export const Card = ({
 			tabIndex={onClick ? 0 : undefined}
 			aria-label={card.name}
 			onClick={onClick}
+			onContextMenu={openInfoOnContextMenu(onInfo)}
 			onKeyDown={pressOnKey(onClick)}
 			className={`relative flex shrink-0 flex-col overflow-hidden rounded-lg border-2 bg-panel-raised text-left shadow-xl shadow-black/60 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone ${large ? 'w-72' : 'aspect-5/7 w-(--hand-card-w)'} ${onClick ? 'cursor-pointer' : ''} ${dimmed ? 'opacity-55 saturate-50' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
@@ -133,6 +157,7 @@ export const Card = ({
 				<span className={`truncate font-display font-semibold tracking-wide ${large ? 'text-xl' : 'text-[13px]'}`}>
 					{card.name}
 				</span>
+				{onInfo && <InfoButton onInfo={onInfo} />}
 			</div>
 			<div className="relative flex min-h-0 flex-1 flex-col">
 				<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-2/1'}`} />
@@ -163,9 +188,10 @@ type BoardCardProps = {
 	targetable?: boolean
 	selected?: boolean
 	onClick?: () => void
+	onInfo?: () => void
 }
 
-export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected, onClick }: BoardCardProps) => {
+export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected, onClick, onInfo }: BoardCardProps) => {
 	const info = defId ? getCardInfo(defId) : null
 	const color = info && faceUp ? SPECIES_COLOR[info.card.species] : 'var(--color-ash)'
 	const slotText = 'text-(length:--board-text)'
@@ -176,6 +202,7 @@ export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected,
 			tabIndex={onClick ? 0 : undefined}
 			aria-label={info ? `${info.card.name}${faceUp ? '' : ', face-down'}` : 'Face-down card'}
 			onClick={onClick}
+			onContextMenu={openInfoOnContextMenu(onInfo)}
 			onKeyDown={pressOnKey(onClick)}
 			className={`relative flex shrink-0 flex-col overflow-hidden border bg-panel-raised shadow-lg shadow-black/70 outline-none select-none focus-visible:ring-2 focus-visible:ring-bone w-(--board-card-w) ${covered ? 'rounded-t-md border-b-0' : 'rounded-md'} ${onClick ? 'cursor-pointer' : ''} ${getRingClass(selected, targetable)}`}
 			style={{ borderColor: color }}
@@ -188,6 +215,7 @@ export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected,
 				<span className="truncate font-display text-xs leading-none font-semibold tracking-wide">
 					{faceUp ? info?.card.name : info ? `(${info.card.name})` : ''}
 				</span>
+				{onInfo && <InfoButton onInfo={onInfo} />}
 			</div>
 			{faceUp && info ? (
 				<>

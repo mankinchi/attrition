@@ -6,6 +6,7 @@ import type { ConnectionApi } from '../connection.ts'
 import type { OptionView, View } from '../prompts.ts'
 import { SPECIES_INFO } from '../species-info.ts'
 import { Card } from './Card.tsx'
+import { CardDetail } from './CardDetail.tsx'
 
 const PHASE_TITLE: Record<string, string> = {
 	draft: 'Draft',
@@ -18,15 +19,31 @@ const CONFIRM_BUTTON_CLASS = 'self-start rounded-md bg-ember px-4 py-2 text-sm f
 
 const getSpeciesDef = (id: SpeciesId) => SPECIES.find((entry) => entry.id === id)
 
-const CardRow = ({ species, group }: { species: SpeciesId; group: string }) => (
+const CardRow = ({
+	species,
+	group,
+	onOpenDetail,
+}: {
+	species: SpeciesId
+	group: string
+	onOpenDetail: (defId: string) => void
+}) => (
 	<div className="flex flex-wrap gap-2">
 		{CARDS.filter((card) => card.species === species && card.group === group).map((card) => (
-			<Card key={card.id} defId={card.id} />
+			<Card key={card.id} defId={card.id} onClick={() => onOpenDetail(card.id)} />
 		))}
 	</div>
 )
 
-const SpeciesDetail = ({ species, onDraft }: { species: SpeciesId; onDraft: (() => void) | null }) => {
+const SpeciesDetail = ({
+	species,
+	onDraft,
+	onOpenDetail,
+}: {
+	species: SpeciesId
+	onDraft: (() => void) | null
+	onOpenDetail: (defId: string) => void
+}) => {
 	const definition = getSpeciesDef(species)
 	const info = SPECIES_INFO[species]
 	if (!definition) return null
@@ -56,14 +73,14 @@ const SpeciesDetail = ({ species, onDraft }: { species: SpeciesId; onDraft: (() 
 			</header>
 			<div className="flex flex-col gap-2">
 				<h3 className="font-display text-lg font-semibold tracking-wide">Core: in every deck</h3>
-				<CardRow species={species} group="core" />
+				<CardRow species={species} group="core" onOpenDetail={onOpenDetail} />
 			</div>
 			<div className="grid gap-5 xl:grid-cols-2">
 				{definition.subfactions.map((subfaction) => (
 					<div key={subfaction} className="flex flex-col gap-2">
 						<h3 className="font-display text-lg font-semibold tracking-wide">{getSubfactionName(subfaction)}</h3>
 						<p className="text-sm text-ash">{info.subfactions[subfaction]}</p>
-						<CardRow species={species} group={subfaction} />
+						<CardRow species={species} group={subfaction} onOpenDetail={onOpenDetail} />
 					</div>
 				))}
 			</div>
@@ -172,6 +189,7 @@ export const Setup = ({
 	connection: ConnectionApi
 }) => {
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
+	const [detailDefId, setDetailDefId] = useState<string | null>(null)
 	const [inspected, setInspected] = useState<SpeciesId>(view.players[view.viewer]?.species[0] ?? 'indentured')
 	const getOwnerOfSpecies = (species: SpeciesId) => view.players.findIndex((player) => player.species.includes(species))
 	const pending = view.pending
@@ -256,6 +274,7 @@ export const Setup = ({
 					})}
 				</nav>
 				<SpeciesDetail
+					onOpenDetail={setDetailDefId}
 					species={inspected}
 					onDraft={draftIndex === -1 ? null : () => connection.sendMove([draftIndex])}
 				/>
@@ -274,6 +293,7 @@ export const Setup = ({
 					})}
 				</section>
 			)}
+			{detailDefId && <CardDetail defId={detailDefId} onClose={() => setDetailDefId(null)} />}
 		</main>
 	)
 }

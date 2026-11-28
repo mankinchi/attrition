@@ -58,6 +58,7 @@ const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onOpenDetai
 										? () => onOpenDetail(card.defId ?? '')
 										: undefined
 							}
+							onInfo={card.defId && optionIndex !== undefined ? () => onOpenDetail(card.defId ?? '') : undefined}
 						/>
 					</div>
 				)
