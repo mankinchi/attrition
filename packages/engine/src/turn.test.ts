@@ -287,6 +287,25 @@ describe('applyAction', () => {
 
 			expect(choose(beginTurn(state, 0), isPlayOf(filler, 0, false)).players[0].hand).toHaveLength(2)
 		})
+
+		it('tucks a card under Night Sentry at Dawn when its lane total is not higher', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 1, 'WAT-C1')
+			addFaceDownCards(state, 1, 1, 1)
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).lanes[1]?.stacks[0]).toHaveLength(2)
+		})
+
+		it('tucks nothing under Night Sentry at Dawn when its lane total is higher', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 1, 'WAT-C1')
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).lanes[1]?.stacks[0]).toHaveLength(1)
+		})
 	})
 
 	describe('playing cards', () => {

@@ -57,7 +57,7 @@ export const CARDS: CardDef[] = [
 		name: 'Augment Broker',
 		species: 'indentured',
 		group: 'syndics',
-		value: 3,
+		value: 2,
 		presence: [
 			{
 				kind: 'modifyValue',
@@ -206,7 +206,7 @@ export const CARDS: CardDef[] = [
 		species: 'tidebound',
 		group: 'herd',
 		value: 4,
-		restriction: { minOwnStack: 2 },
+		restriction: { minOwnStack: 3 },
 	},
 	{
 		id: 'TID-L3',
@@ -633,7 +633,10 @@ export const CARDS: CardDef[] = [
 		species: 'drowned',
 		group: 'horizon',
 		value: 3,
-		surge: [{ kind: 'realign', whose: 'opposing' }],
+		surge: [
+			{ kind: 'realign', whose: 'opposing' },
+			{ kind: 'draw', count: 1 },
+		],
 	},
 	{
 		id: 'DRC-H3',
@@ -752,7 +755,7 @@ export const CARDS: CardDef[] = [
 		name: 'Rust Mite',
 		species: 'rustborn',
 		group: 'core',
-		value: 1,
+		value: 2,
 		presence: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'uncovered' }, amount: -1 }],
 	},
 	{
@@ -814,7 +817,7 @@ export const CARDS: CardDef[] = [
 		presence: [
 			{
 				kind: 'modifyValue',
-				applies: { side: 'opposing', lane: 'this', reach: 'any' },
+				applies: { side: 'opposing', lane: 'this', reach: 'uncovered' },
 				amount: -1,
 				condition: { kind: 'selfCovered' },
 			},
@@ -825,7 +828,7 @@ export const CARDS: CardDef[] = [
 		name: 'Rust Leviathan',
 		species: 'rustborn',
 		group: 'bloom',
-		value: 4,
+		value: 3,
 		stance: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'uncovered' }, amount: -1 }],
 	},
 	{
@@ -834,7 +837,14 @@ export const CARDS: CardDef[] = [
 		species: 'watch',
 		group: 'core',
 		value: 2,
-		stance: [{ kind: 'timed', timing: 'startOfTurn', effects: [{ kind: 'tuckFromDeck' }] }],
+		stance: [
+			{
+				kind: 'timed',
+				timing: 'startOfTurn',
+				condition: { kind: 'notAheadInLane' },
+				effects: [{ kind: 'tuckFromDeck' }],
+			},
+		],
 	},
 	{
 		id: 'WAT-C2',
@@ -867,7 +877,7 @@ export const CARDS: CardDef[] = [
 		name: 'Lantern-Bearer',
 		species: 'watch',
 		group: 'dawnguard',
-		value: 2,
+		value: 3,
 		presence: [
 			{
 				kind: 'timed',
@@ -936,7 +946,7 @@ export const CARDS: CardDef[] = [
 		name: 'Survivor',
 		species: 'remnant',
 		group: 'core',
-		value: 3,
+		value: 2,
 		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }] }],
 	},
 	{
@@ -962,7 +972,7 @@ export const CARDS: CardDef[] = [
 		group: 'holdouts',
 		value: 2,
 		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }] }],
-		surge: [{ kind: 'draw', count: 1 }],
+		surge: [{ kind: 'draw', count: 2 }],
 	},
 	{
 		id: 'REM-H2',
@@ -977,7 +987,7 @@ export const CARDS: CardDef[] = [
 		name: 'Old Guard',
 		species: 'remnant',
 		group: 'holdouts',
-		value: 4,
+		value: 3,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownMarks', every: 1, amount: 1 } }],
 	},
 	{
@@ -998,7 +1008,7 @@ export const CARDS: CardDef[] = [
 			{
 				kind: 'onEvent',
 				event: 'selfCleared',
-				effects: [{ kind: 'destroy', target: { side: 'opposing', maxValue: 2 } }],
+				effects: [{ kind: 'destroy', target: { side: 'opposing', maxValue: 3 } }],
 			},
 		],
 	},
@@ -1008,6 +1018,6 @@ export const CARDS: CardDef[] = [
 		species: 'remnant',
 		group: 'avengers',
 		value: 3,
-		presence: [{ kind: 'modifyValue', applies: 'self', amount: 3, condition: { kind: 'fewerMarks' } }],
+		presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'fewerMarks' } }],
 	},
 ]

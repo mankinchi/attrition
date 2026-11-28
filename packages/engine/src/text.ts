@@ -44,6 +44,7 @@ const describeCondition = (condition: Condition, joiner: 'while' | 'if') => {
 	if (condition.kind === 'speciesFaceUpAtLeast') {
 		return `${joiner} you have ${condition.count} or more face-up cards of this species`
 	}
+	if (condition.kind === 'notAheadInLane') return `${joiner} your total here isn’t higher than your opponent’s`
 	return 'if your total here is higher than your opponent’s'
 }
 

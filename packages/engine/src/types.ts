@@ -37,6 +37,7 @@ export type Condition =
 	| { kind: 'selfCovered' }
 	| { kind: 'handAtMost'; count: number }
 	| { kind: 'aheadInLane' }
+	| { kind: 'notAheadInLane' }
 	| { kind: 'speciesFaceUpAtLeast'; count: number }
 	| { kind: 'fewerMarks' }
 
