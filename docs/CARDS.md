@@ -25,7 +25,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | IND-S1 | Gig Runner | 2 | — | Draw 1. Smuggle. | — |
-| IND-S2 | Chrome Picker | 2 | — | Discard up to 2 cards, then draw that many plus 1. | — |
+| IND-S2 | Chrome Picker | 2 | — | Discard up to 2 cards, then draw that many plus 2. | — |
 | IND-S3 | Augment Broker | 2 | Your other face-up cards of the same species with printed value 2 or less get +1. | — | — |
 
 ### Arcology Saints: low tech, high life
@@ -275,13 +275,13 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | RUS-C1 | Rust Mite | 2 | Opposing uncovered cards in this lane get -1. | — | — |
 | RUS-C2 | Scrap-Eater | 3 | — | Destroy an opposing card with value 1 or less. | — |
-| RUS-C3 | Corrosion Vat | 3 | Opposing covered cards in this lane get -1. | — | — |
+| RUS-C3 | Corrosion Vat | 3 | Opposing covered face-up cards in this lane get -1. | — | — |
 
 ### Etchers: strip one target to the bone
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | RUS-E1 | Acid Etcher | 2 | — | — | Opposing uncovered cards in this lane get -2. |
-| RUS-E2 | Scour Swarm | 1 | Opposing uncovered face-up cards get -1. | — | — |
+| RUS-E2 | Scour Swarm | 2 | Opposing uncovered face-up cards get -1. | — | — |
 | RUS-E3 | Devourer Engine | 3 | — | Destroy an opposing card with value 1 or less. | — |
 
 ### Rust Bloom: rot the whole lane
@@ -329,8 +329,8 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| REM-C1 | Survivor | 2 | Cleared: put this card into your hand. | — | — |
-| REM-C2 | Scarred Veteran | 3 | This card gets +2 while you have fewer marks than your opponent. | — | — |
+| REM-C1 | Survivor | 2 | Cleared: put this card into your hand. Draw 1. | — | — |
+| REM-C2 | Scarred Veteran | 2 | This card gets +2 while you have fewer marks than your opponent. | — | — |
 | REM-C3 | Burial Detail | 3 | Whenever a lane is cleared, draw 1. | — | — |
 
 ### Holdouts: dug in, never gone
@@ -338,7 +338,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | REM-H1 | Bunker Rat | 2 | Cleared: put this card into your hand. | Draw 2. | — |
 | REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. Draw 1. | — | — |
-| REM-H3 | Old Guard | 4 | This card gets +1 for each lane you have marked. | — | — |
+| REM-H3 | Old Guard | 3 | This card gets +1 for each lane you have marked. | — | — |
 
 ### Avengers: every loss is a debt
 | ID | Name | Val | Presence | Surge | Stance |

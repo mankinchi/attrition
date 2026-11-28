@@ -50,7 +50,7 @@ export const CARDS: CardDef[] = [
 		species: 'indentured',
 		group: 'syndics',
 		value: 2,
-		surge: [{ kind: 'discardThenDraw', max: 2, bonus: 1 }],
+		surge: [{ kind: 'discardThenDraw', max: 2, bonus: 2 }],
 	},
 	{
 		id: 'IND-S3',
@@ -772,7 +772,7 @@ export const CARDS: CardDef[] = [
 		species: 'rustborn',
 		group: 'core',
 		value: 3,
-		presence: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'covered' }, amount: -1 }],
+		presence: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'covered', facing: 'up' }, amount: -1 }],
 	},
 	{
 		id: 'RUS-E1',
@@ -787,7 +787,7 @@ export const CARDS: CardDef[] = [
 		name: 'Scour Swarm',
 		species: 'rustborn',
 		group: 'etchers',
-		value: 1,
+		value: 2,
 		presence: [{ kind: 'modifyValue', applies: { side: 'opposing', reach: 'uncovered', facing: 'up' }, amount: -1 }],
 	},
 	{
@@ -947,14 +947,14 @@ export const CARDS: CardDef[] = [
 		species: 'remnant',
 		group: 'core',
 		value: 2,
-		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }] }],
+		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }, { kind: 'draw', count: 1 }] }],
 	},
 	{
 		id: 'REM-C2',
 		name: 'Scarred Veteran',
 		species: 'remnant',
 		group: 'core',
-		value: 3,
+		value: 2,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'fewerMarks' } }],
 	},
 	{
@@ -989,7 +989,7 @@ export const CARDS: CardDef[] = [
 		name: 'Old Guard',
 		species: 'remnant',
 		group: 'holdouts',
-		value: 4,
+		value: 3,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownMarks', every: 1, amount: 1 } }],
 	},
 	{
