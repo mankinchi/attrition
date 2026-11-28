@@ -31,13 +31,13 @@
 
 @utility hand-fan {
 	& > * + * {
-		margin-left: min(-2rem, calc((100cqw - var(--hand-card-w) * var(--hand-count)) / (var(--hand-count) - 1)));
+		margin-left: min(0rem, calc((100cqw - var(--hand-card-w) * var(--hand-count)) / var(--hand-gaps)));
 	}
 
 	@variant lg {
 		& > * + * {
 			margin-left: 0;
-			margin-top: min(0rem, calc((100cqh - var(--hand-card-h) * var(--hand-count)) / (var(--hand-count) - 1)));
+			margin-top: min(0rem, calc((100cqh - var(--hand-card-h) * var(--hand-count)) / var(--hand-gaps)));
 		}
 	}
 }
@@ -53,12 +53,15 @@
 }
 
 :root {
+	@variant max-lg {
+		--hand-card-w: 7.5rem;
+		--hand-text: 8px;
+	}
+
 	@variant max-md {
 		--board-card-w: 6.5rem;
 		--board-header-h: 1.25rem;
 		--board-text: 8px;
-		--hand-card-w: 7.5rem;
-		--hand-text: 8px;
 	}
 }
 

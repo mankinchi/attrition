@@ -87,11 +87,21 @@ type CardProps = {
 	selected?: boolean
 	targetable?: boolean
 	dimmed?: boolean
+	isFaceDown?: boolean
 	children?: ReactNode
 	onClick?: () => void
 }
 
-export const Card = ({ defId, size = 'md', selected, targetable, dimmed, children, onClick }: CardProps) => {
+export const Card = ({
+	defId,
+	size = 'md',
+	selected,
+	targetable,
+	dimmed,
+	isFaceDown,
+	children,
+	onClick,
+}: CardProps) => {
 	const { card, text } = getCardInfo(defId)
 	const color = SPECIES_COLOR[card.species]
 	const large = size === 'lg'
@@ -113,11 +123,20 @@ export const Card = ({ defId, size = 'md', selected, targetable, dimmed, childre
 					{card.name}
 				</span>
 			</div>
-			<Slot kind="presence" text={text.presence} color={color} className={`shrink-0 ${textSize}`} />
-			<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-3/1'}`} />
-			<Slot kind="surge" text={text.surge} color={color} className={`min-h-0 flex-1 ${textSize}`} />
-			<Slot kind="stance" text={text.stance} color={color} className={`shrink-0 ${textSize}`} />
-			{text.restriction && <p className={`px-1.5 pb-1 leading-snug text-ash italic ${textSize}`}>{text.restriction}</p>}
+			<div className="relative flex min-h-0 flex-1 flex-col">
+				<Slot kind="presence" text={text.presence} color={color} className={`shrink-0 ${textSize}`} />
+				<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-3/1'}`} />
+				<Slot kind="surge" text={text.surge} color={color} className={`min-h-0 flex-1 ${textSize}`} />
+				<Slot kind="stance" text={text.stance} color={color} className={`shrink-0 ${textSize}`} />
+				{text.restriction && (
+					<p className={`px-1.5 pb-1 leading-snug text-ash italic ${textSize}`}>{text.restriction}</p>
+				)}
+				{isFaceDown && (
+					<div className="absolute inset-0 flex items-center justify-center bg-face-down">
+						<span className="rounded-sm border border-line bg-ink px-2 py-0.5 text-xs font-semibold">Face-down</span>
+					</div>
+				)}
+			</div>
 			{children}
 		</div>
 	)

@@ -32,12 +32,6 @@ const findLaneAt = (point: Point) => {
 	return lane ? Number(lane.dataset.lane) : null
 }
 
-const FaceDownCover = () => (
-	<div className="absolute inset-x-0 top-8 bottom-0 flex items-center justify-center bg-face-down">
-		<span className="rounded-sm border border-line bg-ink px-2 py-0.5 text-xs font-semibold">Face-down</span>
-	</div>
-)
-
 export const Hand = ({
 	cards,
 	playUids,
@@ -61,7 +55,7 @@ export const Hand = ({
 		>
 			<div
 				className="flex hand-fan lg:flex-col lg:items-center"
-				style={{ '--hand-count': cards.length } as CSSProperties}
+				style={{ '--hand-count': cards.length, '--hand-gaps': Math.max(1, cards.length - 1) } as CSSProperties}
 			>
 				{cards.map((card, index) => {
 					if (!card.defId) return null
@@ -77,7 +71,7 @@ export const Hand = ({
 					return (
 						<motion.div
 							key={card.uid}
-							className={`relative touch-none ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
+							className={`relative ${playable ? 'touch-none' : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
 							style={{ zIndex: isRaised ? 40 : index }}
 							animate={{ y: isRaised ? -8 : 0, x: card.uid === activeUid ? -12 : 0 }}
 							transition={{ type: 'spring', stiffness: 420, damping: 32 }}
@@ -118,8 +112,8 @@ export const Hand = ({
 								selected={card.uid === activeUid || (optionIndex !== undefined && selected.includes(optionIndex))}
 								targetable={(playable && !activeUid) || optionIndex !== undefined}
 								dimmed={playUids.size > 0 && !playable}
+								isFaceDown={flipped}
 							>
-								{flipped && <FaceDownCover />}
 								{playable && (
 									<button
 										type="button"
@@ -141,7 +135,7 @@ export const Hand = ({
 						className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-6 rotate-2 opacity-95"
 						style={{ left: toClientPoint(dragging.point).x, top: toClientPoint(dragging.point).y }}
 					>
-						<Card defId={dragging.defId}>{flippedUids.has(dragging.uid) && <FaceDownCover />}</Card>
+						<Card defId={dragging.defId} isFaceDown={flippedUids.has(dragging.uid)} />
 					</div>,
 					document.body,
 				)}
