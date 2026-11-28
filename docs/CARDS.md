@@ -274,7 +274,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | RUS-C1 | Rust Mite | 1 | Opposing uncovered cards in this lane get -1. | — | — |
-| RUS-C2 | Scrap-Eater | 2 | — | Destroy an opposing card with value 0 or less. | — |
+| RUS-C2 | Scrap-Eater | 3 | — | Destroy an opposing card with value 1 or less. | — |
 | RUS-C3 | Corrosion Vat | 3 | Opposing covered cards in this lane get -1. | — | — |
 
 ### Etchers: strip one target to the bone
@@ -287,7 +287,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Rust Bloom: rot the whole lane
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| RUS-B1 | Bloom Spore | 1 | Opposing face-down cards in this lane get -1. | — | — |
+| RUS-B1 | Bloom Spore | 2 | Opposing face-down cards in this lane get -1. | — | — |
 | RUS-B2 | Creeping Oxide | 2 | While this card is covered, opposing cards in this lane get -1. | — | — |
 | RUS-B3 | Rust Leviathan | 4 | — | — | Opposing uncovered cards in this lane get -1. |
 
@@ -301,7 +301,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| WAT-C1 | Night Sentry | 1 | — | — | Dawn: put the top card of your deck face-down directly under this card. |
+| WAT-C1 | Night Sentry | 2 | — | — | Dawn: put the top card of your deck face-down directly under this card. |
 | WAT-C2 | Bell of Hours | 2 | Your Dawn and Dusk effects in this lane happen twice. | — | — |
 | WAT-C3 | Watch-Captain | 3 | — | — | Dusk: draw 1. |
 
@@ -316,7 +316,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | WAT-K1 | Curfew Warden | 2 | Dusk: if your total here is higher than your opponent's, draw 1. | — | — |
-| WAT-K2 | Lamplighter | 1 | — | — | Dusk: draw 1. Discard 1 card. |
+| WAT-K2 | Lamplighter | 2 | — | — | Dusk: draw 1. Discard 1 card. |
 | WAT-K3 | Eternal Sentinel | 4 | Warded. | — | — |
 
 ---
@@ -329,22 +329,22 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| REM-C1 | Survivor | 2 | Cleared: put this card into your hand. | — | — |
-| REM-C2 | Scarred Veteran | 2 | This card gets +2 while you have fewer marks than your opponent. | — | — |
-| REM-C3 | Burial Detail | 2 | Whenever a lane is cleared, draw 1. | — | — |
+| REM-C1 | Survivor | 3 | Cleared: put this card into your hand. | — | — |
+| REM-C2 | Scarred Veteran | 3 | This card gets +2 while you have fewer marks than your opponent. | — | — |
+| REM-C3 | Burial Detail | 3 | Whenever a lane is cleared, draw 1. | — | — |
 
 ### Holdouts: dug in, never gone
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| REM-H1 | Bunker Rat | 1 | Cleared: put this card into your hand. | Draw 1. | — |
+| REM-H1 | Bunker Rat | 2 | Cleared: put this card into your hand. | Draw 1. | — |
 | REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. | — | — |
-| REM-H3 | Old Guard | 3 | This card gets +1 for each lane you have marked. | — | — |
+| REM-H3 | Old Guard | 4 | This card gets +1 for each lane you have marked. | — | — |
 
 ### Avengers: every loss is a debt
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| REM-A1 | Grudge-Bearer | 2 | Whenever your opponent wins a lane, draw 2. | — | — |
-| REM-A2 | Last Stand | 2 | Cleared: destroy an opposing card with value 2 or less. | — | — |
+| REM-A1 | Grudge-Bearer | 3 | Whenever your opponent wins a lane, draw 2. | — | — |
+| REM-A2 | Last Stand | 3 | Cleared: destroy an opposing card with value 2 or less. | — | — |
 | REM-A3 | Vengeance Oath | 3 | This card gets +3 while you have fewer marks than your opponent. | — | — |
 
 ---

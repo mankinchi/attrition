@@ -760,8 +760,8 @@ export const CARDS: CardDef[] = [
 		name: 'Scrap-Eater',
 		species: 'rustborn',
 		group: 'core',
-		value: 2,
-		surge: [{ kind: 'destroy', target: { side: 'opposing', maxValue: 0 } }],
+		value: 3,
+		surge: [{ kind: 'destroy', target: { side: 'opposing', maxValue: 1 } }],
 	},
 	{
 		id: 'RUS-C3',
@@ -800,7 +800,7 @@ export const CARDS: CardDef[] = [
 		name: 'Bloom Spore',
 		species: 'rustborn',
 		group: 'bloom',
-		value: 1,
+		value: 2,
 		presence: [
 			{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'any', facing: 'down' }, amount: -1 },
 		],
@@ -833,7 +833,7 @@ export const CARDS: CardDef[] = [
 		name: 'Night Sentry',
 		species: 'watch',
 		group: 'core',
-		value: 1,
+		value: 2,
 		stance: [{ kind: 'timed', timing: 'startOfTurn', effects: [{ kind: 'tuckFromDeck' }] }],
 	},
 	{
@@ -911,7 +911,7 @@ export const CARDS: CardDef[] = [
 		name: 'Lamplighter',
 		species: 'watch',
 		group: 'duskward',
-		value: 1,
+		value: 2,
 		stance: [
 			{
 				kind: 'timed',
@@ -936,7 +936,7 @@ export const CARDS: CardDef[] = [
 		name: 'Survivor',
 		species: 'remnant',
 		group: 'core',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }] }],
 	},
 	{
@@ -944,7 +944,7 @@ export const CARDS: CardDef[] = [
 		name: 'Scarred Veteran',
 		species: 'remnant',
 		group: 'core',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'fewerMarks' } }],
 	},
 	{
@@ -952,7 +952,7 @@ export const CARDS: CardDef[] = [
 		name: 'Burial Detail',
 		species: 'remnant',
 		group: 'core',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'onEvent', event: 'anyLaneCleared', effects: [{ kind: 'draw', count: 1 }] }],
 	},
 	{
@@ -960,7 +960,7 @@ export const CARDS: CardDef[] = [
 		name: 'Bunker Rat',
 		species: 'remnant',
 		group: 'holdouts',
-		value: 1,
+		value: 2,
 		presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }] }],
 		surge: [{ kind: 'draw', count: 1 }],
 	},
@@ -977,7 +977,7 @@ export const CARDS: CardDef[] = [
 		name: 'Old Guard',
 		species: 'remnant',
 		group: 'holdouts',
-		value: 3,
+		value: 4,
 		presence: [{ kind: 'modifyValue', applies: 'self', amount: { per: 'ownMarks', every: 1, amount: 1 } }],
 	},
 	{
@@ -985,7 +985,7 @@ export const CARDS: CardDef[] = [
 		name: 'Grudge-Bearer',
 		species: 'remnant',
 		group: 'avengers',
-		value: 2,
+		value: 3,
 		presence: [{ kind: 'onEvent', event: 'opponentWinsLane', effects: [{ kind: 'draw', count: 2 }] }],
 	},
 	{
@@ -993,7 +993,7 @@ export const CARDS: CardDef[] = [
 		name: 'Last Stand',
 		species: 'remnant',
 		group: 'avengers',
-		value: 2,
+		value: 3,
 		presence: [
 			{
 				kind: 'onEvent',
