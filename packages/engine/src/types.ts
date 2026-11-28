@@ -37,6 +37,7 @@ export type Condition =
 	| { kind: 'selfCovered' }
 	| { kind: 'handAtMost'; count: number }
 	| { kind: 'aheadInLane' }
+	| { kind: 'notAheadInLane' }
 	| { kind: 'speciesFaceUpAtLeast'; count: number }
 	| { kind: 'fewerMarks' }
 
@@ -183,7 +184,7 @@ type StepKind =
 	| { kind: 'clearLane'; lane: LaneIndex }
 	| { kind: 'victoryCheck' }
 	| { kind: 'startOfTurn' }
-	| { kind: 'timed'; source: string; abilityIndex: number; slot: 'presence' | 'stance' }
+	| { kind: 'timed'; source: string; abilityIndex: number; slot: 'presence' | 'stance'; repeat?: boolean }
 	| { kind: 'battlefieldTimed'; lane: LaneIndex }
 	| { kind: 'action' }
 	| { kind: 'endOfTurn' }

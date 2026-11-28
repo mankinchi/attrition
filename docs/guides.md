@@ -79,6 +79,7 @@ Face-down cards have no active slots.
 ### 3.1 Timed effects
 - An effect that starts with **"Start of your turn:"** or **"End of your turn:"** is a timed effect. It happens at that point of its controller's turn (§5) if its slot is active then.
 - Timed effects live in the Presence or Stance slot, never in the Surge.
+- When timed effects in a lane "happen twice", a timed effect repeats right after it resolves if the doubling is active in its lane as it starts. The repeat checks its own slot and condition again.
 
 ### 3.2 Event effects
 - An effect that starts with **"Whenever…"** or **"When…"** happens each time the event occurs, if its slot was active just before the event.
@@ -104,7 +105,7 @@ At the very start of the active player's turn, before anything else:
 - On the second player's turn, a total **equal** to the opponent's also qualifies, as long as it reaches the threshold.
 - If one or more lanes qualify, the active player must win **exactly one** of them, choosing which (§8).
 - Winning a lane **is the whole turn**. Then:
-  1. Event effects from winning still happen ("whenever you win a lane", "whoever wins this lane").
+  1. Event effects from winning and from the clear still happen ("whenever you win a lane", "whoever wins this lane", "when this card's lane is cleared", "whenever a lane is cleared").
   2. **Victory check:** if the active player has now marked all 3 lanes, they win the game.
   3. Timed effects do **not** happen: no start-of-turn effects, no action, no end-of-turn effects.
   4. **Cull**, then the turn passes.
@@ -212,6 +213,7 @@ When a player wins a lane (§5.1):
 1. **Mark or breach.** If they haven't marked this lane, they mark it (**Claim**). If they already have, they **Breach**: they steal the top card of the opponent's deck into their hand. If the opponent's deck is empty, the opponent shuffles their scrap into a new deck first. If both are empty, nothing is stolen.
 2. **Win events** happen ("whenever you win a lane", "whoever wins this lane"). Cards in the won lane still count, because the lane is not yet cleared.
 3. **Clear** the lane: both stacks go to their owners' scraps. The battlefield stays.
+4. **Clear events** happen: first "when this card's lane is cleared" effects of the cards that were in the lane, then "whenever a lane is cleared" effects, each group in trigger-queue order (§7.3). Both work from the cards' state just before the clear.
 
 Notes:
 - Each player has their own marks. A lane can be marked by both players. Marks never cancel.

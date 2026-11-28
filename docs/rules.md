@@ -8,12 +8,12 @@ Two commanders fight over three lanes on a dying world. Win the same three lanes
 Mark all 3 lanes. You mark a lane by winning it.
 
 ## 🧰 Your deck
-- Pick 3 species in a draft. Your opponent gets the other 3.
+- Pick 3 species in a draft. Your opponent picks 3 of the rest.
 - For each species, choose one of its two sub-factions.
 - Your deck is 18 cards: 3 core cards plus 3 sub-faction cards for each species.
 
 ## 🗺️ Setup
-1. Draft species: first drafter picks 1, the other picks 2, the first picks 2, the other takes the last.
+1. Draft species: picks go first drafter, other, other, first, first, other. Each of you ends with 3.
 2. Both of you secretly choose sub-factions, then reveal them.
 3. Turn over 3 random battlefields, one per lane. Each one bends the rules in its lane.
 4. Both of you secretly put one of your species in each lane as its **Banner**, then reveal.

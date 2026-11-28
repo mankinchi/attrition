@@ -70,7 +70,9 @@ export const isConditionMet = (state: GameState, condition: Condition, ctx: Effe
 		return countFaceUpOfSpecies(state, ctx.controller, getDef(state, ctx.source).species) >= condition.count
 	}
 	if (ctx.lane === undefined) return false
-	return getLaneTotal(state, ctx.lane, ctx.controller) > getLaneTotal(state, ctx.lane, getOpponent(ctx.controller))
+	const ahead =
+		getLaneTotal(state, ctx.lane, ctx.controller) > getLaneTotal(state, ctx.lane, getOpponent(ctx.controller))
+	return condition.kind === 'aheadInLane' ? ahead : !ahead
 }
 
 const getValueWith = (state: GameState, location: FieldLocation, abilities: ActiveAbility[]): number => {

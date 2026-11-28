@@ -24,7 +24,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Foundry Syndics: high tech, low life
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| IND-S1 | Gig Runner | 2 | — | Draw 1. Smuggle. | — |
+| IND-S1 | Gig Runner | 1 | — | Draw 1. Smuggle. | — |
 | IND-S2 | Chrome Picker | 2 | — | Discard up to 2 cards, then draw that many plus 1. | — |
 | IND-S3 | Augment Broker | 3 | Your other face-up cards of the same species with printed value 2 or less get +1. | — | — |
 
@@ -80,11 +80,11 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Leviathan Herd: tall stacks, huge bodies
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| TID-L1 | Calf of the Deep | 2 | Your total in this lane gets +1 for every 3 cards in your stack here. | — | — |
+| TID-L1 | Calf of the Deep | 2 | Your total in this lane gets +1 for every 4 cards in your stack here. | — | — |
 | TID-L2 | Maw Leviathan | 4 | — | — | — |
-| TID-L3 | Ancient Host | 3 | Your opponent's effects can't affect your covered cards in this lane. | Draw 1. | — |
+| TID-L3 | Ancient Host | 3 | Your opponent's effects can't affect your covered cards in this lane. | — | — |
 
-- **Maw Leviathan, Restriction:** can only be played face-up onto a stack of 2 or more of your cards.
+- **Maw Leviathan, Restriction:** can only be played face-up onto a stack of 3 or more of your cards.
 
 ### Remora Choir: buried, still singing
 | ID | Name | Val | Presence | Surge | Stance |
@@ -105,7 +105,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | SEP-C1 | Sore-Bearer | 2 | — | You may destroy another card of yours. If you do, destroy an opposing card with value 2 or less. | — |
 | SEP-C2 | Blight Deacon | 3 | — | — | Dawn: your opponent discards 1 card. |
-| SEP-C3 | Censer of Rot | 3 | Whenever one of your cards is destroyed, draw 1. | — | — |
+| SEP-C3 | Censer of Rot | 2 | Whenever one of your cards is destroyed, draw 1. | — | — |
 
 ### Pyre-Mendicants: burn your own for the swing
 | ID | Name | Val | Presence | Surge | Stance |
@@ -161,7 +161,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | CHR-C1 | Shard Seer | 2 | — | Look at the top 3 cards of your deck. You may play a card of this species face-up. Put the rest back in any order. | — |
 | CHR-C2 | Refracted Sentinel | 2 | — | Sift. Draw 1. | — |
-| CHR-C3 | Prism Arbiter | 3 | Your other face-up cards of the same species in this lane get +1. | Swap two of your Banners. | — |
+| CHR-C3 | Prism Arbiter | 3 | Your other face-up cards of the same species in this lane get +1. | Realign two of your Banners. | — |
 
 ### Echo Lattice: again, and again
 | ID | Name | Val | Presence | Surge | Stance |
@@ -218,22 +218,22 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | DRC-C1 | Drift Pilgrim | 2 | — | You may Shift this card. | — |
-| DRC-C2 | Horizon Cantor | 2 | — | Swap two of your Banners. Draw 1. | — |
+| DRC-C2 | Horizon Cantor | 2 | — | Realign two of your Banners. Draw 1. | — |
 | DRC-C3 | Choir of the Rim | 2 | Whenever you Shift a card, draw 1. | — | — |
 
 ### Event Horizon: drag the enemy out of position
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| DRC-H1 | Undertow | 3 | — | Shift an opposing card. | — |
-| DRC-H2 | Pull of the Abyss | 3 | — | Swap two of your opponent's Banners. | — |
+| DRC-H1 | Undertow | 3 | — | Shift an opposing card. Draw 1. | — |
+| DRC-H2 | Pull of the Abyss | 3 | — | Realign two of your opponent's Banners. Draw 1. | — |
 | DRC-H3 | Riptide Herald | 3 | — | You may Shift another card of yours, but not into this lane. | — |
 
 ### Singularity: collapse everything into one point
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one: move all your cards there, in order, under your stack here. | — |
+| DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one. | — |
 | DRC-G2 | Infall Choir | 1 | This card gets +2 for each of your other lanes where you have no cards. | — | — |
-| DRC-G3 | The Black Sun | 3 | Opposing cards in this lane get -1. | — | — |
+| DRC-G3 | The Black Sun | 2 | Opposing cards in this lane get -1. | — | — |
 
 ---
 
@@ -267,85 +267,85 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 
 ## 🔩 The Rustborn: a nanite tide that eats metal and memory
 *"Everything you built is food."*
-**Values:** low to mid (1–4). The Rustborn win by shrinking everything else.
+**Values:** mid (2–3). The Rustborn win by shrinking everything else.
 **Owns:** lowering opposing values, and eating cards that drop to nothing.
 
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| RUS-C1 | Rust Mite | 1 | Opposing uncovered cards in this lane get -1. | — | — |
-| RUS-C2 | Scrap-Eater | 2 | — | Destroy an opposing card with value 0 or less. | — |
-| RUS-C3 | Corrosion Vat | 3 | Opposing covered cards in this lane get -1. | — | — |
+| RUS-C1 | Rust Mite | 2 | Opposing uncovered cards in this lane get -1. | — | — |
+| RUS-C2 | Scrap-Eater | 3 | — | Destroy an opposing card with value 1 or less. | — |
+| RUS-C3 | Corrosion Vat | 3 | Opposing covered face-up cards in this lane get -1. | — | — |
 
 ### Etchers: strip one target to the bone
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | RUS-E1 | Acid Etcher | 2 | — | — | Opposing uncovered cards in this lane get -2. |
-| RUS-E2 | Scour Swarm | 1 | Opposing uncovered face-up cards get -1. | — | — |
+| RUS-E2 | Scour Swarm | 2 | Opposing uncovered face-up cards get -1. | — | — |
 | RUS-E3 | Devourer Engine | 3 | — | Destroy an opposing card with value 1 or less. | — |
 
 ### Rust Bloom: rot the whole lane
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| RUS-B1 | Bloom Spore | 1 | Opposing face-down cards in this lane get -1. | — | — |
-| RUS-B2 | Creeping Oxide | 2 | While this card is covered, opposing cards in this lane get -1. | — | — |
-| RUS-B3 | Rust Leviathan | 4 | — | — | Opposing uncovered cards in this lane get -1. |
+| RUS-B1 | Bloom Spore | 2 | Opposing face-down cards in this lane get -1. | — | — |
+| RUS-B2 | Creeping Oxide | 2 | While this card is covered, opposing uncovered cards in this lane get -1. | — | — |
+| RUS-B3 | Rust Leviathan | 3 | — | — | Opposing uncovered cards in this lane get -1. |
 
 ---
 
 ## ⏳ The Last Watch: undying sentries who never leave their post
 *"The night is long. We are longer."*
-**Values:** mid (1–4). A sentry is slow, and pays out every single turn.
+**Values:** mid (2–4). A sentry is slow, and pays out every single turn.
 **Owns:** Dawn and Dusk timed effects.
 
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| WAT-C1 | Night Sentry | 1 | — | — | Dawn: put the top card of your deck face-down directly under this card. |
+| WAT-C1 | Night Sentry | 2 | — | — | Dawn: if your total here isn't higher than your opponent's, put the top card of your deck face-down directly under this card. |
 | WAT-C2 | Bell of Hours | 2 | Your Dawn and Dusk effects in this lane happen twice. | — | — |
-| WAT-C3 | Watch-Captain | 3 | — | — | Dusk: draw 1. |
+| WAT-C3 | Watch-Captain | 3 | — | — | Dusk: if your total here isn't higher than your opponent's, draw 1. |
 
 ### Dawnguard: every morning, a little more
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | WAT-D1 | Reveille Herald | 2 | — | — | Dawn: Smuggle. |
-| WAT-D2 | Lantern-Bearer | 2 | Dawn: if you hold 2 or fewer cards, draw 1. | — | — |
+| WAT-D2 | Lantern-Bearer | 3 | Dawn: if you hold 2 or fewer cards, draw 1. | — | — |
 | WAT-D3 | Sunrise Vow | 3 | — | — | Dawn: destroy an opposing card in this lane with value 1 or less. |
 
 ### Duskward: every night, a little more
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | WAT-K1 | Curfew Warden | 2 | Dusk: if your total here is higher than your opponent's, draw 1. | — | — |
-| WAT-K2 | Lamplighter | 1 | — | — | Dusk: draw 1. Discard 1 card. |
+| WAT-K2 | Lamplighter | 2 | — | — | Dusk: draw 1. Discard 1 card. |
 | WAT-K3 | Eternal Sentinel | 4 | Warded. | — | — |
 
 ---
 
 ## 🪖 The Remnant: veterans who outlived every purge
 *"Clear the lane. We'll still be standing."*
-**Values:** mid (1–3). They lose lanes and keep coming.
+**Values:** mid (2–3). They lose lanes and keep coming.
 **Owns:** lane clears and comebacks.
 
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| REM-C1 | Survivor | 2 | Cleared: put this card into your hand. | — | — |
+| REM-C1 | Survivor | 2 | Cleared: put this card into your hand. Draw 1. | — | — |
 | REM-C2 | Scarred Veteran | 2 | This card gets +2 while you have fewer marks than your opponent. | — | — |
-| REM-C3 | Burial Detail | 2 | Whenever a lane is cleared, draw 1. | — | — |
+| REM-C3 | Burial Detail | 3 | Whenever a lane is cleared, draw 1. | — | — |
 
 ### Holdouts: dug in, never gone
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| REM-H1 | Bunker Rat | 1 | Cleared: put this card into your hand. | Draw 1. | — |
-| REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. | — | — |
-| REM-H3 | Old Guard | 3 | This card gets +1 for each lane you have marked. | — | — |
+| REM-H1 | Bunker Rat | 2 | Cleared: put this card into your hand. | Draw 2. | — |
+| REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. Draw 1. | — | — |
+| REM-H3 | Old Guard | 4 | This card gets +1 for each lane you have marked. | — | — |
 
 ### Avengers: every loss is a debt
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| REM-A1 | Grudge-Bearer | 2 | Whenever your opponent wins a lane, draw 2. | — | — |
-| REM-A2 | Last Stand | 2 | Cleared: destroy an opposing card with value 2 or less. | — | — |
-| REM-A3 | Vengeance Oath | 3 | This card gets +3 while you have fewer marks than your opponent. | — | — |
+| REM-A1 | Grudge-Bearer | 3 | Whenever your opponent wins a lane, draw 2. | — | — |
+| REM-A2 | Last Stand | 3 | Cleared: destroy an opposing card with value 3 or less. | — | — |
+| REM-A3 | Vengeance Oath | 3 | This card gets +2 while you have fewer marks than your opponent. | — | — |
 
 ---
 

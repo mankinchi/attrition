@@ -180,7 +180,17 @@ describe('applyAction', () => {
 			addFaceDownCards(state, 0, 0, 4)
 			const survivor = addToField(state, 0, 0, 'REM-C1')
 
-			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toStrictEqual([survivor])
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toContain(survivor)
+		})
+
+		it('draws 1 with Survivor after returning it to hand when its lane is cleared', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addFaceDownCards(state, 0, 0, 4)
+			const survivor = addToField(state, 0, 0, 'REM-C1')
+			const drawn = addToDeck(state, 0, 'GOR-C2')
+
+			expect(choose(beginTurn(state, 0), isLane(0)).players[0].hand).toStrictEqual([survivor, drawn])
 		})
 
 		it('draws with Burial Detail when another lane is cleared', () => {
@@ -191,6 +201,26 @@ describe('applyAction', () => {
 			const drawn = addToDeck(state, 1, 'GOR-C2')
 
 			expect(choose(beginTurn(state, 0), isLane(0)).players[1].hand).toStrictEqual([drawn])
+		})
+
+		it('draws with Burial Detail when its own lane is cleared', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addFaceDownCards(state, 0, 0, 5)
+			addToField(state, 1, 0, 'REM-C3')
+			const drawn = addToDeck(state, 1, 'GOR-C2')
+
+			expect(choose(beginTurn(state, 0), isLane(0)).players[1].hand).toStrictEqual([drawn])
+		})
+
+		it('returns Survivor to hand before Burial Detail under it draws from an empty deck', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addFaceDownCards(state, 0, 0, 5)
+			const burialDetail = addToField(state, 1, 0, 'REM-C3')
+			const survivor = addToField(state, 1, 0, 'REM-C1')
+
+			expect(choose(beginTurn(state, 0), isLane(0)).players[1].hand).toStrictEqual([survivor, burialDetail])
 		})
 
 		it('draws 2 with Grudge-Bearer when the opponent wins a lane', () => {
@@ -206,18 +236,6 @@ describe('applyAction', () => {
 	})
 
 	describe('normal turn', () => {
-		it('resolves Dusk effects in Bell of Hours’ lane twice', () => {
-			expect.hasAssertions()
-			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addToField(state, 0, 1, 'WAT-C2')
-			addToField(state, 0, 1, 'WAT-C3')
-			addToDeck(state, 0, 'GOR-C2')
-			addToDeck(state, 0, 'GOR-C2')
-			const filler = addToHand(state, 0, 'GOR-C2')
-
-			expect(choose(beginTurn(state, 0), isPlayOf(filler, 0, false)).players[0].hand).toHaveLength(2)
-		})
-
 		it('fires start-of-turn effects before the action', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
@@ -266,6 +284,38 @@ describe('applyAction', () => {
 			beginTurn(state, 0)
 
 			expect(choose(state, isPlayOf(labourer, 0)).pending?.prompt).toBe('cull')
+		})
+
+		it('resolves Dusk effects in Bell of Hours’ lane twice', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 1, 'WAT-C2')
+			addToField(state, 0, 1, 'WAT-C3')
+			addFaceDownCards(state, 1, 1, 3)
+			addToDeck(state, 0, 'GOR-C2')
+			addToDeck(state, 0, 'GOR-C2')
+			const filler = addToHand(state, 0, 'GOR-C2')
+
+			expect(choose(beginTurn(state, 0), isPlayOf(filler, 0, false)).players[0].hand).toHaveLength(2)
+		})
+
+		it('tucks a card under Night Sentry at Dawn when its lane total is not higher', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 1, 'WAT-C1')
+			addFaceDownCards(state, 1, 1, 1)
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).lanes[1]?.stacks[0]).toHaveLength(2)
+		})
+
+		it('tucks nothing under Night Sentry at Dawn when its lane total is higher', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 1, 'WAT-C1')
+			addToDeck(state, 0, 'GOR-C2')
+
+			expect(beginTurn(state, 0).lanes[1]?.stacks[0]).toHaveLength(1)
 		})
 	})
 
