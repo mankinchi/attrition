@@ -38,7 +38,7 @@ export const CARDS: CardDef[] = [
 		name: 'Gig Runner',
 		species: 'indentured',
 		group: 'syndics',
-		value: 2,
+		value: 1,
 		surge: [
 			{ kind: 'draw', count: 1 },
 			{ kind: 'playFromHand', facing: 'down', optional: true },
@@ -50,14 +50,14 @@ export const CARDS: CardDef[] = [
 		species: 'indentured',
 		group: 'syndics',
 		value: 2,
-		surge: [{ kind: 'discardThenDraw', max: 2, bonus: 2 }],
+		surge: [{ kind: 'discardThenDraw', max: 2, bonus: 1 }],
 	},
 	{
 		id: 'IND-S3',
 		name: 'Augment Broker',
 		species: 'indentured',
 		group: 'syndics',
-		value: 2,
+		value: 3,
 		presence: [
 			{
 				kind: 'modifyValue',
@@ -215,7 +215,6 @@ export const CARDS: CardDef[] = [
 		group: 'herd',
 		value: 3,
 		presence: [{ kind: 'protect', applies: 'ownCoveredInLane' }],
-		surge: [{ kind: 'draw', count: 1 }],
 	},
 	{
 		id: 'TID-R1',

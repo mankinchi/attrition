@@ -24,9 +24,9 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 ### Foundry Syndics: high tech, low life
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| IND-S1 | Gig Runner | 2 | — | Draw 1. Smuggle. | — |
-| IND-S2 | Chrome Picker | 2 | — | Discard up to 2 cards, then draw that many plus 2. | — |
-| IND-S3 | Augment Broker | 2 | Your other face-up cards of the same species with printed value 2 or less get +1. | — | — |
+| IND-S1 | Gig Runner | 1 | — | Draw 1. Smuggle. | — |
+| IND-S2 | Chrome Picker | 2 | — | Discard up to 2 cards, then draw that many plus 1. | — |
+| IND-S3 | Augment Broker | 3 | Your other face-up cards of the same species with printed value 2 or less get +1. | — | — |
 
 ### Arcology Saints: low tech, high life
 | ID | Name | Val | Presence | Surge | Stance |
@@ -82,7 +82,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | TID-L1 | Calf of the Deep | 2 | Your total in this lane gets +1 for every 4 cards in your stack here. | — | — |
 | TID-L2 | Maw Leviathan | 4 | — | — | — |
-| TID-L3 | Ancient Host | 3 | Your opponent's effects can't affect your covered cards in this lane. | Draw 1. | — |
+| TID-L3 | Ancient Host | 3 | Your opponent's effects can't affect your covered cards in this lane. | — | — |
 
 - **Maw Leviathan, Restriction:** can only be played face-up onto a stack of 3 or more of your cards.
 
