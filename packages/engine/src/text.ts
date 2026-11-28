@@ -93,7 +93,7 @@ const describeEffect = (effect: Effect): string => {
 		case 'playFromDeckTop':
 			return `Look at the top ${effect.look} cards of your deck. You may play ${effect.species === 'same' ? 'a card of this species' : 'one of them'} face-up. Put the rest back in any order.`
 		case 'shift':
-			return `${effect.optional ? 'You may Shift' : 'Shift'} ${effect.target === 'self' ? 'this card' : describeFilter(effect.target)}.`
+			return `${effect.optional ? 'You may Shift' : 'Shift'} ${effect.target === 'self' ? 'this card' : describeFilter(effect.target)}${effect.notIntoThisLane ? ', but not into this lane' : ''}.`
 		case 'collapse':
 			return 'Collapse another of your lanes into this one: move all your cards there, in order, under your stack here.'
 		case 'swapWithOpposing':

@@ -54,7 +54,7 @@ export type Effect =
 	| { kind: 'stealFromHandThenGive' }
 	| { kind: 'stealFromField'; target: CardFilter }
 	| { kind: 'playFromDeckTop'; look: number; species?: 'same' }
-	| { kind: 'shift'; target: CardFilter | 'self'; optional?: boolean }
+	| { kind: 'shift'; target: CardFilter | 'self'; optional?: boolean; notIntoThisLane?: boolean }
 	| { kind: 'collapse' }
 	| { kind: 'swapWithOpposing' }
 	| { kind: 'realign'; whose?: 'opposing' }

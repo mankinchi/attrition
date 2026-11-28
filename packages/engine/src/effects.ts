@@ -347,7 +347,10 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 		}
 		case 'shift': {
 			const listDestinationsFor = (from: FieldLocation) =>
-				LANES.filter((lane) => lane !== from.lane && allowsShift(lane))
+				LANES.filter(
+					(lane) =>
+						lane !== from.lane && allowsShift(lane) && !(effect.notIntoThisLane && lane === sourceLocation?.lane),
+				)
 			const isSelf = effect.target === 'self'
 			if (item.stage === 0) {
 				const candidates =

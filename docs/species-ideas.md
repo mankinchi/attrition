@@ -48,7 +48,7 @@ All species ideas so far. ✅ marks the nine in the game. Each idea lists its va
 - **Echo Lattice:** Recall cards and replay them to fire their Surges again.
 - **Prophecy Lattice:** look at deck tops, reorder decks, look at hidden cards.
 - **Values:** mid (1–4).
-- **Owns:** information and deck order.
+- **Owns:** information, deck order and Banners (Prism Arbiter).
 
 ## ✅ The Drowned Choir: a cult orbiting a black hole
 - **Event Horizon:** move cards between lanes and swap Banners.

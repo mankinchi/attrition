@@ -154,7 +154,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 ## 💎 The Chronoliths: crystal minds living through time out of order
 *"We have already lost. We are here to change that."*
 **Values:** mid (1–4). Their strength is knowing, not mass.
-**Owns:** information, deck order, Recall and replay.
+**Owns:** information, deck order, Recall and replay, Banners (Prism Arbiter).
 
 ### Core
 | ID | Name | Val | Presence | Surge | Stance |
@@ -226,7 +226,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 |---|---|---|---|---|---|
 | DRC-H1 | Undertow | 3 | — | Shift an opposing card. | — |
 | DRC-H2 | Pull of the Abyss | 3 | — | Swap two of your opponent's Banners. | — |
-| DRC-H3 | Riptide Herald | 3 | — | You may Shift another of your cards. | — |
+| DRC-H3 | Riptide Herald | 3 | — | You may Shift another of your cards, but not into this lane. | — |
 
 ### Singularity: collapse everything into one point
 | ID | Name | Val | Presence | Surge | Stance |

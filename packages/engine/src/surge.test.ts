@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-	addToDeck,
-	addToField,
-	addToHand,
-	beginTurn,
-	choose,
-	createTestGame,
-	isCard,
-	isLane,
-	isPlayOf,
-} from './testing.ts'
+import { addToDeck, addToField, addToHand, beginTurn, choose, createTestGame, isCard, isPlayOf } from './testing.ts'
 
 describe('applyAction', () => {
 	describe('Surge on play', () => {
@@ -72,27 +62,27 @@ describe('applyAction', () => {
 			beginTurn(state, 1)
 
 			const afterPlay = choose(state, isPlayOf(herald, 2))
-			const afterShift = choose(choose(afterPlay, isCard(cover)), isLane(2))
+			const afterShift = choose(afterPlay, isCard(cover))
 
 			expect(
 				[...afterPlay.events, ...afterShift.events]
-					.filter((event) => event.kind === 'surge')
-					.map((event) => event.data?.uid),
-			).toStrictEqual([herald, uncovered])
+					.filter((event) => event.kind === 'surge' || event.kind === 'shift')
+					.map((event) => (event.kind === 'shift' ? 'shift' : event.data?.uid)),
+			).toStrictEqual([herald, 'shift', uncovered])
 		})
 
-		it('covers the shifting card when its Surge moves a card onto its own stack', () => {
+		it("shifts the chosen card into the one lane that is neither Riptide Herald's nor its own", () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-07', 'BF-07', 'BF-07'])
-			state.players[1].banners = ['sepsis', 'gorrak', 'drowned']
-			addToField(state, 1, 0, 'IND-C1')
-			const cover = addToField(state, 1, 0, 'GOR-C2')
+			state.players[1].banners = ['chronoliths', 'drowned', 'gorrak']
+			addToField(state, 1, 0, 'CHR-E2')
+			const pilgrim = addToField(state, 1, 0, 'DRC-C1')
 			const herald = addToHand(state, 1, 'DRC-H3')
 			beginTurn(state, 1)
 
-			const next = choose(choose(choose(state, isPlayOf(herald, 2)), isCard(cover)), isLane(2))
-
-			expect(next.lanes[2]?.stacks[1].map((card) => card.uid)).toStrictEqual([herald, cover])
+			expect(choose(choose(state, isPlayOf(herald, 1)), isCard(pilgrim)).lanes[2]?.stacks[1]).toStrictEqual([
+				{ uid: pilgrim, faceUp: true },
+			])
 		})
 	})
 

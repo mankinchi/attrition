@@ -641,7 +641,7 @@ export const CARDS: CardDef[] = [
 		species: 'drowned',
 		group: 'horizon',
 		value: 3,
-		surge: [{ kind: 'shift', target: { side: 'own', other: true }, optional: true }],
+		surge: [{ kind: 'shift', target: { side: 'own', other: true }, optional: true, notIntoThisLane: true }],
 	},
 	{
 		id: 'DRC-G1',
