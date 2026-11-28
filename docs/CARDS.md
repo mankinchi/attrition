@@ -161,7 +161,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | CHR-C1 | Shard Seer | 2 | — | Look at the top 3 cards of your deck. You may play a card of this species face-up. Put the rest back in any order. | — |
 | CHR-C2 | Refracted Sentinel | 2 | — | Sift. Draw 1. | — |
-| CHR-C3 | Prism Arbiter | 3 | Your other face-up cards of the same species in this lane get +1. | Swap two of your Banners. | — |
+| CHR-C3 | Prism Arbiter | 3 | Your other face-up cards of the same species in this lane get +1. | Realign two of your Banners. | — |
 
 ### Echo Lattice: again, and again
 | ID | Name | Val | Presence | Surge | Stance |
@@ -218,20 +218,20 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | DRC-C1 | Drift Pilgrim | 2 | — | You may Shift this card. | — |
-| DRC-C2 | Horizon Cantor | 2 | — | Swap two of your Banners. Draw 1. | — |
+| DRC-C2 | Horizon Cantor | 2 | — | Realign two of your Banners. Draw 1. | — |
 | DRC-C3 | Choir of the Rim | 2 | Whenever you Shift a card, draw 1. | — | — |
 
 ### Event Horizon: drag the enemy out of position
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
 | DRC-H1 | Undertow | 3 | — | Shift an opposing card. | — |
-| DRC-H2 | Pull of the Abyss | 3 | — | Swap two of your opponent's Banners. | — |
+| DRC-H2 | Pull of the Abyss | 3 | — | Realign two of your opponent's Banners. | — |
 | DRC-H3 | Riptide Herald | 3 | — | You may Shift another card of yours, but not into this lane. | — |
 
 ### Singularity: collapse everything into one point
 | ID | Name | Val | Presence | Surge | Stance |
 |---|---|---|---|---|---|
-| DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one: move all your cards there, in order, under your stack here. | — |
+| DRC-G1 | Collapse Rite | 2 | — | Collapse another of your lanes into this one. | — |
 | DRC-G2 | Infall Choir | 1 | This card gets +2 for each of your other lanes where you have no cards. | — | — |
 | DRC-G3 | The Black Sun | 3 | Opposing cards in this lane get -1. | — | — |
 

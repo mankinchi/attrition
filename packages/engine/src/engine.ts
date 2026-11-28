@@ -62,19 +62,13 @@ const getTimedSteps = (state: GameState, timing: 'startOfTurn' | 'endOfTurn') =>
 	if (timing === 'startOfTurn') {
 		for (const lane of LANES) steps.push({ kind: 'battlefieldTimed', lane })
 	}
-	const doubledLanes = new Set(
-		listActiveAbilities(state).flatMap(({ location, ability }) =>
-			ability.kind === 'doubleTimed' && location.side === state.active ? [location.lane] : [],
-		),
-	)
 	for (const location of listFieldCards(state)) {
 		if (location.side !== state.active) continue
 		const def = getDef(state, location.uid)
-		const times = doubledLanes.has(location.lane) ? 2 : 1
 		for (const slot of ['presence', 'stance'] as const) {
 			def[slot]?.forEach((ability, abilityIndex) => {
 				if (ability.kind !== 'timed' || ability.timing !== timing) return
-				for (let i = 0; i < times; i++) steps.push({ kind: 'timed', source: location.uid, abilityIndex, slot })
+				steps.push({ kind: 'timed', source: location.uid, abilityIndex, slot })
 			})
 		}
 	}
@@ -271,6 +265,13 @@ const runStep = (state: GameState, step: Step): 'done' | 'waiting' => {
 			const ctx = getContextForLocation(location)
 			if (ability.condition && !isConditionMet(state, ability.condition, ctx)) return 'done'
 			pushEffects(state, ability.effects, ctx)
+			const doubled = listActiveAbilities(state).some(
+				(entry) =>
+					entry.ability.kind === 'doubleTimed' &&
+					entry.location.side === location.side &&
+					entry.location.lane === location.lane,
+			)
+			if (doubled && !step.repeat) state.steps.unshift({ ...step, repeat: true })
 			return 'done'
 		}
 		case 'action': {

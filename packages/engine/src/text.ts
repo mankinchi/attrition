@@ -49,7 +49,9 @@ const describeCondition = (condition: Condition, joiner: 'while' | 'if') => {
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const lowerFirst = (text: string) =>
-	KEYWORDS.some((keyword) => text.startsWith(keyword.name)) ? text : text.charAt(0).toLowerCase() + text.slice(1)
+	KEYWORDS.some((keyword) => new RegExp(`^${keyword.name}\\b`).test(text))
+		? text
+		: text.charAt(0).toLowerCase() + text.slice(1)
 
 const describeEffect = (effect: Effect): string => {
 	switch (effect.kind) {
@@ -82,7 +84,7 @@ const describeEffect = (effect: Effect): string => {
 			return 'Destroy this card.'
 		case 'flip':
 			if (effect.to === 'down' && effect.target.side === 'opposing') {
-				return `${effect.optional ? 'You may silence' : 'Silence'} ${describeFilter(effect.target)}.`
+				return `${effect.optional ? 'You may Silence' : 'Silence'} ${describeFilter(effect.target)}.`
 			}
 			return `${effect.optional ? 'You may flip' : 'Flip'} ${describeFilter(effect.target)}${effect.to ? ` face-${effect.to}` : ''}.`
 		case 'flipSelf':
@@ -105,11 +107,11 @@ const describeEffect = (effect: Effect): string => {
 		case 'shift':
 			return `${effect.optional ? 'You may Shift' : 'Shift'} ${effect.target === 'self' ? 'this card' : describeFilter(effect.target)}${effect.notIntoThisLane ? ', but not into this lane' : ''}.`
 		case 'collapse':
-			return 'Collapse another of your lanes into this one: move all your cards there, in order, under your stack here.'
+			return 'Collapse another of your lanes into this one.'
 		case 'swapWithOpposing':
 			return 'Swap this card with the opposing uncovered card in this lane. Each of you takes the other’s card, and this card goes face-down.'
 		case 'realign':
-			return effect.whose === 'opposing' ? 'Swap two of your opponent’s Banners.' : 'Swap two of your Banners.'
+			return effect.whose === 'opposing' ? 'Realign two of your opponent’s Banners.' : 'Realign two of your Banners.'
 		case 'recall':
 			return `Recall ${describeFilter(effect.target)}.${effect.resolveSurge ? ' Then resolve its Surge.' : ''}`
 		case 'copySurge':
@@ -129,25 +131,18 @@ const describeEffect = (effect: Effect): string => {
 
 const describeEffects = (effects: Effect[]) => effects.map(describeEffect).join(' ')
 
-const EVENT_KEYWORD: Partial<Record<GameEventTrigger, string>> = {
-	selfCovered: 'Buried',
-	selfDestroyed: 'Last rites',
-	youWinLane: 'Spoils',
-	selfCleared: 'Cleared',
-}
-
-const EVENT_TEXT: Record<GameEventTrigger, string> = {
-	ownFaceDownFlippedUp: 'Whenever one of your face-down cards is flipped face-up',
-	ownCardDestroyed: 'Whenever one of your cards is destroyed',
-	opponentDiscards: 'Whenever your opponent discards',
-	youWinLane: 'Whenever you win a lane',
-	youRecall: 'Whenever you Recall one of your cards',
-	youShift: 'Whenever you Shift a card',
-	selfCleared: 'When this card’s lane is cleared',
-	anyLaneCleared: 'Whenever a lane is cleared',
-	opponentWinsLane: 'Whenever your opponent wins a lane',
-	selfCovered: 'When this card becomes covered',
-	selfDestroyed: 'When this card is destroyed',
+const EVENT_LEAD_IN: Record<GameEventTrigger, string> = {
+	ownFaceDownFlippedUp: 'Whenever one of your face-down cards is flipped face-up,',
+	ownCardDestroyed: 'Whenever one of your cards is destroyed,',
+	opponentDiscards: 'Whenever your opponent discards,',
+	youWinLane: 'Spoils:',
+	youRecall: 'Whenever you Recall one of your cards,',
+	youShift: 'Whenever you Shift a card,',
+	selfCleared: 'Cleared:',
+	anyLaneCleared: 'Whenever a lane is cleared,',
+	opponentWinsLane: 'Whenever your opponent wins a lane,',
+	selfCovered: 'Buried:',
+	selfDestroyed: 'Last rites:',
 }
 
 const describeScaling = (amount: ValueAmount) => {
@@ -179,9 +174,11 @@ const describeAbility = (ability: Ability): string => {
 		case 'modifyValue': {
 			if (
 				ability.applies === 'self' &&
+				!ability.condition &&
 				typeof ability.amount !== 'number' &&
 				ability.amount.per === 'otherOwnSpeciesFaceUp' &&
-				ability.amount.every === 1
+				ability.amount.every === 1 &&
+				ability.amount.amount > 0
 			) {
 				return `Kin +${ability.amount.amount}.`
 			}
@@ -192,7 +189,7 @@ const describeAbility = (ability: Ability): string => {
 			const condition = ability.condition ? ` ${describeCondition(ability.condition, 'while')}` : ''
 			if (ability.applies === 'self') return `This card gets ${sign}${per}${condition}.`
 			if (ability.condition?.kind === 'selfCovered') {
-				return `While this card is covered, ${describeFilter(ability.applies, true)} get ${sign}.`
+				return `While this card is covered, ${describeFilter(ability.applies, true)} get ${sign}${per}.`
 			}
 			return `${capitalise(describeFilter(ability.applies, true))} get ${sign}${condition}.`
 		}
@@ -226,11 +223,8 @@ const describeAbility = (ability: Ability): string => {
 			const condition = ability.condition ? `${describeCondition(ability.condition, 'if')}, ` : ''
 			return `${timing}: ${condition}${lowerFirst(describeEffects(ability.effects))}`
 		}
-		case 'onEvent': {
-			const keyword = EVENT_KEYWORD[ability.event]
-			if (keyword) return `${keyword}: ${lowerFirst(describeEffects(ability.effects))}`
-			return `${EVENT_TEXT[ability.event]}, ${lowerFirst(describeEffects(ability.effects))}`
-		}
+		case 'onEvent':
+			return `${EVENT_LEAD_IN[ability.event]} ${lowerFirst(describeEffects(ability.effects))}`
 	}
 }
 
@@ -272,7 +266,7 @@ export const KEYWORDS = [
 	{ name: 'Dawn', reminder: 'Happens at the start of your turn while this slot is active.' },
 	{ name: 'Dusk', reminder: 'Happens at the end of your turn while this slot is active.' },
 	{ name: 'Warded', reminder: 'Your opponent’s effects can’t affect this card.' },
-	{ name: 'Buried', reminder: 'Happens when a card is placed on top of this one.' },
+	{ name: 'Buried', reminder: 'Happens when this card becomes covered.' },
 	{ name: 'Last rites', reminder: 'Happens when this card is destroyed.' },
 	{ name: 'Spoils', reminder: 'Happens whenever you win a lane.' },
 	{ name: 'Cleared', reminder: 'Happens when this card’s lane is cleared, after it goes to the scrap.' },

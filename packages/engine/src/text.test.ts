@@ -92,6 +92,204 @@ describe('describeCard', () => {
 			'Smuggle.',
 		)
 	})
+
+	it('returns Last rites for an effect when the card is destroyed', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [
+					{
+						kind: 'onEvent',
+						event: 'selfDestroyed',
+						effects: [{ kind: 'destroy', target: { side: 'opposing', lane: 'this' } }],
+					},
+				],
+			}).presence,
+		).toBe('Last rites: destroy an opposing card in this lane.')
+	})
+
+	it('returns Spoils for an effect whenever you win a lane', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [{ kind: 'onEvent', event: 'youWinLane', effects: [{ kind: 'draw', count: 1 }] }],
+			}).presence,
+		).toBe('Spoils: draw 1.')
+	})
+
+	it('returns Cleared for an effect when the card’s lane is cleared', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [{ kind: 'onEvent', event: 'selfCleared', effects: [{ kind: 'recoverSelf' }] }],
+			}).presence,
+		).toBe('Cleared: put this card into your hand.')
+	})
+
+	it('returns a Whenever sentence for an effect when any lane is cleared', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [{ kind: 'onEvent', event: 'anyLaneCleared', effects: [{ kind: 'draw', count: 1 }] }],
+			}).presence,
+		).toBe('Whenever a lane is cleared, draw 1.')
+	})
+
+	it('returns a keyword effect capitalised after Dawn', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [{ kind: 'timed', timing: 'startOfTurn', effects: [{ kind: 'millTopOptional' }] }],
+			}).presence,
+		).toBe('Dawn: Sift.')
+	})
+
+	it('returns Sift for an optional mill of the top card', () => {
+		expect.hasAssertions()
+
+		expect(describeCard({ ...CARD, surge: [{ kind: 'millTopOptional' }, { kind: 'draw', count: 1 }] }).surge).toBe(
+			'Sift. Draw 1.',
+		)
+	})
+
+	it('returns Silence capitalised for an optional flip of an opposing card face-down', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				surge: [{ kind: 'flip', target: { side: 'opposing', facing: 'up' }, to: 'down', optional: true }],
+			}).surge,
+		).toBe('You may Silence an opposing face-up card.')
+	})
+
+	it('returns Realign for swapping two of your Banners', () => {
+		expect.hasAssertions()
+
+		expect(describeCard({ ...CARD, surge: [{ kind: 'realign' }] }).surge).toBe('Realign two of your Banners.')
+	})
+
+	it('returns doubled Dawn and Dusk effects for doubleTimed', () => {
+		expect.hasAssertions()
+
+		expect(describeCard({ ...CARD, presence: [{ kind: 'doubleTimed' }] }).presence).toBe(
+			'Your Dawn and Dusk effects in this lane happen twice.',
+		)
+	})
+
+	it('returns a self bonus while you have fewer marks', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [{ kind: 'modifyValue', applies: 'self', amount: 2, condition: { kind: 'fewerMarks' } }],
+			}).presence,
+		).toBe('This card gets +2 while you have fewer marks than your opponent.')
+	})
+
+	it('returns a modifier on opposing covered cards for reach covered', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'covered' }, amount: -1 }],
+			}).presence,
+		).toBe('Opposing covered cards in this lane get -1.')
+	})
+
+	it('returns a While covered sentence for a modifier on other cards conditioned on this card being covered', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [
+					{
+						kind: 'modifyValue',
+						applies: { side: 'opposing', lane: 'this', reach: 'any' },
+						amount: -1,
+						condition: { kind: 'selfCovered' },
+					},
+				],
+			}).presence,
+		).toBe('While this card is covered, opposing cards in this lane get -1.')
+	})
+
+	it('returns the scaling in a While covered sentence for a scaled modifier', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [
+					{
+						kind: 'modifyValue',
+						applies: { side: 'opposing', lane: 'this', reach: 'any' },
+						amount: { per: 'ownMarks', every: 1, amount: -1 },
+						condition: { kind: 'selfCovered' },
+					},
+				],
+			}).presence,
+		).toBe('While this card is covered, opposing cards in this lane get -1 for each lane you have marked.')
+	})
+
+	it('returns Kin for a self bonus per other face-up card of the species', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [
+					{ kind: 'modifyValue', applies: 'self', amount: { per: 'otherOwnSpeciesFaceUp', every: 1, amount: 1 } },
+				],
+			}).presence,
+		).toBe('Kin +1.')
+	})
+
+	it('returns a full sentence instead of Kin when the bonus has a condition', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [
+					{
+						kind: 'modifyValue',
+						applies: 'self',
+						amount: { per: 'otherOwnSpeciesFaceUp', every: 1, amount: 1 },
+						condition: { kind: 'fewerMarks' },
+					},
+				],
+			}).presence,
+		).toBe(
+			'This card gets +1 for each of your other face-up cards of this species while you have fewer marks than your opponent.',
+		)
+	})
+
+	it('returns a full sentence instead of Kin when the amount is negative', () => {
+		expect.hasAssertions()
+
+		expect(
+			describeCard({
+				...CARD,
+				presence: [
+					{ kind: 'modifyValue', applies: 'self', amount: { per: 'otherOwnSpeciesFaceUp', every: 1, amount: -1 } },
+				],
+			}).presence,
+		).toBe('This card gets -1 for each of your other face-up cards of this species.')
+	})
 })
 
 describe('describeBattlefield', () => {

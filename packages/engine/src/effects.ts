@@ -517,13 +517,13 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 		}
 		case 'recoverSelf': {
 			const uid = ctx.source
-			const owner = uid ? state.cards[uid]?.owner : undefined
-			if (!uid || owner === undefined) return
-			const ownerState = state.players[owner]
-			if (!ownerState.scrap.includes(uid)) return
-			ownerState.scrap.splice(ownerState.scrap.indexOf(uid), 1)
+			if (!uid) return
+			const ownerState = state.players[ctx.controller]
+			const index = ownerState.scrap.indexOf(uid)
+			if (index === -1) return
+			ownerState.scrap.splice(index, 1)
 			ownerState.hand.push(uid)
-			state.events.push({ kind: 'scrapToHand', player: owner, data: { uid } })
+			state.events.push({ kind: 'scrapToHand', player: ctx.controller, data: { uid } })
 			return
 		}
 		case 'millTopOptional': {
