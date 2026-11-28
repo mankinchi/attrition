@@ -139,6 +139,8 @@ export const Lane = ({
 		</div>
 	)
 
+	const plateBackground = `linear-gradient(rgb(20 25 28 / 0.55), rgb(20 25 28 / 0.92)), url(/art/${laneView.battlefield}.png)`
+
 	const plate = (
 		<>
 			<div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -178,13 +180,15 @@ export const Lane = ({
 					type="button"
 					onClick={() => onPick(laneOptionIndex)}
 					aria-pressed={isPlateSelected}
-					className={`flex flex-col gap-0.5 rounded-lg border-2 border-ember p-2 text-left shadow-[0_0_24px_-6px] shadow-ember/60 ${isPlateSelected ? 'bg-ember/18' : 'bg-panel'}`}
+					className={`flex flex-col gap-0.5 rounded-lg border-2 border-ember bg-panel bg-cover bg-center p-2 text-left shadow-[0_0_24px_-6px] shadow-ember/60 ${isPlateSelected ? 'ring-2 ring-ember' : ''}`}
+					style={{ backgroundImage: plateBackground }}
 				>
 					{plate}
 				</button>
 			) : (
 				<div
-					className={`flex flex-col gap-0.5 rounded-lg border bg-panel p-2 ${canPlay ? 'border-ember' : 'border-line'}`}
+					className={`flex flex-col gap-0.5 rounded-lg border bg-panel bg-cover bg-center p-2 ${canPlay ? 'border-ember' : 'border-line'}`}
+					style={{ backgroundImage: plateBackground }}
 				>
 					{plate}
 					{facingButtons}
