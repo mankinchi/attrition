@@ -23,6 +23,9 @@
 	--color-unbound: #e04f8a;
 	--color-drowned: #6f7fe0;
 	--color-wearers: #c9b48a;
+	--color-rustborn: #b9733a;
+	--color-watch: #d8c36a;
+	--color-remnant: #8a9a6c;
 }
 
 @utility bg-face-down {

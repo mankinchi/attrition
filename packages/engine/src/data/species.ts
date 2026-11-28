@@ -10,4 +10,7 @@ export const SPECIES: SpeciesDef[] = [
 	{ id: 'unbound', name: 'The Unbound', subfactions: ['swarm', 'singular'] },
 	{ id: 'drowned', name: 'The Drowned Choir', subfactions: ['horizon', 'singularity'] },
 	{ id: 'wearers', name: 'The Wearers', subfactions: ['faces', 'thieves'] },
+	{ id: 'rustborn', name: 'The Rustborn', subfactions: ['etchers', 'bloom'] },
+	{ id: 'watch', name: 'The Last Watch', subfactions: ['dawnguard', 'duskward'] },
+	{ id: 'remnant', name: 'The Remnant', subfactions: ['holdouts', 'avengers'] },
 ]

@@ -19,6 +19,7 @@ const describeFilter = (filter: CardFilter, plural = false) => {
 	if (filter.other) words.push(plural ? 'other' : 'another')
 	if (filter.side === 'opposing') words.push('opposing')
 	if (filter.reach === 'uncovered') words.push('uncovered')
+	if (filter.reach === 'covered') words.push('covered')
 	if (filter.facing === 'up') words.push('face-up')
 	if (filter.facing === 'down') words.push('face-down')
 	words.push(plural ? 'cards' : 'card')
@@ -39,6 +40,7 @@ const describeFilter = (filter: CardFilter, plural = false) => {
 const describeCondition = (condition: Condition, joiner: 'while' | 'if') => {
 	if (condition.kind === 'selfCovered') return `${joiner} covered`
 	if (condition.kind === 'handAtMost') return `${joiner} you hold ${condition.count} or fewer cards`
+	if (condition.kind === 'fewerMarks') return `${joiner} you have fewer marks than your opponent`
 	if (condition.kind === 'speciesFaceUpAtLeast') {
 		return `${joiner} you have ${condition.count} or more face-up cards of this species`
 	}
@@ -46,7 +48,8 @@ const describeCondition = (condition: Condition, joiner: 'while' | 'if') => {
 }
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
+const lowerFirst = (text: string) =>
+	KEYWORDS.some((keyword) => text.startsWith(keyword.name)) ? text : text.charAt(0).toLowerCase() + text.slice(1)
 
 const describeEffect = (effect: Effect): string => {
 	switch (effect.kind) {
@@ -119,6 +122,8 @@ const describeEffect = (effect: Effect): string => {
 			return 'Look at your opponent’s hand.'
 		case 'millTopOptional':
 			return 'Sift.'
+		case 'recoverSelf':
+			return 'Put this card into your hand.'
 	}
 }
 
@@ -128,6 +133,7 @@ const EVENT_KEYWORD: Partial<Record<GameEventTrigger, string>> = {
 	selfCovered: 'Buried',
 	selfDestroyed: 'Last rites',
 	youWinLane: 'Spoils',
+	selfCleared: 'Cleared',
 }
 
 const EVENT_TEXT: Record<GameEventTrigger, string> = {
@@ -137,6 +143,9 @@ const EVENT_TEXT: Record<GameEventTrigger, string> = {
 	youWinLane: 'Whenever you win a lane',
 	youRecall: 'Whenever you Recall one of your cards',
 	youShift: 'Whenever you Shift a card',
+	selfCleared: 'When this card’s lane is cleared',
+	anyLaneCleared: 'Whenever a lane is cleared',
+	opponentWinsLane: 'Whenever your opponent wins a lane',
 	selfCovered: 'When this card becomes covered',
 	selfDestroyed: 'When this card is destroyed',
 }
@@ -182,6 +191,9 @@ const describeAbility = (ability: Ability): string => {
 			const per = describeScaling(ability.amount)
 			const condition = ability.condition ? ` ${describeCondition(ability.condition, 'while')}` : ''
 			if (ability.applies === 'self') return `This card gets ${sign}${per}${condition}.`
+			if (ability.condition?.kind === 'selfCovered') {
+				return `While this card is covered, ${describeFilter(ability.applies, true)} get ${sign}.`
+			}
 			return `${capitalise(describeFilter(ability.applies, true))} get ${sign}${condition}.`
 		}
 		case 'faceDownWorth':
@@ -201,6 +213,8 @@ const describeAbility = (ability: Ability): string => {
 				: 'Your opponent’s effects can’t affect your covered cards in this lane.'
 		case 'forbidOpposingFaceDown':
 			return 'Your opponent can’t play cards face-down in this lane.'
+		case 'doubleTimed':
+			return 'Your Dawn and Dusk effects in this lane happen twice.'
 		case 'allowFaceUpOthers':
 			return 'Your cards of other species can be played face-up in this lane.'
 		case 'resupplyBonus':
@@ -261,6 +275,7 @@ export const KEYWORDS = [
 	{ name: 'Buried', reminder: 'Happens when a card is placed on top of this one.' },
 	{ name: 'Last rites', reminder: 'Happens when this card is destroyed.' },
 	{ name: 'Spoils', reminder: 'Happens whenever you win a lane.' },
+	{ name: 'Cleared', reminder: 'Happens when this card’s lane is cleared, after it goes to the scrap.' },
 	{ name: 'Sift', reminder: 'Look at the top card of your deck. You may put it into your scrap.' },
 	{ name: 'Smuggle', reminder: 'You may play a card from your hand face-down.' },
 	{ name: 'Silence', reminder: 'Flip a face-up card face-down. It loses its effects.' },

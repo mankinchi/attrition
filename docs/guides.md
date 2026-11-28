@@ -8,7 +8,7 @@ Slots are named **Presence** (top), **Surge** (middle) and **Stance** (bottom).
 
 ## 1. 🧱 Components
 
-- **Species:** 9. Each has 9 cards: 3 **core** cards and two **sub-factions** of 3 cards each.
+- **Species:** 12. Each has 9 cards: 3 **core** cards and two **sub-factions** of 3 cards each.
 - **Battlefields:** a neutral pool of 10 cards. Each has one rule that applies to both sides of its lane.
 - **Lanes:** 3. Each lane has one battlefield and two sides, one per player.
 
@@ -53,6 +53,7 @@ Card text uses these keywords. They are shorthand only; each means exactly its e
 | **Buried:** | "When this card becomes covered," (§3.2). |
 | **Last rites:** | "When this card is destroyed," (§3.2). |
 | **Spoils:** | "Whenever you win a lane," (§3.2). |
+| **Cleared:** | "When this card's lane is cleared," after the card has gone to the scrap (§8). |
 | **Sift** | Look at the top card of your deck. You may put it into your scrap. |
 | **Smuggle** | You may play a card from your hand face-down. |
 | **Silence** | Flip a face-up card face-down. |

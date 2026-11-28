@@ -1,6 +1,6 @@
 # 🧬 Species ideas
 
-All species ideas so far. ✅ marks the nine in the game. Each idea lists its value range, the mechanic it owns, and its two sub-factions.
+All species ideas so far. ✅ marks the twelve in the game. Each idea lists its value range, the mechanic it owns, and its two sub-factions.
 
 ## ✅ The Indentured: debt-colony humans owned by a megacorp
 *"Every life has a price. Most are cheap."*
@@ -59,6 +59,21 @@ All species ideas so far. ✅ marks the nine in the game. Each idea lists its va
 - Lean on face-down cards and on stolen cards of other species. Their bonuses pay off when you play cards that aren't Wearers.
 - **Values:** low.
 - **Owns:** bluffing and stolen cards.
+
+## ✅ The Rustborn: a nanite tide that eats metal and memory
+- **Etchers:** strip single targets, then destroy what drops to 0 or 1.
+- **Rust Bloom:** spread decay through a lane, including from under your own stack.
+- **Owns:** lowering opposing values.
+
+## ✅ The Last Watch: undying sentries at their posts
+- **Dawnguard:** extra plays and removal at the start of every turn.
+- **Duskward:** draw and filter at the end of every turn.
+- **Owns:** Dawn and Dusk timed effects.
+
+## ✅ The Remnant: veterans who outlived every purge
+- **Holdouts:** return to hand when their lane is cleared; grow with your marks.
+- **Avengers:** grow while behind on marks; draw when your opponent wins a lane.
+- **Owns:** lane clears and comebacks.
 
 ## 💡 Other species themes mentioned
 - Brute warriors (now the Gorrak Warbands)

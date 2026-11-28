@@ -12,6 +12,9 @@ export type SpeciesId =
 	| 'unbound'
 	| 'drowned'
 	| 'wearers'
+	| 'rustborn'
+	| 'watch'
+	| 'remnant'
 
 export type SpeciesDef = {
 	id: SpeciesId
@@ -22,7 +25,7 @@ export type SpeciesDef = {
 export type CardFilter = {
 	side?: 'own' | 'opposing' | 'any'
 	lane?: 'this' | 'any'
-	reach?: 'uncovered' | 'any'
+	reach?: 'uncovered' | 'covered' | 'any'
 	facing?: Facing
 	other?: boolean
 	species?: 'same' | 'other'
@@ -35,6 +38,7 @@ export type Condition =
 	| { kind: 'handAtMost'; count: number }
 	| { kind: 'aheadInLane' }
 	| { kind: 'speciesFaceUpAtLeast'; count: number }
+	| { kind: 'fewerMarks' }
 
 export type Effect =
 	| { kind: 'draw'; count: number; condition?: Condition }
@@ -64,6 +68,7 @@ export type Effect =
 	| { kind: 'lookHandShuffleOne' }
 	| { kind: 'lookOpponentHand' }
 	| { kind: 'millTopOptional' }
+	| { kind: 'recoverSelf' }
 
 export type ValueAmount =
 	| number
@@ -88,6 +93,9 @@ export type GameEventTrigger =
 	| 'youWinLane'
 	| 'youRecall'
 	| 'youShift'
+	| 'selfCleared'
+	| 'anyLaneCleared'
+	| 'opponentWinsLane'
 	| 'selfCovered'
 	| 'selfDestroyed'
 
@@ -98,6 +106,7 @@ export type Ability =
 	| { kind: 'protect'; applies: 'self' | 'ownCoveredInLane' }
 	| { kind: 'forbidOpposingFaceDown' }
 	| { kind: 'allowFaceUpOthers' }
+	| { kind: 'doubleTimed' }
 	| { kind: 'resupplyBonus'; amount: number }
 	| { kind: 'seeTopOfDeck' }
 	| { kind: 'timed'; timing: 'startOfTurn' | 'endOfTurn'; effects: Effect[]; condition?: Condition }

@@ -232,6 +232,10 @@ export const swapAcross = (state: GameState, own: FieldLocation, opposing: Field
 }
 
 export const clearLane = (state: GameState, lane: LaneIndex) => {
+	const listeners = [
+		...collectListeners(state, 'selfCleared', (owner) => owner.lane === lane),
+		...collectListeners(state, 'anyLaneCleared', () => true),
+	]
 	for (const side of [0, 1] as const) {
 		for (const card of getStack(state, lane, side)) {
 			const owner = state.cards[card.uid]?.owner ?? side
@@ -241,4 +245,5 @@ export const clearLane = (state: GameState, lane: LaneIndex) => {
 		if (laneState) laneState.stacks[side] = []
 	}
 	state.events.push({ kind: 'clear', data: { lane } })
+	enqueueSorted(state, listeners)
 }

@@ -515,6 +515,17 @@ export const runEffect = (state: GameState, item: WorkItem) => {
 			})
 			return
 		}
+		case 'recoverSelf': {
+			const uid = ctx.source
+			const owner = uid ? state.cards[uid]?.owner : undefined
+			if (!uid || owner === undefined) return
+			const ownerState = state.players[owner]
+			if (!ownerState.scrap.includes(uid)) return
+			ownerState.scrap.splice(ownerState.scrap.indexOf(uid), 1)
+			ownerState.hand.push(uid)
+			state.events.push({ kind: 'scrapToHand', player: owner, data: { uid } })
+			return
+		}
 		case 'millTopOptional': {
 			const controllerState = state.players[ctx.controller]
 			if (item.stage === 0) {

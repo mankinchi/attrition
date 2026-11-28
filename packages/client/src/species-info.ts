@@ -75,4 +75,28 @@ export const SPECIES_INFO: Record<SpeciesId, SpeciesInfo> = {
 			thieves: 'Steal cards and play your other species anywhere a Wearer stands.',
 		},
 	},
+	rustborn: {
+		tagline: 'Everything you built is food.',
+		summary: 'A nanite tide that eats metal and memory. Lowers opposing values, then devours what is left.',
+		subfactions: {
+			etchers: 'Strip single targets and destroy whatever drops to nothing.',
+			bloom: 'Spread decay through a lane, even from under your own stack.',
+		},
+	},
+	watch: {
+		tagline: 'The night is long. We are longer.',
+		summary: 'Undying sentries at their posts. Wins with Dawn and Dusk effects that pay out every turn.',
+		subfactions: {
+			dawnguard: 'Extra plays and removal every morning.',
+			duskward: 'Draw and filter at the end of every turn.',
+		},
+	},
+	remnant: {
+		tagline: 'Clear the lane. We will still be standing.',
+		summary: 'Veterans who outlived every purge. Survive lane clears and fight hardest when behind.',
+		subfactions: {
+			holdouts: 'Come back to your hand when their lane is cleared, and grow with your marks.',
+			avengers: 'Grow while you are behind and draw when your opponent wins a lane.',
+		},
+	},
 }

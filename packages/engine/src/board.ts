@@ -114,6 +114,7 @@ export const matchesFilter = (
 	if (side === 'opposing' && target.side === ctx.controller) return false
 	if (filter.lane === 'this' && target.lane !== ctx.lane) return false
 	if ((filter.reach ?? 'uncovered') === 'uncovered' && !isUncovered(state, target)) return false
+	if (filter.reach === 'covered' && isUncovered(state, target)) return false
 	if (filter.facing === 'up' && !target.card.faceUp) return false
 	if (filter.facing === 'down' && target.card.faceUp) return false
 	if (filter.other && target.uid === ctx.source) return false

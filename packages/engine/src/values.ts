@@ -61,6 +61,10 @@ export const isConditionMet = (state: GameState, condition: Condition, ctx: Effe
 		return owner !== null && !isUncovered(state, owner)
 	}
 	if (condition.kind === 'handAtMost') return state.players[ctx.controller].hand.length <= condition.count
+	if (condition.kind === 'fewerMarks') {
+		const countMarks = (side: PlayerId) => state.players[side].marks.filter(Boolean).length
+		return countMarks(ctx.controller) < countMarks(getOpponent(ctx.controller))
+	}
 	if (condition.kind === 'speciesFaceUpAtLeast') {
 		if (!ctx.source) return false
 		return countFaceUpOfSpecies(state, ctx.controller, getDef(state, ctx.source).species) >= condition.count

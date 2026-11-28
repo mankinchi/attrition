@@ -7,6 +7,7 @@ import {
 	isExposed,
 	isSlotActive,
 	LANES,
+	listActiveAbilities,
 	listFieldCards,
 } from './board.ts'
 import { BATTLEFIELDS } from './data/battlefields.ts'
@@ -61,14 +62,19 @@ const getTimedSteps = (state: GameState, timing: 'startOfTurn' | 'endOfTurn') =>
 	if (timing === 'startOfTurn') {
 		for (const lane of LANES) steps.push({ kind: 'battlefieldTimed', lane })
 	}
+	const doubledLanes = new Set(
+		listActiveAbilities(state).flatMap(({ location, ability }) =>
+			ability.kind === 'doubleTimed' && location.side === state.active ? [location.lane] : [],
+		),
+	)
 	for (const location of listFieldCards(state)) {
 		if (location.side !== state.active) continue
 		const def = getDef(state, location.uid)
+		const times = doubledLanes.has(location.lane) ? 2 : 1
 		for (const slot of ['presence', 'stance'] as const) {
 			def[slot]?.forEach((ability, abilityIndex) => {
-				if (ability.kind === 'timed' && ability.timing === timing) {
-					steps.push({ kind: 'timed', source: location.uid, abilityIndex, slot })
-				}
+				if (ability.kind !== 'timed' || ability.timing !== timing) return
+				for (let i = 0; i < times; i++) steps.push({ kind: 'timed', source: location.uid, abilityIndex, slot })
 			})
 		}
 	}
@@ -226,6 +232,7 @@ const runStep = (state: GameState, step: Step): 'done' | 'waiting' => {
 				state.events.push({ kind: 'claim', player: active, data: { lane: step.lane } })
 			}
 			queueListeners(state, 'youWinLane', (owner) => owner.side === active)
+			queueListeners(state, 'opponentWinsLane', (owner) => owner.side !== active)
 			const rule = getRuleForLane(state, step.lane)
 			if (rule.kind === 'winnerDraws') drawCards(state, active, rule.count)
 			return 'done'

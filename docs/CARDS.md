@@ -1,6 +1,6 @@
 # 🃏 Attrition: cards
 
-Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and effect is a draft, to be tuned by simulation.
+Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value and effect is a draft, to be tuned by simulation.
 
 **How to read the tables:**
 - Effects only reach **uncovered** cards unless they say **"any card"**.
@@ -175,7 +175,7 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 |---|---|---|---|---|---|
 | CHR-P1 | Foresight Lens | 2 | You may look at the top card of your deck at any time. | Look at any opposing face-down card. | — |
 | CHR-P2 | Oracle of Breaking | 2 | — | Look at your opponent's hand. Choose a card from it; they shuffle it into their deck. | — |
-| CHR-P3 | Inevitability | 4 | Dawn: sift. | — | — |
+| CHR-P3 | Inevitability | 4 | Dawn: Sift. | — | — |
 
 ---
 
@@ -262,6 +262,90 @@ Card set: 9 species × 9 cards = 81 cards, plus 10 battlefields. Every value and
 | WEA-T1 | Body Snatcher | 2 | — | Steal an opposing face-up card with value 2 or less into your hand. | — |
 | WEA-T2 | Many-Faced | 2 | Your cards of another species in this lane get +1. | — | — |
 | WEA-T3 | Hollow Puppeteer | 3 | — | You may play a card of another species from your hand face-up. | — |
+
+---
+
+## 🔩 The Rustborn: a nanite tide that eats metal and memory
+*"Everything you built is food."*
+**Values:** low to mid (1–4). The Rustborn win by shrinking everything else.
+**Owns:** lowering opposing values, and eating cards that drop to nothing.
+
+### Core
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| RUS-C1 | Rust Mite | 1 | Opposing uncovered cards in this lane get -1. | — | — |
+| RUS-C2 | Scrap-Eater | 2 | — | Destroy an opposing card with value 0 or less. | — |
+| RUS-C3 | Corrosion Vat | 3 | Opposing covered cards in this lane get -1. | — | — |
+
+### Etchers: strip one target to the bone
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| RUS-E1 | Acid Etcher | 2 | — | — | Opposing uncovered cards in this lane get -2. |
+| RUS-E2 | Scour Swarm | 1 | Opposing uncovered face-up cards get -1. | — | — |
+| RUS-E3 | Devourer Engine | 3 | — | Destroy an opposing card with value 1 or less. | — |
+
+### Rust Bloom: rot the whole lane
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| RUS-B1 | Bloom Spore | 1 | Opposing face-down cards in this lane get -1. | — | — |
+| RUS-B2 | Creeping Oxide | 2 | While this card is covered, opposing cards in this lane get -1. | — | — |
+| RUS-B3 | Rust Leviathan | 4 | — | — | Opposing uncovered cards in this lane get -1. |
+
+---
+
+## ⏳ The Last Watch: undying sentries who never leave their post
+*"The night is long. We are longer."*
+**Values:** mid (1–4). A sentry is slow, and pays out every single turn.
+**Owns:** Dawn and Dusk timed effects.
+
+### Core
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| WAT-C1 | Night Sentry | 1 | — | — | Dawn: put the top card of your deck face-down directly under this card. |
+| WAT-C2 | Bell of Hours | 2 | Your Dawn and Dusk effects in this lane happen twice. | — | — |
+| WAT-C3 | Watch-Captain | 3 | — | — | Dusk: draw 1. |
+
+### Dawnguard: every morning, a little more
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| WAT-D1 | Reveille Herald | 2 | — | — | Dawn: Smuggle. |
+| WAT-D2 | Lantern-Bearer | 2 | Dawn: if you hold 2 or fewer cards, draw 1. | — | — |
+| WAT-D3 | Sunrise Vow | 3 | — | — | Dawn: destroy an opposing card in this lane with value 1 or less. |
+
+### Duskward: every night, a little more
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| WAT-K1 | Curfew Warden | 2 | Dusk: if your total here is higher than your opponent's, draw 1. | — | — |
+| WAT-K2 | Lamplighter | 1 | — | — | Dusk: draw 1. Discard 1 card. |
+| WAT-K3 | Eternal Sentinel | 4 | Warded. | — | — |
+
+---
+
+## 🪖 The Remnant: veterans who outlived every purge
+*"Clear the lane. We'll still be standing."*
+**Values:** mid (1–3). They lose lanes and keep coming.
+**Owns:** lane clears and comebacks.
+
+### Core
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| REM-C1 | Survivor | 2 | Cleared: put this card into your hand. | — | — |
+| REM-C2 | Scarred Veteran | 2 | This card gets +2 while you have fewer marks than your opponent. | — | — |
+| REM-C3 | Burial Detail | 2 | Whenever a lane is cleared, draw 1. | — | — |
+
+### Holdouts: dug in, never gone
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| REM-H1 | Bunker Rat | 1 | Cleared: put this card into your hand. | Draw 1. | — |
+| REM-H2 | Dug-In Gunner | 3 | Cleared: put this card into your hand. | — | — |
+| REM-H3 | Old Guard | 3 | This card gets +1 for each lane you have marked. | — | — |
+
+### Avengers: every loss is a debt
+| ID | Name | Val | Presence | Surge | Stance |
+|---|---|---|---|---|---|
+| REM-A1 | Grudge-Bearer | 2 | Whenever your opponent wins a lane, draw 2. | — | — |
+| REM-A2 | Last Stand | 2 | Cleared: destroy an opposing card with value 2 or less. | — | — |
+| REM-A3 | Vengeance Oath | 3 | This card gets +3 while you have fewer marks than your opponent. | — | — |
 
 ---
 

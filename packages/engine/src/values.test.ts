@@ -245,6 +245,33 @@ describe('getLaneTotal', () => {
 
 			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('WEA-F2'))
 		})
+
+		it('returns the opposing total with only covered cards lowered by Corrosion Vat', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'RUS-C3')
+			addToField(state, 1, 0, 'GOR-C2')
+			addToField(state, 1, 0, 'GOR-C2')
+
+			expect(getLaneTotal(state, 0, 1)).toBe(getPrintedValue('GOR-C2') * 2 - 1)
+		})
+
+		it('returns Scarred Veteran’s value plus 2 while you have fewer marks', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			state.players[1].marks = [true, false, false]
+			addToField(state, 0, 0, 'REM-C2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('REM-C2') + 2)
+		})
+
+		it('returns Scarred Veteran’s printed value with equal marks', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'REM-C2')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(getPrintedValue('REM-C2'))
+		})
 	})
 
 	describe('Stance', () => {

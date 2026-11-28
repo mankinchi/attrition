@@ -10,6 +10,9 @@ export const SPECIES_COLOR: Record<SpeciesId, string> = {
 	unbound: 'var(--color-unbound)',
 	drowned: 'var(--color-drowned)',
 	wearers: 'var(--color-wearers)',
+	rustborn: 'var(--color-rustborn)',
+	watch: 'var(--color-watch)',
+	remnant: 'var(--color-remnant)',
 }
 
 const CARD_TEXT = new Map(CARDS.map((card) => [card.id, { card, text: describeCard(card) }]))
