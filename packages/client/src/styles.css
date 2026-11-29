@@ -34,7 +34,7 @@
 
 @utility hand-fan {
 	& > * + * {
-		margin-left: min(-1.5rem, calc((100cqw - var(--hand-card-w) * var(--hand-count)) / var(--hand-gaps)));
+		margin-left: min(0.5rem, calc((100cqw - var(--hand-card-w) * var(--hand-count)) / var(--hand-gaps)));
 	}
 }
 

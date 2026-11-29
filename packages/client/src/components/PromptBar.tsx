@@ -45,9 +45,7 @@ export const PromptBar = ({
 	const isSingle = pending.min === 1 && pending.max === 1
 	const boardAndHandUids = new Set([
 		...(view.players[view.viewer]?.hand ?? []).map((card) => card.uid),
-		...view.lanes.flatMap((lane) =>
-			lane.stacks.flatMap((stack) => stack.flatMap((card) => (card.uid ? [card.uid] : []))),
-		),
+		...view.lanes.flatMap((lane) => lane.stacks.flatMap((stack) => stack.map((card) => card.uid))),
 	])
 	const indexedOptions = pending.options.map((option, index) => ({ option, index }))
 	const offBoardCards = indexedOptions.flatMap(({ option, index }) =>

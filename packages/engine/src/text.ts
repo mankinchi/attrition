@@ -17,7 +17,7 @@ const describeFilter = (filter: CardFilter, plural = false) => {
 	const ownPlural = plural && filter.side === 'own'
 	if (ownPlural) words.push('your')
 	if (filter.other) words.push(plural ? 'other' : 'another')
-	if (filter.side === 'opposing') words.push('opposing')
+	if (filter.side === 'opposing') words.push('enemy')
 	if (filter.reach === 'uncovered') words.push('uncovered')
 	if (filter.reach === 'covered') words.push('covered')
 	if (filter.facing === 'up') words.push('face-up')
@@ -26,7 +26,7 @@ const describeFilter = (filter: CardFilter, plural = false) => {
 	if (filter.species === 'same') words.push('of the same species')
 	if (filter.species === 'other') words.push('of another species')
 	if (filter.side === 'own' && !ownPlural) words.push('of yours')
-	if (filter.lane === 'this') words.push('in this lane')
+	if (filter.lane === 'this') words.push('on this battlefield')
 	if (filter.printedMax !== undefined) words.push(`with printed value ${filter.printedMax} or less`)
 	if (filter.maxValue === 'lastValue') words.push("with value up to the destroyed card's")
 	else if (filter.maxValue !== undefined) words.push(`with value ${filter.maxValue} or less`)
@@ -106,11 +106,11 @@ const describeEffect = (effect: Effect): string => {
 		case 'playFromDeckTop':
 			return `Look at the top ${effect.look} cards of your deck. You may play ${effect.species === 'same' ? 'a card of this species' : 'one of them'} face-up. Put the rest back in any order.`
 		case 'shift':
-			return `${effect.optional ? 'You may Shift' : 'Shift'} ${effect.target === 'self' ? 'this card' : describeFilter(effect.target)}${effect.notIntoThisLane ? ', but not into this lane' : ''}.`
+			return `${effect.optional ? 'You may Shift' : 'Shift'} ${effect.target === 'self' ? 'this card' : describeFilter(effect.target)}${effect.notIntoThisLane ? ', but not onto this battlefield' : ''}.`
 		case 'collapse':
-			return 'Collapse another of your lanes into this one.'
+			return 'Collapse another of your battlefields into this one.'
 		case 'swapWithOpposing':
-			return 'Swap this card with the opposing uncovered card in this lane. Each of you takes the other’s card, and this card goes face-down.'
+			return 'Swap this card with the enemy’s uncovered card on this battlefield. Each of you takes the other’s card, and this card goes face-down.'
 		case 'realign':
 			return effect.whose === 'opposing' ? 'Realign two of your opponent’s Banners.' : 'Realign two of your Banners.'
 		case 'recall':
@@ -140,8 +140,8 @@ const EVENT_LEAD_IN: Record<GameEventTrigger, string> = {
 	youRecall: 'Whenever you Recall one of your cards,',
 	youShift: 'Whenever you Shift a card,',
 	selfCleared: 'Cleared:',
-	anyLaneCleared: 'Whenever a lane is cleared,',
-	opponentWinsLane: 'Whenever your opponent wins a lane,',
+	anyLaneCleared: 'Whenever a battlefield is cleared,',
+	opponentWinsLane: 'Whenever your opponent wins a battlefield,',
 	selfCovered: 'Buried:',
 	selfDestroyed: 'Last rites:',
 }
@@ -156,7 +156,7 @@ const describeScaling = (amount: ValueAmount) => {
 		case 'ownHand':
 			return ` for every ${amount.every} cards in your hand`
 		case 'ownMarks':
-			return ' for each lane you have marked'
+			return ' for each battlefield you have marked'
 		case 'otherOwnSpeciesFaceUp':
 			return amount.every === 1
 				? ' for each of your other face-up cards of this species'
@@ -164,9 +164,9 @@ const describeScaling = (amount: ValueAmount) => {
 		case 'faceUpNonSpeciesInStack':
 			return ' for each face-up card of another species in your stack here'
 		case 'emptyOwnLanes':
-			return ' for each of your other lanes where you have no cards'
+			return ' for each of your other battlefields where you have no cards'
 		case 'opposingUncoveredPrinted':
-			return ' equal to the printed value of the opposing uncovered face-up card in this lane'
+			return ' equal to the printed value of the enemy’s uncovered face-up card on this battlefield'
 	}
 }
 
@@ -195,26 +195,26 @@ export const describeAbility = (ability: Ability): string => {
 			return `${capitalise(describeFilter(ability.applies, true))} get ${sign}${condition}.`
 		}
 		case 'faceDownBonus':
-			return `Your face-down cards${ability.lane === 'this' ? ' in this lane' : ''} get +${ability.amount}.`
+			return `Your face-down cards${ability.lane === 'this' ? ' on this battlefield' : ''} get +${ability.amount}.`
 		case 'laneTotal': {
 			const [noun, place] = {
 				ownStackCards: ['card', 'in your stack here'],
-				faceDownInLane: ['face-down card', 'in this lane, on either side'],
+				faceDownInLane: ['face-down card', 'on this battlefield, on either side'],
 				ownSpeciesFaceUp: ['face-up card', 'of this species you have'],
 			}[ability.count]
 			const counted = ability.every === 1 ? `each ${noun}` : `every ${ability.every} ${noun}s`
-			return `Your total in this lane gets +${ability.amount} for ${counted} ${place}.`
+			return `Your total on this battlefield gets +${ability.amount} for ${counted} ${place}.`
 		}
 		case 'protect':
 			return ability.applies === 'self'
 				? 'Warded.'
-				: 'Your opponent’s effects can’t affect your covered cards in this lane.'
+				: 'Your opponent’s effects can’t affect your covered cards on this battlefield.'
 		case 'forbidOpposingFaceDown':
-			return 'Your opponent can’t play cards face-down in this lane.'
+			return 'Your opponent can’t play cards face-down on this battlefield.'
 		case 'doubleTimed':
-			return 'Your Dawn and Dusk effects in this lane happen twice.'
+			return 'Your Dawn and Dusk effects on this battlefield happen twice.'
 		case 'allowFaceUpOthers':
-			return 'Your cards of other species can be played face-up in this lane.'
+			return 'Your cards of other species can be played face-up on this battlefield.'
 		case 'resupplyBonus':
 			return `When you Resupply, draw ${ability.amount} more.`
 		case 'seeTopOfDeck':
@@ -241,25 +241,25 @@ export const describeCard = (card: CardDef) => ({
 export const describeBattlefield = (rule: BattlefieldRule) => {
 	switch (rule.kind) {
 		case 'noShift':
-			return 'Cards can’t be Shifted or Collapsed into or out of this lane.'
+			return 'Cards can’t be Shifted or Collapsed onto or off this battlefield.'
 		case 'thresholdBonus':
-			return `You need ${LANE_THRESHOLD + rule.amount} or more to win this lane.`
+			return `You need ${LANE_THRESHOLD + rule.amount} or more to win this battlefield.`
 		case 'surgeTwice':
-			return 'Surges in this lane resolve twice.'
+			return 'Surges on this battlefield resolve twice.'
 		case 'noStance':
-			return 'Stance effects don’t work in this lane.'
+			return 'Stance effects don’t work on this battlefield.'
 		case 'noPresence':
-			return 'Presence effects don’t work in this lane.'
+			return 'Presence effects don’t work on this battlefield.'
 		case 'uncoveredBonus':
 			return `Each player’s uncovered card here gets +${rule.amount}.`
 		case 'winnerDraws':
-			return `Whoever wins this lane draws ${rule.count}.`
+			return `Whoever wins this battlefield draws ${rule.count}.`
 		case 'faceDownBonus':
 			return `Face-down cards here get +${rule.amount}.`
 		case 'leaderSeesHand':
 			return 'Start of each turn: if the active player leads here, they look at their opponent’s hand.'
 		case 'noFaceDown':
-			return 'Cards can’t be played face-down in this lane.'
+			return 'Cards can’t be played face-down on this battlefield.'
 	}
 }
 
@@ -269,7 +269,7 @@ export const KEYWORDS = [
 	{ name: 'Warded', reminder: 'Your opponent’s effects can’t affect this card.' },
 	{ name: 'Buried', reminder: 'Happens when this card becomes covered.' },
 	{ name: 'Last rites', reminder: 'Happens when this card is destroyed.' },
-	{ name: 'Spoils', reminder: 'Happens whenever you win a lane.' },
+	{ name: 'Spoils', reminder: 'Happens whenever you win a battlefield.' },
 	{ name: 'Cleared', reminder: 'Happens when this card’s lane is cleared, after it goes to the scrap.' },
 	{ name: 'Sift', reminder: 'Look at the top card of your deck. You may put it into your scrap.' },
 	{ name: 'Smuggle', reminder: 'You may play a card from your hand face-down.' },
@@ -278,7 +278,7 @@ export const KEYWORDS = [
 	{ name: 'Shift', reminder: 'Move a card to the top of another stack on the same side.' },
 	{ name: 'Recall', reminder: 'Return a card from the field to its owner’s hand.' },
 	{ name: 'Realign', reminder: 'Swap the Banners of two lanes. Cards stay where they are.' },
-	{ name: 'Collapse', reminder: 'Move all your cards from another lane, in order, under your stack here.' },
+	{ name: 'Collapse', reminder: 'Move all your cards from another battlefield, in order, under your stack here.' },
 	{ name: 'Steal', reminder: 'Take a card from your opponent. It becomes yours for good.' },
 	{ name: 'Resupply', reminder: 'Draw until you have 5 cards.' },
 ]

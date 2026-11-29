@@ -1,18 +1,23 @@
 import { useEffect, useRef } from 'react'
-import { getKeywordsForCard } from '../cards.ts'
-import { Card } from './Card.tsx'
+import { getCardInfo, getKeywordsForCard } from '../cards.ts'
+import { Card, SLOT_ICON, type SlotKind } from './Card.tsx'
 import { Breakdown, type ValueBreakdown } from './ValueTip.tsx'
+
+export type LaneRule = { offSlot: SlotKind; battlefield: string }
 
 export const CardDetail = ({
 	defId,
 	breakdown,
+	laneRule,
 	onClose,
 }: {
 	defId: string
 	breakdown?: ValueBreakdown
+	laneRule?: LaneRule
 	onClose: () => void
 }) => {
 	const keywords = getKeywordsForCard(defId)
+	const switchedOffRule = laneRule && getCardInfo(defId).text[laneRule.offSlot] ? laneRule : undefined
 	const closeRef = useRef<HTMLButtonElement>(null)
 
 	useEffect(() => {
@@ -43,8 +48,7 @@ export const CardDetail = ({
 				className="m-auto flex flex-col items-center gap-3 md:flex-row md:items-start"
 				onClick={(event) => event.stopPropagation()}
 			>
-				<Card defId={defId} value={breakdown?.total} size="lg" />
-				{(breakdown || keywords.length > 0) && (
+				{(breakdown || switchedOffRule) && (
 					<div className="flex w-72 flex-col gap-2 md:w-60">
 						{breakdown && (
 							<div className="rounded-lg border border-line bg-panel p-3">
@@ -52,6 +56,23 @@ export const CardDetail = ({
 								<Breakdown breakdown={breakdown} />
 							</div>
 						)}
+						{switchedOffRule && (
+							<div className="rounded-lg border border-line bg-panel p-3">
+								<p className="font-display text-lg font-semibold tracking-wide text-ember">
+									{switchedOffRule.battlefield}
+								</p>
+								<p className="text-sm leading-snug text-bone">
+									This card's {SLOT_ICON[switchedOffRule.offSlot].label} is off on this battlefield.
+								</p>
+							</div>
+						)}
+					</div>
+				)}
+				<div className="max-md:order-first">
+					<Card defId={defId} value={breakdown?.total} size="lg" offSlot={laneRule?.offSlot} />
+				</div>
+				{keywords.length > 0 && (
+					<div className="flex w-72 flex-col gap-2 md:w-60">
 						{keywords.map((keyword) => (
 							<div key={keyword.name} className="rounded-lg border border-line bg-panel p-3">
 								<p className="font-display text-lg font-semibold tracking-wide text-ember">{keyword.name}</p>

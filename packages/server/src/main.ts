@@ -88,10 +88,10 @@ io.on('connection', (socket) => {
 
 	const leaveCurrentSeat = () => {
 		if (!seated) return
-		const previous = seated
+		const previousSeat = seated
 		seated = null
-		socket.leave(getSeatChannel(previous.code, previous.seat))
-		void markDisconnectedIfEmpty(previous)
+		socket.leave(getSeatChannel(previousSeat.code, previousSeat.seat))
+		void markDisconnectedIfEmpty(previousSeat)
 	}
 
 	const takeSeat = (code: string, token: string) => {
@@ -123,8 +123,9 @@ io.on('connection', (socket) => {
 
 	socket.on('room:leave', (_request, ack) => {
 		answer(ack, () => {
-			if (seated) rooms.leaveSeat(seated.code, seated.token)
+			const previousSeat = seated
 			leaveCurrentSeat()
+			if (previousSeat) rooms.leaveSeat(previousSeat.code, previousSeat.token)
 			return null
 		})
 	})

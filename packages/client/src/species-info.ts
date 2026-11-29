@@ -56,15 +56,15 @@ export const SPECIES_INFO: Record<SpeciesId, SpeciesInfo> = {
 		summary: 'A machine mind that copies itself. Grows with every Unbound card you have face-up.',
 		subfactions: {
 			swarm: 'Many cheap instances, each worth more for every other one on the field.',
-			singular: 'One vast mind whose presence lifts the whole lane.',
+			singular: 'One vast mind whose presence lifts the whole battlefield.',
 		},
 	},
 	drowned: {
 		tagline: 'Everything falls inward. We only sing it along.',
-		summary: 'A cult orbiting a black hole. Moves cards between lanes and swaps Banners.',
+		summary: 'A cult orbiting a black hole. Moves cards between battlefields and swaps Banners.',
 		subfactions: {
-			horizon: 'Drag opposing cards away and scramble their Banners.',
-			singularity: 'Collapse your lanes into one crushing stack.',
+			horizon: 'Drag enemy cards away and scramble their Banners.',
+			singularity: 'Collapse your battlefields into one crushing stack.',
 		},
 	},
 	wearers: {
@@ -77,10 +77,10 @@ export const SPECIES_INFO: Record<SpeciesId, SpeciesInfo> = {
 	},
 	rustborn: {
 		tagline: 'Everything you built is food.',
-		summary: 'A nanite tide that eats metal and memory. Lowers opposing values, then devours what is left.',
+		summary: 'A nanite tide that eats metal and memory. Lowers enemy values, then devours what is left.',
 		subfactions: {
 			etchers: 'Strip single targets and destroy whatever drops to nothing.',
-			bloom: 'Spread decay through a lane, even from under your own stack.',
+			bloom: 'Spread decay through a battlefield, even from under your own stack.',
 		},
 	},
 	watch: {
@@ -92,11 +92,11 @@ export const SPECIES_INFO: Record<SpeciesId, SpeciesInfo> = {
 		},
 	},
 	remnant: {
-		tagline: "Clear the lane. We'll still be standing.",
-		summary: 'Veterans who outlived every purge. Survive lane clears and fight hardest when behind.',
+		tagline: "Clear the battlefield. We'll still be standing.",
+		summary: 'Veterans who outlived every purge. Survive battlefield clears and fight hardest when behind.',
 		subfactions: {
-			holdouts: 'Come back to your hand when their lane is cleared, and grow with your marks.',
-			avengers: 'Grow while you are behind and draw when your opponent wins a lane.',
+			holdouts: 'Come back to your hand when their battlefield is cleared, and grow with your marks.',
+			avengers: 'Grow while you are behind and draw when your opponent wins a battlefield.',
 		},
 	},
 }

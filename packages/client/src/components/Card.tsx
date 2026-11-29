@@ -2,9 +2,9 @@ import { type KeyboardEvent, type MouseEvent, type ReactNode, useState } from 'r
 import { getCardInfo, SPECIES_COLOR, splitKeywords } from '../cards.ts'
 import { type ValueBreakdown, ValueTip } from './ValueTip.tsx'
 
-type SlotKind = 'presence' | 'surge' | 'stance'
+export type SlotKind = 'presence' | 'surge' | 'stance'
 
-const SLOT_ICON: Record<SlotKind, { icon: string; label: string }> = {
+export const SLOT_ICON: Record<SlotKind, { icon: string; label: string }> = {
 	presence: { icon: '◈', label: 'Presence' },
 	surge: { icon: '⚡', label: 'Surge' },
 	stance: { icon: '⛨', label: 'Stance' },
@@ -81,14 +81,17 @@ const Slot = ({
 	text,
 	color,
 	className,
+	isOff = false,
 }: {
 	kind: SlotKind
 	text: string | null
 	color: string
 	className: string
+	isOff?: boolean
 }) => (
 	<div
-		className={`flex gap-1 overflow-hidden px-1.5 py-1 ${SLOT_CLASS[kind]} ${className}`}
+		className={`flex gap-1 overflow-hidden px-1.5 py-1 ${SLOT_CLASS[kind]} ${isOff && text ? 'line-through opacity-40 grayscale' : ''} ${className}`}
+		title={isOff && text ? `${SLOT_ICON[kind].label} is off on this battlefield` : undefined}
 		style={kind === 'presence' && text ? { borderColor: color, background: tint(color, 14) } : undefined}
 	>
 		<span
@@ -132,6 +135,7 @@ type CardProps = {
 	targetable?: boolean
 	dimmed?: boolean
 	isFaceDown?: boolean
+	offSlot?: SlotKind
 	children?: ReactNode
 	onClick?: () => void
 	onInfo?: () => void
@@ -145,6 +149,7 @@ export const Card = ({
 	targetable,
 	dimmed,
 	isFaceDown,
+	offSlot,
 	children,
 	onClick,
 	onInfo,
@@ -177,9 +182,21 @@ export const Card = ({
 			</div>
 			<div className="relative flex min-h-0 flex-1 flex-col">
 				<CardArt defId={card.id} color={color} className={`w-full shrink-0 ${large ? 'aspect-16/9' : 'aspect-2/1'}`} />
-				<Slot kind="presence" text={text.presence} color={color} className={`shrink-0 ${textSize}`} />
+				<Slot
+					kind="presence"
+					text={text.presence}
+					color={color}
+					className={`shrink-0 ${textSize}`}
+					isOff={offSlot === 'presence'}
+				/>
 				<Slot kind="surge" text={text.surge} color={color} className={`min-h-0 flex-1 ${textSize}`} />
-				<Slot kind="stance" text={text.stance} color={color} className={`shrink-0 ${textSize}`} />
+				<Slot
+					kind="stance"
+					text={text.stance}
+					color={color}
+					className={`shrink-0 ${textSize}`}
+					isOff={offSlot === 'stance'}
+				/>
 				{text.restriction && (
 					<p className={`px-1.5 pb-1 leading-snug text-ash italic ${textSize}`}>
 						<KeywordText text={text.restriction} />
@@ -205,6 +222,7 @@ type BoardCardProps = {
 	selected?: boolean
 	onClick?: () => void
 	onInfo?: () => void
+	offSlot?: SlotKind
 }
 
 export const BoardCard = ({
@@ -212,6 +230,7 @@ export const BoardCard = ({
 	faceUp,
 	breakdown,
 	covered,
+	offSlot,
 	targetable,
 	selected,
 	onClick,
@@ -255,12 +274,24 @@ export const BoardCard = ({
 						<CardArt defId={info.card.id} color={color} className="aspect-3/1 w-full shrink-0 max-md:hidden" />
 					)}
 					{(!covered || info.text.presence) && (
-						<Slot kind="presence" text={info.text.presence} color={color} className={slotText} />
+						<Slot
+							kind="presence"
+							text={info.text.presence}
+							color={color}
+							className={slotText}
+							isOff={offSlot === 'presence'}
+						/>
 					)}
 					{!covered && (
 						<>
 							<Slot kind="surge" text={info.text.surge} color={color} className={slotText} />
-							<Slot kind="stance" text={info.text.stance} color={color} className={slotText} />
+							<Slot
+								kind="stance"
+								text={info.text.stance}
+								color={color}
+								className={slotText}
+								isOff={offSlot === 'stance'}
+							/>
 							{info.text.restriction && (
 								<p className={`px-1.5 pb-1 leading-snug text-ash italic ${slotText}`}>
 									<KeywordText text={info.text.restriction} />

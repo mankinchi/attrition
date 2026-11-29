@@ -3,13 +3,13 @@ import { addToField, addToHand, createTestGame } from './testing.ts'
 import { getView } from './view.ts'
 
 describe('getView', () => {
-	it('returns an opposing face-down card without its identity', () => {
+	it('returns an enemy face-down card with its uid but not its card', () => {
 		expect.hasAssertions()
 		const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-		addToField(state, 1, 0, 'GOR-B1', false)
+		const uid = addToField(state, 1, 0, 'GOR-B1', false)
 
 		expect(getView(state, 0).lanes[0]?.stacks[1]).toStrictEqual([
-			{ faceUp: false, covered: false, value: 2, parts: [{ amount: 2, source: 'base' }] },
+			{ uid, faceUp: false, covered: false, value: 2, parts: [{ amount: 2, source: 'base' }] },
 		])
 	})
 

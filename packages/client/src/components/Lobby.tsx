@@ -29,7 +29,7 @@ export const Lobby = ({ connection }: { connection: ConnectionApi }) => {
 		<main className="mx-auto flex w-full flex-col gap-8 px-4 py-12 sm:w-128">
 			<header className="flex flex-col items-center gap-2 text-center">
 				<h1 className="font-display text-5xl font-bold tracking-widest text-bone">ATTRITION</h1>
-				<p className="text-ash">Three lanes. One dying world. Hold the line.</p>
+				<p className="text-ash">Three battlefields. One dying world. Hold the line.</p>
 				<button
 					type="button"
 					className="text-sm text-ember underline-offset-4 hover:underline"

@@ -56,7 +56,7 @@ describe('describeCard', () => {
 					{ kind: 'modifyValue', applies: { side: 'own', lane: 'this', reach: 'uncovered', facing: 'up' }, amount: 1 },
 				],
 			}).presence,
-		).toBe('Your uncovered face-up cards in this lane get +1.')
+		).toBe('Your uncovered face-up cards on this battlefield get +1.')
 	})
 
 	it('returns Warded for protection of the card itself', () => {
@@ -82,7 +82,7 @@ describe('describeCard', () => {
 		expect(
 			describeCard({ ...CARD, surge: [{ kind: 'flip', target: { side: 'opposing', facing: 'up' }, to: 'down' }] })
 				.surge,
-		).toBe('Silence an opposing face-up card.')
+		).toBe('Silence an enemy face-up card.')
 	})
 
 	it('returns Smuggle for an optional face-down play from hand', () => {
@@ -107,10 +107,10 @@ describe('describeCard', () => {
 					},
 				],
 			}).presence,
-		).toBe('Last rites: destroy an opposing card in this lane.')
+		).toBe('Last rites: destroy an enemy card on this battlefield.')
 	})
 
-	it('returns Spoils for an effect whenever you win a lane', () => {
+	it('returns Spoils for an effect whenever you win a battlefield', () => {
 		expect.hasAssertions()
 
 		expect(
@@ -140,7 +140,7 @@ describe('describeCard', () => {
 				...CARD,
 				presence: [{ kind: 'onEvent', event: 'anyLaneCleared', effects: [{ kind: 'draw', count: 1 }] }],
 			}).presence,
-		).toBe('Whenever a lane is cleared, draw 1.')
+		).toBe('Whenever a battlefield is cleared, draw 1.')
 	})
 
 	it('returns a keyword effect capitalised after Dawn', () => {
@@ -170,7 +170,7 @@ describe('describeCard', () => {
 				...CARD,
 				surge: [{ kind: 'flip', target: { side: 'opposing', facing: 'up' }, to: 'down', optional: true }],
 			}).surge,
-		).toBe('You may Silence an opposing face-up card.')
+		).toBe('You may Silence an enemy face-up card.')
 	})
 
 	it('returns Realign for swapping two of your Banners', () => {
@@ -183,7 +183,7 @@ describe('describeCard', () => {
 		expect.hasAssertions()
 
 		expect(describeCard({ ...CARD, presence: [{ kind: 'doubleTimed' }] }).presence).toBe(
-			'Your Dawn and Dusk effects in this lane happen twice.',
+			'Your Dawn and Dusk effects on this battlefield happen twice.',
 		)
 	})
 
@@ -206,7 +206,7 @@ describe('describeCard', () => {
 				...CARD,
 				presence: [{ kind: 'modifyValue', applies: { side: 'opposing', lane: 'this', reach: 'covered' }, amount: -1 }],
 			}).presence,
-		).toBe('Opposing covered cards in this lane get -1.')
+		).toBe('Enemy covered cards on this battlefield get -1.')
 	})
 
 	it('returns a While covered sentence for a modifier on other cards conditioned on this card being covered', () => {
@@ -224,7 +224,7 @@ describe('describeCard', () => {
 					},
 				],
 			}).presence,
-		).toBe('While this card is covered, opposing cards in this lane get -1.')
+		).toBe('While this card is covered, enemy cards on this battlefield get -1.')
 	})
 
 	it('returns the scaling in a While covered sentence for a scaled modifier', () => {
@@ -242,7 +242,7 @@ describe('describeCard', () => {
 					},
 				],
 			}).presence,
-		).toBe('While this card is covered, opposing cards in this lane get -1 for each lane you have marked.')
+		).toBe('While this card is covered, enemy cards on this battlefield get -1 for each battlefield you have marked.')
 	})
 
 	it('returns Kin for a self bonus per other face-up card of the species', () => {
@@ -296,6 +296,8 @@ describe('describeBattlefield', () => {
 	it('returns the raised threshold for a threshold bonus', () => {
 		expect.hasAssertions()
 
-		expect(describeBattlefield({ kind: 'thresholdBonus', amount: 3 })).toBe('You need 13 or more to win this lane.')
+		expect(describeBattlefield({ kind: 'thresholdBonus', amount: 3 })).toBe(
+			'You need 13 or more to win this battlefield.',
+		)
 	})
 })

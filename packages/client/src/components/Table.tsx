@@ -1,13 +1,13 @@
 import type { PlayerId } from '@attrition/engine'
 import type { Snapshot } from '@attrition/server/protocol'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { getBattlefieldInfo, getCardInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } from '../cards.ts'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { getBattlefieldInfo, getCardInfo } from '../cards.ts'
 import type { ConnectionApi } from '../connection.ts'
-import { formatLogEntry } from '../events.ts'
 import type { OptionView, View } from '../prompts.ts'
+import { BattleLog } from './BattleLog.tsx'
 import { Card, CardBack } from './Card.tsx'
 import { Modal } from './Modal.tsx'
-import { CardDetail } from './CardDetail.tsx'
+import { CardDetail, type LaneRule } from './CardDetail.tsx'
 import { Hand } from './Hand.tsx'
 import { HowToPlay } from './HowToPlay.tsx'
 import { Lane, type PlayPreview } from './Lane.tsx'
@@ -55,13 +55,6 @@ const PlayerBar = ({
 				</span>
 			)}
 			{seat && !seat.connected && <span className="text-xs text-blood">disconnected</span>}
-			<span className="flex gap-1" aria-label={`${player.marks.filter(Boolean).length} of 3 lanes marked`}>
-				{player.marks.map((marked, lane) => (
-					<span key={lane} className={marked ? 'text-ember' : 'text-line'}>
-						◆
-					</span>
-				))}
-			</span>
 			{!isViewer && (
 				<span
 					className="flex -space-x-4"
@@ -75,14 +68,6 @@ const PlayerBar = ({
 			)}
 			<span className="text-ash">Deck {player.deckCount}</span>
 			<span className="text-ash">Scrap {player.scrap.length}</span>
-			<span className="hidden flex-wrap gap-2 md:flex">
-				{player.species.map((species) => (
-					<span key={species} className="text-xs" style={{ color: SPECIES_COLOR[species] }}>
-						{getSpeciesName(species).replace('The ', '')}
-						{player.subfactions[species] ? `: ${getSubfactionName(player.subfactions[species] ?? '')}` : ''}
-					</span>
-				))}
-			</span>
 			{(onOpenHowToPlay || onLeave) && (
 				<span className="ml-auto flex gap-3 text-xs text-ash">
 					{onOpenHowToPlay && (
@@ -101,43 +86,11 @@ const PlayerBar = ({
 	)
 }
 
-const EventLog = ({ snapshot, view, connection }: TableProps) => {
-	const listRef = useRef<HTMLOListElement>(null)
-	const context = {
-		viewer: view.viewer,
-		names: snapshot.seats.map((seat) => seat?.name ?? 'Opponent'),
-		laneNames: view.lanes.map((lane) => getBattlefieldInfo(lane.battlefield ?? '').name),
-		known: connection.knownCards,
-	}
-	const lines = connection.log.flatMap((entry) => {
-		const text = formatLogEntry(entry, context)
-		return text ? [{ id: entry.id, text }] : []
-	})
-	const lastLineId = lines.at(-1)?.id
-	useEffect(() => {
-		const list = listRef.current
-		if (list) list.scrollTop = list.scrollHeight
-	}, [lastLineId])
-
-	return (
-		<section className="flex min-h-0 flex-1 flex-col gap-2" aria-label="Battle log">
-			<h2 className="font-display text-base font-semibold tracking-wide text-ash">Battle log</h2>
-			<ol ref={listRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto text-xs leading-relaxed">
-				{lines.map((line) => (
-					<li key={line.id} className={line.text.startsWith('—') ? 'pt-1 text-ash' : ''}>
-						{line.text}
-					</li>
-				))}
-			</ol>
-		</section>
-	)
-}
-
 export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [selected, setSelected] = useState<number[]>([])
 	const [activeUid, setActiveUid] = useState<string | null>(null)
 	const [dragTarget, setDragTarget] = useState<{ uid: string; lane: number | null } | null>(null)
-	const [detail, setDetail] = useState<{ defId: string; breakdown?: ValueBreakdown } | null>(null)
+	const [detail, setDetail] = useState<{ defId: string; breakdown?: ValueBreakdown; laneRule?: LaneRule } | null>(null)
 	const [isHandOpen, setHandOpen] = useState(false)
 	const [playIntent, setPlayIntent] = useState<{ uid: string; lane: number } | null>(null)
 	const [isHowToPlayOpen, setHowToPlayOpen] = useState(false)
@@ -258,16 +211,39 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		/>
 	)
 
+	const opponentBar = (
+		<PlayerBar
+			snapshot={snapshot}
+			view={view}
+			side={view.opponent}
+			onLeave={connection.leaveRoom}
+			onOpenHowToPlay={() => setHowToPlayOpen(true)}
+		/>
+	)
+	const ownBar = (
+		<PlayerBar
+			snapshot={snapshot}
+			view={view}
+			side={view.viewer}
+			action={
+				resupplyIndex !== -1 &&
+				winner === null && (
+					<button
+						type="button"
+						onClick={() => submit([resupplyIndex])}
+						className="rounded-lg border-2 border-ember bg-panel px-4 py-1.5 font-display text-xl leading-none font-extrabold tracking-wide text-ember hover:bg-ember/15"
+					>
+						Resupply
+					</button>
+				)
+			}
+		/>
+	)
+
 	return (
-		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_var(--sidebar-w)]">
+		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_var(--sidebar-w)] lg:grid-rows-[minmax(0,1fr)]">
 			<div className="flex min-h-0 flex-1 flex-col">
-				<PlayerBar
-					snapshot={snapshot}
-					view={view}
-					side={view.opponent}
-					onLeave={connection.leaveRoom}
-					onOpenHowToPlay={() => setHowToPlayOpen(true)}
-				/>
+				<div className="lg:hidden">{opponentBar}</div>
 				{promptBar && (
 					<div className="pointer-events-none fixed inset-x-0 top-14 z-40 flex justify-center px-2 lg:right-(--sidebar-w)">
 						<div className="pointer-events-auto">{promptBar}</div>
@@ -288,33 +264,24 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								canChoosePlay={getPlayChoicesForLane(lane) !== null}
 								onChoosePlay={() => activeUid && setPlayIntent({ uid: activeUid, lane })}
 								onPick={toggle}
-								onOpenDetail={(defId, breakdown) => setDetail({ defId, breakdown })}
+								onOpenDetail={(defId, breakdown, laneRule) => setDetail({ defId, breakdown, laneRule })}
 							/>
 						))}
 					</div>
 				</main>
-				<PlayerBar
-					snapshot={snapshot}
-					view={view}
-					side={view.viewer}
-					action={
-						resupplyIndex !== -1 &&
-						winner === null && (
-							<button
-								type="button"
-								onClick={() => submit([resupplyIndex])}
-								className="rounded-lg border-2 border-ember bg-panel px-4 py-1.5 font-display text-xl leading-none font-extrabold tracking-wide text-ember hover:bg-ember/15"
-							>
-								Resupply
-							</button>
-						)
-					}
-				/>
+				<div className="lg:hidden">{ownBar}</div>
 			</div>
 
 			<aside className="hidden min-h-0 flex-col gap-3 border-l border-line/60 bg-ink/60 p-3 lg:flex">
+				<div className="rounded-lg border border-line bg-panel">{opponentBar}</div>
 				{connection.error && <p className="text-sm text-blood">{connection.error}</p>}
-				<EventLog snapshot={snapshot} view={view} connection={connection} />
+				<BattleLog
+					snapshot={snapshot}
+					view={view}
+					connection={connection}
+					onOpenDetail={(defId) => setDetail({ defId })}
+				/>
+				<div className="rounded-lg border border-line bg-panel">{ownBar}</div>
 				<Hand {...handProps} layout="fan" />
 			</aside>
 
@@ -339,7 +306,14 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 				</div>
 			)}
 
-			{detail && <CardDetail defId={detail.defId} breakdown={detail.breakdown} onClose={() => setDetail(null)} />}
+			{detail && (
+				<CardDetail
+					defId={detail.defId}
+					breakdown={detail.breakdown}
+					laneRule={detail.laneRule}
+					onClose={() => setDetail(null)}
+				/>
+			)}
 			{isHowToPlayOpen && <HowToPlay onClose={() => setHowToPlayOpen(false)} />}
 
 			{playIntent && getPlayChoices(playIntent.uid, playIntent.lane) && (
@@ -386,8 +360,8 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 							{winner === 'draw'
 								? 'The turn limit ended the war.'
 								: winner === view.viewer
-									? 'All three lanes are yours.'
-									: `${opponentName} holds all three lanes.`}
+									? 'All three battlefields are yours.'
+									: `${opponentName} holds all three battlefields.`}
 						</p>
 						<button
 							type="button"

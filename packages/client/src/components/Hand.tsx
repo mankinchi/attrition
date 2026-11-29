@@ -26,6 +26,16 @@ const getFanTransform = (index: number, count: number) => {
 }
 /* oxlint-enable eslint(no-magic-numbers) */
 
+const findNearestCardUid = (fan: HTMLElement, pointerX: number) => {
+	let nearest: { uid: string; distance: number } | null = null
+	for (const element of fan.querySelectorAll<HTMLElement>('[data-hand-uid]')) {
+		const rect = element.getBoundingClientRect()
+		const distance = Math.abs(rect.left + rect.width / 2 - pointerX)
+		if (!nearest || distance < nearest.distance) nearest = { uid: element.dataset.handUid ?? '', distance }
+	}
+	return nearest?.uid ?? null
+}
+
 export const Hand = ({
 	cards,
 	layout,
@@ -43,11 +53,16 @@ export const Hand = ({
 
 	return (
 		<section
-			className={isFan ? 'relative h-44 shrink-0 @container' : 'overflow-x-auto'}
+			className={isFan ? 'relative h-56 shrink-0 @container [--hand-card-w:12.5rem]' : 'overflow-x-auto'}
+			onPointerMove={(event) => {
+				if (!isFan || event.pointerType !== 'mouse' || dragging) return
+				setHoveredUid(findNearestCardUid(event.currentTarget, event.clientX))
+			}}
+			onPointerLeave={() => setHoveredUid(null)}
 			aria-label={`Your hand, ${cards.length} cards`}
 		>
 			<div
-				className={isFan ? 'flex hand-fan justify-center' : 'flex gap-2 pt-2 pb-1'}
+				className={isFan ? 'flex hand-fan justify-center' : 'flex gap-2 overflow-y-hidden pt-2 pb-1'}
 				style={{ '--hand-count': cards.length, '--hand-gaps': Math.max(1, cards.length - 1) } as CSSProperties}
 			>
 				{cards.map((card, index) => {
@@ -55,26 +70,32 @@ export const Hand = ({
 					const defId = card.defId
 					const playable = playUids.has(card.uid)
 					const optionIndex = targets.get(card.uid)
-					const isRaised = card.uid === hoveredUid || dragging?.uid === card.uid
+					const isDragged = dragging?.uid === card.uid
+					const isRaised = card.uid === hoveredUid || isDragged
 					const press = () => (optionIndex === undefined ? onOpenDetail(defId) : onPick(optionIndex))
 					const fanTransform = getFanTransform(index, cards.length)
 					return (
 						<div
 							key={card.uid}
+							data-hand-uid={card.uid}
 							className="relative shrink-0"
 							style={{
 								zIndex: isRaised ? 40 : index,
 								transform: isFan ? `translateY(${fanTransform.y}px) rotate(${fanTransform.rotate}deg)` : undefined,
 							}}
-							onMouseEnter={() => setHoveredUid(card.uid)}
-							onMouseLeave={() => setHoveredUid((current) => (current === card.uid ? null : current))}
 						>
 							<motion.div
-								className={`${playable ? (isFan ? 'touch-none' : 'touch-pan-x') : ''} ${dragging?.uid === card.uid ? 'opacity-40' : ''}`}
+								className={playable ? (isFan ? 'touch-none' : 'touch-pan-x') : undefined}
+								initial={{ y: 80, opacity: 0 }}
 								animate={
 									isFan && isRaised
-										? { y: -150 - fanTransform.y, rotate: -fanTransform.rotate, scale: 1.08 }
-										: { y: 0, rotate: 0, scale: 1 }
+										? {
+												y: -150 - fanTransform.y,
+												rotate: -fanTransform.rotate,
+												scale: 1.08,
+												opacity: isDragged ? 0.4 : 1,
+											}
+										: { y: 0, rotate: 0, scale: 1, opacity: isDragged ? 0.4 : 1 }
 								}
 								transition={{ type: 'spring', stiffness: 420, damping: 32 }}
 								onPanStart={(_event, info) => playable && setDragging({ uid: card.uid, defId, point: info.point })}

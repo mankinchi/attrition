@@ -84,7 +84,8 @@ export const getView = (state: GameState, viewer: PlayerId) => {
 						const visible = card.faceUp || side === viewer
 						const parts: ValuePart[] = []
 						return {
-							...(visible ? { uid: card.uid, defId: state.cards[card.uid]?.defId } : {}),
+							uid: card.uid,
+							...(visible ? { defId: state.cards[card.uid]?.defId } : {}),
 							faceUp: card.faceUp,
 							covered: !isUncovered(state, location),
 							value: getCardValue(state, location, abilities, parts),
