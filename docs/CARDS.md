@@ -47,7 +47,7 @@ Card set: 12 species × 9 cards = 108 cards, plus 10 battlefields. Every value a
 |---|---|---|---|---|---|
 | MUR-C1 | Carrier | 1 | — | Draw 1. Flip this card face-down. | — |
 | MUR-C2 | Whisper | 2 | — | Flip another card. | — |
-| MUR-C3 | Hollow-Eyed Host | 2 | Your face-down cards are worth 3. | — | — |
+| MUR-C3 | Hollow-Eyed Host | 2 | Your face-down cards get +1. | — | — |
 
 ### Sleeper Cells: flood face-down, wake in chains
 | ID | Name | Val | Presence | Surge | Stance |
@@ -362,7 +362,7 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 | BF-05 | Reliquary Vault | Presence effects don't work in this lane. |
 | BF-06 | Crashed Dropship | Each player's uncovered card in this lane gets +2. |
 | BF-07 | Fuel Refinery | Whoever wins this lane draws 2. |
-| BF-08 | Smog Warrens | Face-down cards in this lane are worth 3. |
+| BF-08 | Smog Warrens | Face-down cards in this lane get +1. |
 | BF-09 | Orbital Uplink | Start of each turn: if the active player's total here is higher, they look at their opponent's hand. |
 | BF-10 | Open Ground | Cards can't be played face-down in this lane. |
 
@@ -377,7 +377,7 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 |---|---|---|
 | Indentured | Syndics | Augment Broker lifts cheap cards by +1; Gig Runner adds an extra face-down play. |
 | Indentured | Saints | Removal from Garden Matriarch, protection from Unbroken Saint, Choir of the Open Sky at 4 on a small hand. |
-| Murmur | Sleeper Cells | Hollow-Eyed Host makes face-down cards worth 3; Dormant Agent adds extra face-down plays. |
+| Murmur | Sleeper Cells | Hollow-Eyed Host gives face-down cards +1; Dormant Agent adds extra face-down plays. |
 | Murmur | Contagion | Rot of Reason adds +1 per face-down card in the lane; Fever Dream and Patient Zero create them. |
 | Tidebound | both | Stack-height bonuses: Hull-Grown Drone, Barnacle Priest, Abyssal Pilot's free tuck. |
 | Sepsis | Pyre-Mendicants | Ossuary Saint at 6; destroying your own cards refills your hand to replay. |
@@ -389,7 +389,7 @@ Three are drawn at random each game. Each rule applies to both sides of its lane
 
 - **Combos to watch in the sim:**
   - Blight Deacon + Gut Oracle (forced discard feeding draws).
-  - Hollow-Eyed Host + Sleeper Cells (face-down cards worth 3).
+  - Hollow-Eyed Host + Sleeper Cells (face-down cards +1).
   - Sore-Bearer + Martyr Pyre (two removals for one destroy).
   - Echo Fragment recalling Shard Seer or a removal Surge.
   - Recursion Engine copying a removal Surge.

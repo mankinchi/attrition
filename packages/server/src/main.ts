@@ -103,9 +103,9 @@ io.on('connection', (socket) => {
 		return joined
 	}
 
-	socket.on('room:create', ({ name, difficulty }, ack) => {
+	socket.on('room:create', ({ name, difficulty, setup }, ack) => {
 		answer(ack, () => {
-			const { code, token } = rooms.createRoom(name, difficulty)
+			const { code, token } = rooms.createRoom(name, difficulty, setup)
 			return takeSeat(code, token)
 		})
 	})

@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useState } from 'react'
 import { getCardInfo, SPECIES_COLOR, splitKeywords } from '../cards.ts'
+import { type ValueBreakdown, ValueTip } from './ValueTip.tsx'
 
 type SlotKind = 'presence' | 'surge' | 'stance'
 
@@ -45,9 +46,19 @@ const CardArt = ({ defId, color, className }: { defId: string; color: string; cl
 	)
 }
 
-export const PowerBadge = ({ value, color, large }: { value: number | string; color: string; large?: boolean }) => (
+export const PowerBadge = ({
+	value,
+	color,
+	large,
+	dimmed,
+}: {
+	value: number | string
+	color: string
+	large?: boolean
+	dimmed?: boolean
+}) => (
 	<span
-		className={`flex shrink-0 items-center justify-center rounded-sm font-display leading-none font-extrabold text-ink tabular-nums ${large ? 'size-8 text-2xl' : 'size-5 text-sm'}`}
+		className={`flex shrink-0 items-center justify-center rounded-sm font-display leading-none font-extrabold text-ink tabular-nums ${large ? 'size-8 text-2xl' : 'size-5 text-sm'} ${dimmed ? 'opacity-35 saturate-50' : ''}`}
 		style={{ background: color, clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)' }}
 	>
 		{value}
@@ -115,6 +126,7 @@ const openInfoOnContextMenu = (onInfo: (() => void) | undefined) => (event: Mous
 
 type CardProps = {
 	defId: string
+	value?: number
 	size?: 'md' | 'lg'
 	selected?: boolean
 	targetable?: boolean
@@ -127,6 +139,7 @@ type CardProps = {
 
 export const Card = ({
 	defId,
+	value,
 	size = 'md',
 	selected,
 	targetable,
@@ -153,10 +166,13 @@ export const Card = ({
 			style={{ borderColor: color }}
 		>
 			<div className="flex shrink-0 items-center gap-1.5 px-1.5 py-1" style={{ background: tint(color, 22) }}>
-				<PowerBadge value={card.value} color={color} large={large} />
-				<span className={`truncate font-display font-semibold tracking-wide ${large ? 'text-xl' : 'text-[13px]'}`}>
+				<PowerBadge value={value ?? '–'} color={color} large={large} dimmed={value === undefined} />
+				<span
+					className={`min-w-0 flex-1 truncate text-right font-display font-semibold tracking-wide ${large ? 'text-xl' : 'text-[13px]'}`}
+				>
 					{card.name}
 				</span>
+				<PowerBadge value={card.value} color={color} large={large} dimmed={value !== undefined} />
 				{onInfo && <InfoButton onInfo={onInfo} />}
 			</div>
 			<div className="relative flex min-h-0 flex-1 flex-col">
@@ -183,7 +199,7 @@ export const Card = ({
 type BoardCardProps = {
 	defId?: string
 	faceUp: boolean
-	value?: number
+	breakdown: ValueBreakdown
 	covered: boolean
 	targetable?: boolean
 	selected?: boolean
@@ -191,7 +207,16 @@ type BoardCardProps = {
 	onInfo?: () => void
 }
 
-export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected, onClick, onInfo }: BoardCardProps) => {
+export const BoardCard = ({
+	defId,
+	faceUp,
+	breakdown,
+	covered,
+	targetable,
+	selected,
+	onClick,
+	onInfo,
+}: BoardCardProps) => {
 	const info = defId ? getCardInfo(defId) : null
 	const color = info && faceUp ? SPECIES_COLOR[info.card.species] : 'var(--color-ash)'
 	const slotText = 'text-(length:--board-text)'
@@ -211,10 +236,17 @@ export const BoardCard = ({ defId, faceUp, value, covered, targetable, selected,
 				className="flex h-(--board-header-h) shrink-0 items-center gap-1 px-1"
 				style={{ background: faceUp ? tint(color, 30) : 'var(--color-panel)' }}
 			>
-				<PowerBadge value={value ?? info?.card.value ?? '?'} color={faceUp ? color : 'var(--color-ash)'} />
-				<span className="truncate font-display text-xs leading-none font-semibold tracking-wide">
+				<ValueTip breakdown={breakdown} className="rounded-sm">
+					<PowerBadge value={breakdown.total} color={faceUp ? color : 'var(--color-ash)'} />
+				</ValueTip>
+				<span className="min-w-0 flex-1 truncate text-right font-display text-xs leading-none font-semibold tracking-wide">
 					{faceUp ? info?.card.name : info ? `(${info.card.name})` : ''}
 				</span>
+				<PowerBadge
+					value={info?.card.value ?? '?'}
+					color={info ? SPECIES_COLOR[info.card.species] : 'var(--color-ash)'}
+					dimmed
+				/>
 				{onInfo && <InfoButton onInfo={onInfo} />}
 			</div>
 			{faceUp && info ? (

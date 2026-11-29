@@ -1,7 +1,8 @@
 import type { PlayerId, SpeciesId } from '@attrition/engine'
-import { getBattlefieldInfo, getSpeciesName, SPECIES_COLOR } from '../cards.ts'
+import { getBattlefieldInfo, getCardInfo, getSpeciesName, SPECIES_COLOR } from '../cards.ts'
 import type { View } from '../prompts.ts'
 import { BoardCard, PowerBadge } from './Card.tsx'
+import { type ValueBreakdown, ValueTip } from './ValueTip.tsx'
 
 export type PlayPreview = 'up' | 'down' | 'blocked'
 
@@ -15,9 +16,8 @@ type LaneProps = {
 	dragPreview: PlayPreview | null
 	canChoosePlay: boolean
 	onChoosePlay: () => void
-	onShowScore: (side: PlayerId) => void
 	onPick: (optionIndex: number) => void
-	onOpenDetail: (defId: string) => void
+	onOpenDetail: (defId: string, breakdown?: ValueBreakdown) => void
 }
 
 type StackProps = Pick<LaneProps, 'view' | 'lane' | 'targets' | 'selected' | 'onPick' | 'onOpenDetail'> & {
@@ -25,14 +25,55 @@ type StackProps = Pick<LaneProps, 'view' | 'lane' | 'targets' | 'selected' | 'on
 	ghost: PlayPreview | null
 }
 
+type LaneView = View['lanes'][number]
+type StackCard = LaneView['stacks'][number][number]
+type ValuePartView = StackCard['parts'][number]
+
 const PREVIEW_LABEL: Record<PlayPreview, string> = {
 	up: 'Drop here',
 	down: 'Face-down',
 	blocked: 'Can’t play here',
 }
 
+const formatModifier = (amount: number) => (amount < 0 ? `−${-amount}` : `+${amount}`)
+
+const getLabelForModifier = (part: Exclude<ValuePartView, { source: 'base' }>, view: View, laneView: LaneView) => {
+	if (part.source === 'card') return `${getCardInfo(part.defId).card.name}${part.side === view.viewer ? '' : ' (opp)'}`
+	return `${getBattlefieldInfo(laneView.battlefield ?? '').name} (field)`
+}
+
+const getBreakdownForCard = (view: View, laneView: LaneView, card: StackCard): ValueBreakdown => ({
+	title: card.faceUp && card.defId ? getCardInfo(card.defId).card.name : 'Face-down card',
+	rows: card.parts.map((part) =>
+		part.source === 'base'
+			? { label: card.faceUp ? 'Printed' : 'Face-down', amount: `${part.amount}` }
+			: { label: getLabelForModifier(part, view, laneView), amount: formatModifier(part.amount) },
+	),
+	total: card.value,
+})
+
+const getLabelForStackCard = (card: StackCard) => {
+	if (!card.defId) return 'Face-down card'
+	const { name } = getCardInfo(card.defId).card
+	return card.faceUp ? name : `Face-down (${name})`
+}
+
+const getBreakdownForLane = (view: View, laneView: LaneView, side: PlayerId): ValueBreakdown => ({
+	title: `${side === view.viewer ? 'Your' : 'Their'} score in ${getBattlefieldInfo(laneView.battlefield ?? '').name}`,
+	rows: [
+		...(laneView.stacks[side] ?? []).map((card) => ({ label: getLabelForStackCard(card), amount: `${card.value}` })),
+		...(laneView.laneParts[side] ?? []).map((part) => ({
+			label: getLabelForModifier(part, view, laneView),
+			amount: formatModifier(part.amount),
+		})),
+	],
+	total: laneView.totals[side] ?? 0,
+})
+
 const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onOpenDetail }: StackProps) => {
-	const stack = view.lanes[lane]?.stacks[side] ?? []
+	const laneView = view.lanes[lane]
+	if (!laneView) return null
+	const stack = laneView.stacks[side] ?? []
 	return (
 		<div
 			className="flex min-h-16 flex-col items-center"
@@ -42,23 +83,22 @@ const Stack = ({ view, lane, side, targets, selected, ghost, onPick, onOpenDetai
 			{stack.map((card, index) => {
 				const key = card.uid ?? `hidden:${side}:${lane}:${index}`
 				const optionIndex = targets.get(key)
+				const breakdown = getBreakdownForCard(view, laneView, card)
+				const openDetail = card.defId ? () => onOpenDetail(card.defId ?? '', breakdown) : undefined
 				return (
-					<div key={key} className="relative">
+					<div
+						key={key}
+						className={`relative ${index > 0 ? 'rounded-t-md shadow-[0_-6px_10px_-3px] shadow-black/85' : ''}`}
+					>
 						<BoardCard
 							defId={card.defId}
 							faceUp={card.faceUp}
-							value={card.value}
+							breakdown={breakdown}
 							covered={index < stack.length - 1}
 							targetable={optionIndex !== undefined}
 							selected={optionIndex !== undefined && selected.includes(optionIndex)}
-							onClick={
-								optionIndex !== undefined
-									? () => onPick(optionIndex)
-									: card.defId
-										? () => onOpenDetail(card.defId ?? '')
-										: undefined
-							}
-							onInfo={card.defId && optionIndex !== undefined ? () => onOpenDetail(card.defId ?? '') : undefined}
+							onClick={optionIndex !== undefined ? () => onPick(optionIndex) : openDetail}
+							onInfo={optionIndex !== undefined ? openDetail : undefined}
 						/>
 					</div>
 				)
@@ -90,33 +130,30 @@ const Banner = ({ species, isMarked }: { species: SpeciesId | undefined; isMarke
 )
 
 const Score = ({
-	total,
+	breakdown,
 	label,
 	className,
-	onShow,
+	isInsideButton,
 }: {
-	total: number
+	breakdown: ValueBreakdown
 	label: string
 	className: string
-	onShow: (() => void) | undefined
+	isInsideButton: boolean
 }) => {
 	const content = (
 		<>
-			<span className={`font-display text-3xl font-extrabold tabular-nums md:text-4xl ${className}`}>{total}</span>
+			<span className={`font-display text-3xl font-extrabold tabular-nums md:text-4xl ${className}`}>
+				{breakdown.total}
+			</span>
 			<span className="text-[10px] text-ash">{label}</span>
 		</>
 	)
-	return onShow ? (
-		<button
-			type="button"
-			onClick={onShow}
-			aria-label={`Show how ${label === 'you' ? 'your' : 'their'} ${total} is counted`}
-			className="flex flex-col items-center rounded-md px-1 leading-none hover:bg-ink/60"
-		>
-			{content}
-		</button>
-	) : (
+	return isInsideButton ? (
 		<span className="flex flex-col items-center leading-none">{content}</span>
+	) : (
+		<ValueTip breakdown={breakdown} className="flex flex-col items-center rounded-md px-1 leading-none hover:bg-ink/60">
+			{content}
+		</ValueTip>
 	)
 }
 
@@ -130,7 +167,6 @@ export const Lane = ({
 	dragPreview,
 	canChoosePlay,
 	onChoosePlay,
-	onShowScore,
 	onPick,
 	onOpenDetail,
 }: LaneProps) => {
@@ -159,20 +195,20 @@ export const Lane = ({
 			<p className="text-[10px] leading-snug text-ash md:text-xs">{battlefield.rule}</p>
 			<div className="mt-1 flex items-center justify-around">
 				<Score
-					total={theirTotal}
+					breakdown={getBreakdownForLane(view, laneView, opponent)}
 					label="them"
 					className={theirTotal > ownTotal ? 'text-blood' : 'text-ash'}
-					onShow={isPlateButton ? undefined : () => onShowScore(opponent)}
+					isInsideButton={isPlateButton}
 				/>
 				<span className="flex flex-col items-center gap-0.5" title={`Win with ${laneView.threshold} or more`}>
 					<PowerBadge value={laneView.threshold} color="var(--color-ember)" large />
 					<span className="text-[10px] text-ash">to win</span>
 				</span>
 				<Score
-					total={ownTotal}
+					breakdown={getBreakdownForLane(view, laneView, viewer)}
 					label="you"
 					className={ownTotal > theirTotal ? 'text-verdant' : 'text-bone'}
-					onShow={isPlateButton ? undefined : () => onShowScore(viewer)}
+					isInsideButton={isPlateButton}
 				/>
 			</div>
 			{isPlateButton && (

@@ -29,6 +29,15 @@ describe('getLaneTotal', () => {
 			expect(getLaneTotal(state, 0, 0)).toBe(3)
 		})
 
+		it('returns 4 for a face-down card in Smog Warrens while Hollow-Eyed Host is face-up', () => {
+			expect.hasAssertions()
+			const state = createTestGame(['BF-08', 'BF-01', 'BF-01'])
+			addToField(state, 0, 0, 'GOR-B1', false)
+			addToField(state, 0, 1, 'MUR-C3')
+
+			expect(getLaneTotal(state, 0, 0)).toBe(4)
+		})
+
 		it('returns 4 for an uncovered face-down card in Crashed Dropship', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-06', 'BF-01', 'BF-01'])

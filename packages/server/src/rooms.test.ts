@@ -23,7 +23,10 @@ describe('createRoomManager', () => {
 				botDelayMs: BOT_DELAY_MS,
 			})
 
-			expect(rooms.createRoom('player-1', null)).toMatchObject({ code: expect.stringMatching(/^[A-Z]{5}$/), seat: 0 })
+			expect(rooms.createRoom('player-1', null, 'draft')).toMatchObject({
+				code: expect.stringMatching(/^[A-Z]{5}$/),
+				seat: 0,
+			})
 		})
 
 		it('rejects a difficulty that is not easy, normal or hard', () => {
@@ -35,7 +38,19 @@ describe('createRoomManager', () => {
 				botDelayMs: BOT_DELAY_MS,
 			})
 
-			expect(() => rooms.createRoom('player-1', 'constructor' as never)).toThrow('Unknown difficulty.')
+			expect(() => rooms.createRoom('player-1', 'constructor' as never, 'draft')).toThrow('Unknown difficulty.')
+		})
+
+		it('rejects a setup mode that is not draft, randomSpecies or randomAll', () => {
+			expect.hasAssertions()
+			const rooms = createRoomManager({
+				onUpdate: () => {},
+				chooseBotAction,
+				onGameLog: () => {},
+				botDelayMs: BOT_DELAY_MS,
+			})
+
+			expect(() => rooms.createRoom('player-1', null, 'constructor' as never)).toThrow('Unknown setup mode.')
 		})
 
 		it('plays the bot seat until the human must choose', async () => {
@@ -48,7 +63,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			rooms.createRoom('player-1', 'easy')
+			rooms.createRoom('player-1', 'easy', 'draft')
 			await vi.advanceTimersByTimeAsync(BOT_DELAY_MS * 10)
 
 			expect(updates.at(-1)?.snapshot.view?.pending?.forViewer).toBe(true)
@@ -65,7 +80,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const { code } = rooms.createRoom('player-1', null)
+			const { code } = rooms.createRoom('player-1', null, 'draft')
 			rooms.joinRoom(code, 'player-2')
 
 			expect(updates.slice(-2).map((update) => [update.seat, update.snapshot.view?.phase])).toStrictEqual([
@@ -82,7 +97,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const { code } = rooms.createRoom('player-1', null)
+			const { code } = rooms.createRoom('player-1', null, 'draft')
 			rooms.joinRoom(code, 'player-2')
 
 			expect(() => rooms.joinRoom(code, 'player-3')).toThrow('That room is full.')
@@ -111,7 +126,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 			const guest = rooms.joinRoom(host.code, 'player-2')
 			const latest = updates.at(-1)?.snapshot
 			const waiting = latest?.view?.pending?.player === 0 ? guest : host
@@ -128,7 +143,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 			const guest = rooms.joinRoom(host.code, 'player-2')
 			const latest = updates.at(-1)?.snapshot
 			const chooser = latest?.view?.pending?.player === 0 ? host : guest
@@ -147,7 +162,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 			const guest = rooms.joinRoom(host.code, 'player-2')
 			const latest = updates.at(-1)?.snapshot
 			const chooser = latest?.view?.pending?.player === 0 ? host : guest
@@ -166,7 +181,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 			const guest = rooms.joinRoom(host.code, 'player-2')
 			const latest = updates.at(-1)?.snapshot
 			const chooser = latest?.view?.pending?.player === 0 ? host : guest
@@ -187,7 +202,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 			const guest = rooms.joinRoom(host.code, 'player-2')
 			for (let step = 0; step < 20 && updates.at(-1)?.snapshot.view?.phase !== 'play'; step++) {
 				const latest = updates.at(-1)?.snapshot
@@ -215,7 +230,7 @@ describe('createRoomManager', () => {
 				onGameLog: (log) => logs.push(structuredClone(log)),
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 			const guest = rooms.joinRoom(host.code, 'player-2')
 			for (let step = 0; step < 12; step++) {
 				const latest = updates.at(-1)?.snapshot
@@ -225,7 +240,33 @@ describe('createRoomManager', () => {
 			const log = logs.at(-1)
 			const replayed = (log?.moves ?? []).reduce(
 				(state, move) => applyAction(state, move),
-				createGame({ seed: log?.seed ?? 0, alwaysAsk: log?.alwaysAsk }),
+				createGame({ seed: log?.seed ?? 0, setup: log?.setup, alwaysAsk: log?.alwaysAsk }),
+			)
+
+			expect(getView(replayed, 0)).toStrictEqual(updates.filter((update) => update.seat === 0).at(-1)?.snapshot.view)
+		})
+
+		it('logs a randomAll game that replays to the same state from its seed, setup and moves', () => {
+			expect.hasAssertions()
+			const updates: RoomUpdate[] = []
+			const logs: GameLog[] = []
+			const rooms = createRoomManager({
+				onUpdate: (update) => updates.push(update),
+				chooseBotAction,
+				onGameLog: (log) => logs.push(structuredClone(log)),
+				botDelayMs: BOT_DELAY_MS,
+			})
+			const host = rooms.createRoom('player-1', null, 'randomAll')
+			const guest = rooms.joinRoom(host.code, 'player-2')
+			for (let step = 0; step < 12; step++) {
+				const latest = updates.at(-1)?.snapshot
+				const chooser = latest?.view?.pending?.player === 0 ? host : guest
+				rooms.makeMove(host.code, chooser.token, [0], latest?.promptId ?? 0)
+			}
+			const log = logs.at(-1)
+			const replayed = (log?.moves ?? []).reduce(
+				(state, move) => applyAction(state, move),
+				createGame({ seed: log?.seed ?? 0, setup: log?.setup, alwaysAsk: log?.alwaysAsk }),
 			)
 
 			expect(getView(replayed, 0)).toStrictEqual(updates.filter((update) => update.seat === 0).at(-1)?.snapshot.view)
@@ -244,7 +285,7 @@ describe('createRoomManager', () => {
 				onGameLog: (log) => logs.push(structuredClone(log)),
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', 'easy')
+			const host = rooms.createRoom('player-1', 'easy', 'draft')
 			for (let step = 0; step < 40; step++) {
 				await vi.advanceTimersByTimeAsync(BOT_DELAY_MS)
 				const latest = updates.at(-1)?.snapshot
@@ -257,7 +298,7 @@ describe('createRoomManager', () => {
 			const log = logs.at(-1)
 			const replayed = (log?.moves ?? []).reduce(
 				(state, move) => applyAction(state, move),
-				createGame({ seed: log?.seed ?? 0, alwaysAsk: log?.alwaysAsk }),
+				createGame({ seed: log?.seed ?? 0, setup: log?.setup, alwaysAsk: log?.alwaysAsk }),
 			)
 
 			expect(getView(replayed, 0)).toStrictEqual(updates.at(-1)?.snapshot.view)
@@ -273,7 +314,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const { code } = rooms.createRoom('player-1', null)
+			const { code } = rooms.createRoom('player-1', null, 'draft')
 
 			expect(() => rooms.resumeSeat(code, 'token-1')).toThrow('That seat belongs to someone else.')
 		})
@@ -286,7 +327,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 
 			expect(rooms.resumeSeat(host.code.toLowerCase(), host.token).joined.seat).toBe(0)
 		})
@@ -301,7 +342,7 @@ describe('createRoomManager', () => {
 				onGameLog: () => {},
 				botDelayMs: BOT_DELAY_MS,
 			})
-			const host = rooms.createRoom('player-1', null)
+			const host = rooms.createRoom('player-1', null, 'draft')
 			rooms.leaveSeat(host.code, host.token)
 
 			expect(() => rooms.joinRoom(host.code, 'player-2')).toThrow('No room with that code.')
@@ -319,7 +360,7 @@ describe('createRoomManager', () => {
 				botDelayMs: BOT_DELAY_MS,
 				now: () => clock,
 			})
-			const { code } = rooms.createRoom('player-1', null)
+			const { code } = rooms.createRoom('player-1', null, 'draft')
 			clock = 1000
 
 			expect(rooms.removeIdleRooms(500)).toStrictEqual([code])

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { type CSSProperties, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { findLaneAt, type Point, toClientPoint } from '../drag.ts'
 import type { View } from '../prompts.ts'
 import { Card } from './Card.tsx'
 
@@ -16,18 +17,6 @@ type HandProps = {
 	onOpenDetail: (defId: string) => void
 	onDrag: (uid: string, lane: number | null) => void
 	onDrop: (uid: string, lane: number | null) => void
-}
-
-type Point = { x: number; y: number }
-
-const toClientPoint = (point: Point) => ({ x: point.x - window.scrollX, y: point.y - window.scrollY })
-
-const findLaneAt = (point: Point) => {
-	const { x, y } = toClientPoint(point)
-	const lane = document
-		.elementsFromPoint(x, y)
-		.find((element): element is HTMLElement => element instanceof HTMLElement && element.dataset.lane !== undefined)
-	return lane ? Number(lane.dataset.lane) : null
 }
 
 /* oxlint-disable eslint(no-magic-numbers) -- fan geometry in degrees and px */

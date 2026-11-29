@@ -117,7 +117,7 @@ export const CARDS: CardDef[] = [
 		species: 'murmur',
 		group: 'core',
 		value: 2,
-		presence: [{ kind: 'faceDownWorth', value: 3, lane: 'any' }],
+		presence: [{ kind: 'faceDownBonus', amount: 1, lane: 'any' }],
 	},
 	{
 		id: 'MUR-S1',

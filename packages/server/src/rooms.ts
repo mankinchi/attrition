@@ -7,6 +7,8 @@ import {
 	getEventsForViewer,
 	getView,
 	type PlayerId,
+	SETUP_MODES,
+	type SetupMode,
 } from '@attrition/engine'
 import type { BotName } from '@attrition/sim/bots'
 import { randomInt, randomUUID } from 'node:crypto'
@@ -22,6 +24,7 @@ type Seat = { token: string; name: string; bot: BotName | null; connected: boole
 
 type Room = {
 	code: string
+	setup: SetupMode
 	seats: [Seat | null, Seat | null]
 	state: GameState | null
 	history: GameEvent[]
@@ -38,6 +41,7 @@ export type GameLog = {
 	dataVersion: string
 	startedAt: string
 	seed: number
+	setup?: SetupMode
 	seats: { name: string; bot: BotName | null }[]
 	alwaysAsk: [boolean, boolean]
 	moves: Action[]
@@ -146,6 +150,7 @@ export const createRoomManager = ({
 			dataVersion: DATA_VERSION,
 			startedAt: new Date(now()).toISOString(),
 			seed,
+			setup: room.setup,
 			seats: room.seats.map((entry) => ({ name: entry?.name ?? '', bot: entry?.bot ?? null })),
 			moves: [],
 			winner: null,
@@ -153,17 +158,19 @@ export const createRoomManager = ({
 		}
 		const alwaysAsk = room.seats.map((entry) => !entry?.bot) as [boolean, boolean]
 		room.gameLog.alwaysAsk = alwaysAsk
-		record(room, createGame({ seed, alwaysAsk }), null)
+		record(room, createGame({ seed, setup: room.setup, alwaysAsk }), null)
 		scheduleBots(room)
 	}
 
-	const createRoom = (name: string, difficulty: Difficulty | null): Joined => {
+	const createRoom = (name: string, difficulty: Difficulty | null, setup: SetupMode): Joined => {
 		if (difficulty !== null && !Object.hasOwn(BOT_FOR_DIFFICULTY, difficulty))
 			throw new RoomError('Unknown difficulty.')
+		if (!SETUP_MODES.includes(setup)) throw new RoomError('Unknown setup mode.')
 		const code = createCode()
 		const token = randomUUID()
 		const room: Room = {
 			code,
+			setup,
 			seats: [{ token, name: cleanName(name), bot: null, connected: true }, null],
 			state: null,
 			history: [],

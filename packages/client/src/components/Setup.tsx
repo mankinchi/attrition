@@ -1,12 +1,15 @@
 import { CARDS, SPECIES, type SpeciesId } from '@attrition/engine'
 import type { Snapshot } from '@attrition/server/protocol'
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import { getBattlefieldInfo, getSpeciesName, getSubfactionName, SPECIES_COLOR } from '../cards.ts'
 import type { ConnectionApi } from '../connection.ts'
+import { findLaneAt } from '../drag.ts'
 import type { OptionView, View } from '../prompts.ts'
 import { SPECIES_INFO } from '../species-info.ts'
 import { Card } from './Card.tsx'
 import { CardDetail } from './CardDetail.tsx'
+import { HowToPlay } from './HowToPlay.tsx'
 
 const PHASE_TITLE: Record<string, string> = {
 	draft: 'Draft',
@@ -37,10 +40,12 @@ const CardRow = ({
 
 const SpeciesDetail = ({
 	species,
+	chosenSubfaction,
 	onDraft,
 	onOpenDetail,
 }: {
 	species: SpeciesId
+	chosenSubfaction: string | undefined
 	onDraft: (() => void) | null
 	onOpenDetail: (defId: string) => void
 }) => {
@@ -76,7 +81,7 @@ const SpeciesDetail = ({
 				<CardRow species={species} group="core" onOpenDetail={onOpenDetail} />
 			</div>
 			<div className="grid gap-5 xl:grid-cols-2">
-				{definition.subfactions.map((subfaction) => (
+				{(chosenSubfaction ? [chosenSubfaction] : definition.subfactions).map((subfaction) => (
 					<div key={subfaction} className="flex flex-col gap-2">
 						<h3 className="font-display text-lg font-semibold tracking-wide">{getSubfactionName(subfaction)}</h3>
 						<p className="text-sm text-ash">{info.subfactions[subfaction]}</p>
@@ -135,6 +140,8 @@ const SubfactionPicker = ({ view, onConfirm }: { view: View; onConfirm: (picks: 
 const BannerPicker = ({ view, onConfirm }: { view: View; onConfirm: (order: SpeciesId[]) => void }) => {
 	const player = view.players[view.viewer]
 	const [order, setOrder] = useState<SpeciesId[]>(player?.species ?? [])
+	const [selectedSpecies, setSelectedSpecies] = useState<SpeciesId | null>(null)
+	const [hoveredLane, setHoveredLane] = useState<number | null>(null)
 	const assignSpeciesToLane = (lane: number, species: SpeciesId) =>
 		setOrder((current) => {
 			const next = [...current]
@@ -143,32 +150,61 @@ const BannerPicker = ({ view, onConfirm }: { view: View; onConfirm: (order: Spec
 			next[lane] = species
 			return next
 		})
+	const tapSpecies = (lane: number, species: SpeciesId) => {
+		if (selectedSpecies === null) {
+			setSelectedSpecies(species)
+			return
+		}
+		if (selectedSpecies !== species) assignSpeciesToLane(lane, selectedSpecies)
+		setSelectedSpecies(null)
+	}
 	return (
 		<section className={PANEL_CLASS} aria-label="Assign Banners">
 			<h2 className="font-display text-ember">Assign a Banner to each lane</h2>
-			<p className="text-sm text-ash">Face-up cards can only be played in the lane carrying their species.</p>
+			<p className="text-sm text-ash">
+				Drag a species onto another lane, or tap two species, to swap them. Face-up cards can only be played in the lane
+				carrying their species.
+			</p>
 			<div className="grid gap-3 md:grid-cols-3">
 				{view.lanes.map((lane, index) => {
 					const battlefield = getBattlefieldInfo(lane.battlefield ?? '')
 					const species = order[index]
 					return (
-						<label key={lane.battlefield} className="flex flex-col gap-1 rounded-md border border-line bg-ink/50 p-3">
+						<div
+							key={lane.battlefield}
+							data-lane={index}
+							className={`flex flex-col gap-1 rounded-md border bg-ink/50 p-3 transition-colors ${hoveredLane === index ? 'border-ember bg-ember/10' : 'border-line'}`}
+						>
 							<span className="font-display">{battlefield.name}</span>
 							<span className="text-xs text-ash">{battlefield.rule}</span>
-							<select
-								value={species}
-								onChange={(event) => assignSpeciesToLane(index, event.target.value as SpeciesId)}
-								className="mt-2 rounded-md border bg-panel px-2 py-1.5 text-sm"
-								style={{ borderColor: species ? SPECIES_COLOR[species] : undefined }}
-							>
-								{(player?.species ?? []).map((id) => (
-									<option key={id} value={id}>
-										{getSpeciesName(id)}
-										{player?.subfactions[id] ? ` · ${getSubfactionName(player.subfactions[id] ?? '')}` : ''}
-									</option>
-								))}
-							</select>
-						</label>
+							{species && (
+								<motion.button
+									key={species}
+									type="button"
+									drag
+									dragSnapToOrigin
+									onDragStart={() => setSelectedSpecies(null)}
+									whileDrag={{ scale: 1.05, zIndex: 10 }}
+									onDrag={(_event, info) => setHoveredLane(findLaneAt(info.point))}
+									onDragEnd={(_event, info) => {
+										const target = findLaneAt(info.point)
+										setHoveredLane(null)
+										if (target !== null) assignSpeciesToLane(target, species)
+									}}
+									onTap={() => tapSpecies(index, species)}
+									aria-pressed={selectedSpecies === species}
+									className={`relative mt-2 flex cursor-grab touch-none flex-col rounded-md border-2 bg-panel px-3 py-2 text-left active:cursor-grabbing ${selectedSpecies === species ? 'ring-2 ring-ember ring-offset-2 ring-offset-ink' : ''}`}
+									style={{ borderColor: SPECIES_COLOR[species] }}
+								>
+									<span className="font-display text-lg font-semibold" style={{ color: SPECIES_COLOR[species] }}>
+										{getSpeciesName(species)}
+									</span>
+									{player?.subfactions[species] && (
+										<span className="text-xs text-ash">{getSubfactionName(player.subfactions[species] ?? '')}</span>
+									)}
+								</motion.button>
+							)}
+						</div>
 					)
 				})}
 			</div>
@@ -191,7 +227,15 @@ export const Setup = ({
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
 	const [detailDefId, setDetailDefId] = useState<string | null>(null)
 	const [inspected, setInspected] = useState<SpeciesId>(view.players[view.viewer]?.species[0] ?? 'indentured')
+	const [isHowToPlayOpen, setHowToPlayOpen] = useState(false)
 	const getOwnerOfSpecies = (species: SpeciesId) => view.players.findIndex((player) => player.species.includes(species))
+	const getChosenSubfactionForSpecies = (species: SpeciesId) =>
+		view.players[getOwnerOfSpecies(species)]?.subfactions[species]
+	const listedSpecies =
+		view.phase === 'banners' ? SPECIES.filter((species) => getOwnerOfSpecies(species.id) !== -1) : SPECIES
+	const inspectedSpecies = listedSpecies.some((species) => species.id === inspected)
+		? inspected
+		: (listedSpecies[0]?.id ?? inspected)
 	const pending = view.pending
 	const myPrompt = pending?.forViewer ? pending.prompt : null
 
@@ -202,14 +246,19 @@ export const Setup = ({
 	}
 	const draftIndex =
 		myPrompt === 'draftSpecies'
-			? (pending?.options.findIndex((option) => option.kind === 'species' && option.species === inspected) ?? -1)
+			? (pending?.options.findIndex((option) => option.kind === 'species' && option.species === inspectedSpecies) ?? -1)
 			: -1
 
 	return (
 		<main className="flex flex-col gap-5 px-3 py-6 md:px-8 lg:px-12">
 			<header className="flex flex-wrap items-baseline justify-between gap-2">
 				<h1 className="font-display text-5xl font-extrabold tracking-wide">{PHASE_TITLE[view.phase] ?? 'Setup'}</h1>
-				<span className="text-sm text-ash">Room {snapshot.code}</span>
+				<span className="flex gap-4 text-sm text-ash">
+					<button type="button" onClick={() => setHowToPlayOpen(true)} className="hover:text-bone">
+						How to play
+					</button>
+					Room {snapshot.code}
+				</span>
 			</header>
 
 			{pending && !pending.forViewer && (
@@ -246,10 +295,10 @@ export const Setup = ({
 
 			<div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
 				<nav className="grid grid-cols-2 gap-1.5 self-start sm:grid-cols-3 lg:grid-cols-1" aria-label="Species">
-					{SPECIES.map((species) => {
+					{listedSpecies.map((species) => {
 						const owner = getOwnerOfSpecies(species.id)
-						const chosenSubfaction = owner === -1 ? undefined : view.players[owner]?.subfactions[species.id]
-						const isInspected = inspected === species.id
+						const chosenSubfaction = getChosenSubfactionForSpecies(species.id)
+						const isInspected = inspectedSpecies === species.id
 						return (
 							<button
 								key={species.id}
@@ -275,7 +324,8 @@ export const Setup = ({
 				</nav>
 				<SpeciesDetail
 					onOpenDetail={setDetailDefId}
-					species={inspected}
+					species={inspectedSpecies}
+					chosenSubfaction={getChosenSubfactionForSpecies(inspectedSpecies)}
 					onDraft={draftIndex === -1 ? null : () => connection.sendMove([draftIndex])}
 				/>
 			</div>
@@ -294,6 +344,7 @@ export const Setup = ({
 				</section>
 			)}
 			{detailDefId && <CardDetail defId={detailDefId} onClose={() => setDetailDefId(null)} />}
+			{isHowToPlayOpen && <HowToPlay onClose={() => setHowToPlayOpen(false)} />}
 		</main>
 	)
 }

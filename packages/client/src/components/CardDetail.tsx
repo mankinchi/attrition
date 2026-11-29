@@ -1,8 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { getKeywordsForCard } from '../cards.ts'
 import { Card } from './Card.tsx'
+import { Breakdown, type ValueBreakdown } from './ValueTip.tsx'
 
-export const CardDetail = ({ defId, onClose }: { defId: string; onClose: () => void }) => {
+export const CardDetail = ({
+	defId,
+	breakdown,
+	onClose,
+}: {
+	defId: string
+	breakdown?: ValueBreakdown
+	onClose: () => void
+}) => {
 	const keywords = getKeywordsForCard(defId)
 	const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -34,16 +43,22 @@ export const CardDetail = ({ defId, onClose }: { defId: string; onClose: () => v
 				className="m-auto flex flex-col items-center gap-3 md:flex-row md:items-start"
 				onClick={(event) => event.stopPropagation()}
 			>
-				<Card defId={defId} size="lg" />
-				{keywords.length > 0 && (
-					<ul className="flex w-72 flex-col gap-2 md:w-60">
+				<Card defId={defId} value={breakdown?.total} size="lg" />
+				{(breakdown || keywords.length > 0) && (
+					<div className="flex w-72 flex-col gap-2 md:w-60">
+						{breakdown && (
+							<div className="rounded-lg border border-line bg-panel p-3">
+								<p className="mb-2 font-display text-lg font-semibold tracking-wide text-ember">Value</p>
+								<Breakdown breakdown={breakdown} />
+							</div>
+						)}
 						{keywords.map((keyword) => (
-							<li key={keyword.name} className="rounded-lg border border-line bg-panel p-3">
+							<div key={keyword.name} className="rounded-lg border border-line bg-panel p-3">
 								<p className="font-display text-lg font-semibold tracking-wide text-ember">{keyword.name}</p>
 								<p className="text-sm leading-snug text-bone">{keyword.reminder}</p>
-							</li>
+							</div>
 						))}
-					</ul>
+					</div>
 				)}
 			</div>
 			<button

@@ -1,4 +1,4 @@
-import type { getEventsForViewer, getView, PlayerId } from '@attrition/engine'
+import type { getEventsForViewer, getView, PlayerId, SetupMode } from '@attrition/engine'
 
 export const NAME_LIMIT = 24
 export const CODE_LENGTH = 5
@@ -24,7 +24,7 @@ export type AckResult<T> = { ok: true; value: T } | { ok: false; error: string }
 type Ack<T> = (result: AckResult<T>) => void
 
 export type ClientToServer = {
-	'room:create': (request: { name: string; difficulty: Difficulty | null }, ack: Ack<Joined>) => void
+	'room:create': (request: { name: string; difficulty: Difficulty | null; setup: SetupMode }, ack: Ack<Joined>) => void
 	'room:join': (request: { code: string; name: string }, ack: Ack<Joined>) => void
 	'room:resume': (request: { code: string; token: string }, ack: Ack<Joined>) => void
 	'room:leave': (request: Record<string, never>, ack: Ack<null>) => void

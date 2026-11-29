@@ -17,17 +17,7 @@ import {
 import { FACE_DOWN_VALUE, LANE_THRESHOLD } from './data/rules.ts'
 import type { Condition, EffectContext, GameState, LaneIndex, PlayerId, SpeciesId, ValueCount } from './types.ts'
 
-const getFaceDownBase = (state: GameState, location: FieldLocation, abilities: ActiveAbility[]) => {
-	const rule = getRuleForLane(state, location.lane)
-	const candidates = [FACE_DOWN_VALUE]
-	if (rule.kind === 'faceDownWorth') candidates.push(rule.value)
-	for (const { location: owner, ability } of abilities) {
-		if (ability.kind !== 'faceDownWorth' || owner.side !== location.side) continue
-		if (ability.lane === 'this' && owner.lane !== location.lane) continue
-		candidates.push(ability.value)
-	}
-	return Math.max(...candidates)
-}
+export type ValuePart = { amount: number; source: 'base' | 'battlefield' | FieldLocation }
 
 const countFaceUpOfSpecies = (state: GameState, side: PlayerId, species: SpeciesId) =>
 	listFieldCards(state).filter(
@@ -75,11 +65,31 @@ export const isConditionMet = (state: GameState, condition: Condition, ctx: Effe
 	return condition.kind === 'aheadInLane' ? ahead : !ahead
 }
 
-const getValueWith = (state: GameState, location: FieldLocation, abilities: ActiveAbility[]): number => {
-	let value = location.card.faceUp ? getDef(state, location.uid).value : getFaceDownBase(state, location, abilities)
+const getValueWith = (
+	state: GameState,
+	location: FieldLocation,
+	abilities: ActiveAbility[],
+	parts?: ValuePart[],
+): number => {
+	let value = 0
+	const add = (amount: number, source: ValuePart['source']) => {
+		value += amount
+		if (amount !== 0 || source === 'base') parts?.push({ amount, source })
+	}
 	const rule = getRuleForLane(state, location.lane)
-	if (rule.kind === 'uncoveredBonus' && isUncovered(state, location)) value += rule.amount
+	if (location.card.faceUp) add(getDef(state, location.uid).value, 'base')
+	else {
+		add(FACE_DOWN_VALUE, 'base')
+		if (rule.kind === 'faceDownBonus') add(rule.amount, 'battlefield')
+	}
+	if (rule.kind === 'uncoveredBonus' && isUncovered(state, location)) add(rule.amount, 'battlefield')
 	for (const { location: owner, ability } of abilities) {
+		if (ability.kind === 'faceDownBonus') {
+			if (location.card.faceUp || owner.side !== location.side) continue
+			if (ability.lane === 'this' && owner.lane !== location.lane) continue
+			add(ability.amount, owner)
+			continue
+		}
 		if (ability.kind !== 'modifyValue') continue
 		if (ability.applies === 'self') {
 			if (owner.uid !== location.uid) continue
@@ -93,24 +103,29 @@ const getValueWith = (state: GameState, location: FieldLocation, abilities: Acti
 		}
 		if (ability.condition && !isConditionMet(state, ability.condition, getContextForLocation(owner))) continue
 		const { amount } = ability
-		if (typeof amount === 'number') value += amount
-		else if (amount.per === 'cardsUnderSelf') value += amount.amount * owner.index
+		if (typeof amount === 'number') add(amount, owner)
+		else if (amount.per === 'cardsUnderSelf') add(amount.amount * owner.index, owner)
 		else if (amount.per === 'opposingUncoveredPrinted') {
 			const top = getStack(state, owner.lane, getOpponent(owner.side)).at(-1)
-			if (top?.faceUp) value += getDef(state, top.uid).value
-		} else value += Math.floor(getCountForValueAmount(state, amount.per, owner) / amount.every) * amount.amount
+			if (top?.faceUp) add(getDef(state, top.uid).value, owner)
+		} else add(Math.floor(getCountForValueAmount(state, amount.per, owner) / amount.every) * amount.amount, owner)
 	}
 	return Math.max(0, value)
 }
 
-export const getCardValue = (state: GameState, location: FieldLocation) =>
-	getValueWith(state, location, listActiveAbilities(state))
+export const getCardValue = (
+	state: GameState,
+	location: FieldLocation,
+	abilities = listActiveAbilities(state),
+	parts?: ValuePart[],
+) => getValueWith(state, location, abilities, parts)
 
 export const getLaneTotal = (
 	state: GameState,
 	lane: LaneIndex,
 	side: PlayerId,
 	abilities = listActiveAbilities(state),
+	parts?: ValuePart[],
 ) => {
 	const stack = getStack(state, lane, side)
 	let total = 0
@@ -125,7 +140,9 @@ export const getLaneTotal = (
 				: ability.count === 'ownSpeciesFaceUp'
 					? countFaceUpOfSpecies(state, side, getDef(state, owner.uid).species)
 					: listFieldCards(state).filter((other) => other.lane === lane && !other.card.faceUp).length
-		total += Math.floor(count / ability.every) * ability.amount
+		const amount = Math.floor(count / ability.every) * ability.amount
+		total += amount
+		if (amount !== 0) parts?.push({ amount, source: owner })
 	}
 	return Math.max(0, total)
 }
@@ -150,7 +167,7 @@ export const isQualifyingLane = (
 ) => {
 	const own = totals[lane]?.[side] ?? 0
 	const theirs = totals[lane]?.[getOpponent(side)] ?? 0
-	return own >= getThreshold(state, lane) && (own > theirs || (own === theirs && side !== state.firstPlayer))
+	return own >= getThreshold(state, lane) && own > theirs
 }
 
 export const getQualifyingLanes = (state: GameState, side: PlayerId) => {

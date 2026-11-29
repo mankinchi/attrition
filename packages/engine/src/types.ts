@@ -102,7 +102,7 @@ export type GameEventTrigger =
 
 export type Ability =
 	| { kind: 'modifyValue'; applies: 'self' | CardFilter; amount: ValueAmount; condition?: Condition }
-	| { kind: 'faceDownWorth'; value: number; lane: 'this' | 'any' }
+	| { kind: 'faceDownBonus'; amount: number; lane: 'this' | 'any' }
 	| { kind: 'laneTotal'; count: LaneTotalCount; every: number; amount: number }
 	| { kind: 'protect'; applies: 'self' | 'ownCoveredInLane' }
 	| { kind: 'forbidOpposingFaceDown' }
@@ -133,7 +133,7 @@ export type BattlefieldRule =
 	| { kind: 'noPresence' }
 	| { kind: 'uncoveredBonus'; amount: number }
 	| { kind: 'winnerDraws'; count: number }
-	| { kind: 'faceDownWorth'; value: number }
+	| { kind: 'faceDownBonus'; amount: number }
 	| { kind: 'leaderSeesHand' }
 	| { kind: 'noFaceDown' }
 

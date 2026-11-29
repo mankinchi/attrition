@@ -76,7 +76,7 @@ const scoreActions = (state: GameState, mover: PlayerId) => {
 
 type Decision = { turn: number; player: PlayerId; chosen: string; best: string; botAgrees: boolean; regret: number }
 
-let state = createGame({ seed: log.seed, alwaysAsk: log.alwaysAsk })
+let state = createGame({ seed: log.seed, setup: log.setup, alwaysAsk: log.alwaysAsk })
 const decisions: Decision[] = []
 for (const move of log.moves) {
 	const isHumanMain =

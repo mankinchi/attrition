@@ -8,14 +8,17 @@ export const Modal = ({ title, onClose, children }: ModalProps) => {
 	useEffect(() => {
 		const opener = document.activeElement
 		closeRef.current?.focus()
+		return () => {
+			if (opener instanceof HTMLElement) opener.focus()
+		}
+	}, [])
+
+	useEffect(() => {
 		const closeOnEscape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') onClose?.()
 		}
 		window.addEventListener('keydown', closeOnEscape)
-		return () => {
-			window.removeEventListener('keydown', closeOnEscape)
-			if (opener instanceof HTMLElement) opener.focus()
-		}
+		return () => window.removeEventListener('keydown', closeOnEscape)
 	}, [onClose])
 
 	return (

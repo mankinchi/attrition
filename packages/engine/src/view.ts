@@ -1,6 +1,15 @@
-import { findOnField, getOpponent, isSlotActive, isUncovered, LANES, listFieldCards, getDef } from './board.ts'
+import {
+	findOnField,
+	getDef,
+	getOpponent,
+	isSlotActive,
+	isUncovered,
+	LANES,
+	listActiveAbilities,
+	listFieldCards,
+} from './board.ts'
 import type { GameEvent, GameState, Option, PlayerId } from './types.ts'
-import { getCardValue, getLaneTotal, getThreshold } from './values.ts'
+import { getCardValue, getLaneTotal, getThreshold, type ValuePart } from './values.ts'
 
 const isVisibleTo = (state: GameState, uid: string, viewer: PlayerId) => {
 	const owner = state.cards[uid]?.owner
@@ -27,8 +36,14 @@ const canSeeTopOfDeck = (state: GameState, viewer: PlayerId) =>
 			getDef(state, location.uid).presence?.some((ability) => ability.kind === 'seeTopOfDeck'),
 	)
 
+const describePart = (state: GameState, { amount, source }: ValuePart) =>
+	typeof source === 'string'
+		? { amount, source }
+		: { amount, source: 'card' as const, defId: state.cards[source.uid]?.defId ?? '', side: source.side }
+
 export const getView = (state: GameState, viewer: PlayerId) => {
 	const opponent = getOpponent(viewer)
+	const abilities = listActiveAbilities(state)
 	const hideSubfactions = state.phase === 'draft' || state.phase === 'subfactions'
 	const hideBanners = hideSubfactions || state.phase === 'banners'
 	const pending = state.pending
@@ -53,23 +68,32 @@ export const getView = (state: GameState, viewer: PlayerId) => {
 				marks: player.marks,
 			}
 		}),
-		lanes: LANES.filter((lane) => state.lanes[lane]).map((lane) => ({
-			battlefield: state.lanes[lane]?.battlefield,
-			threshold: getThreshold(state, lane),
-			totals: [getLaneTotal(state, lane, 0), getLaneTotal(state, lane, 1)],
-			stacks: ([0, 1] as const).map((side) =>
-				(state.lanes[lane]?.stacks[side] ?? []).map((card, index) => {
-					const location = { uid: card.uid, side, lane, index, card }
-					const visible = card.faceUp || side === viewer
-					return {
-						...(visible ? { uid: card.uid, defId: state.cards[card.uid]?.defId } : {}),
-						faceUp: card.faceUp,
-						covered: !isUncovered(state, location),
-						value: getCardValue(state, location),
-					}
-				}),
-			),
-		})),
+		lanes: LANES.filter((lane) => state.lanes[lane]).map((lane) => {
+			const laneParts: [ValuePart[], ValuePart[]] = [[], []]
+			return {
+				battlefield: state.lanes[lane]?.battlefield,
+				threshold: getThreshold(state, lane),
+				totals: [
+					getLaneTotal(state, lane, 0, abilities, laneParts[0]),
+					getLaneTotal(state, lane, 1, abilities, laneParts[1]),
+				],
+				laneParts: laneParts.map((parts) => parts.map((part) => describePart(state, part))),
+				stacks: ([0, 1] as const).map((side) =>
+					(state.lanes[lane]?.stacks[side] ?? []).map((card, index) => {
+						const location = { uid: card.uid, side, lane, index, card }
+						const visible = card.faceUp || side === viewer
+						const parts: ValuePart[] = []
+						return {
+							...(visible ? { uid: card.uid, defId: state.cards[card.uid]?.defId } : {}),
+							faceUp: card.faceUp,
+							covered: !isUncovered(state, location),
+							value: getCardValue(state, location, abilities, parts),
+							parts: parts.map((part) => describePart(state, part)),
+						}
+					}),
+				),
+			}
+		}),
 		topOfDeck:
 			canSeeTopOfDeck(state, viewer) && state.players[viewer].deck.length > 0
 				? state.cards[state.players[viewer].deck.at(-1) ?? '']?.defId

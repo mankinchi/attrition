@@ -9,8 +9,10 @@ import { Card, CardBack } from './Card.tsx'
 import { Modal } from './Modal.tsx'
 import { CardDetail } from './CardDetail.tsx'
 import { Hand } from './Hand.tsx'
+import { HowToPlay } from './HowToPlay.tsx'
 import { Lane, type PlayPreview } from './Lane.tsx'
 import { PromptBar } from './PromptBar.tsx'
+import type { ValueBreakdown } from './ValueTip.tsx'
 
 type TableProps = { snapshot: Snapshot; view: View; connection: ConnectionApi }
 
@@ -26,12 +28,14 @@ const PlayerBar = ({
 	side,
 	action,
 	onLeave,
+	onOpenHowToPlay,
 }: {
 	snapshot: Snapshot
 	view: View
 	side: PlayerId
 	action?: ReactNode
 	onLeave?: () => void
+	onOpenHowToPlay?: () => void
 }) => {
 	const player = view.players[side]
 	const seat = snapshot.seats[side]
@@ -79,10 +83,19 @@ const PlayerBar = ({
 					</span>
 				))}
 			</span>
-			{onLeave && (
-				<button type="button" onClick={onLeave} className="ml-auto text-xs text-ash hover:text-bone">
-					Leave game
-				</button>
+			{(onOpenHowToPlay || onLeave) && (
+				<span className="ml-auto flex gap-3 text-xs text-ash">
+					{onOpenHowToPlay && (
+						<button type="button" onClick={onOpenHowToPlay} className="hover:text-bone">
+							How to play
+						</button>
+					)}
+					{onLeave && (
+						<button type="button" onClick={onLeave} className="hover:text-bone">
+							Leave game
+						</button>
+					)}
+				</span>
 			)}
 		</div>
 	)
@@ -124,10 +137,10 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	const [selected, setSelected] = useState<number[]>([])
 	const [activeUid, setActiveUid] = useState<string | null>(null)
 	const [dragTarget, setDragTarget] = useState<{ uid: string; lane: number | null } | null>(null)
-	const [detailDefId, setDetailDefId] = useState<string | null>(null)
+	const [detail, setDetail] = useState<{ defId: string; breakdown?: ValueBreakdown } | null>(null)
 	const [isHandOpen, setHandOpen] = useState(false)
 	const [playIntent, setPlayIntent] = useState<{ uid: string; lane: number } | null>(null)
-	const [scoreView, setScoreView] = useState<{ lane: number; side: PlayerId } | null>(null)
+	const [isHowToPlayOpen, setHowToPlayOpen] = useState(false)
 	const findLatestLook = () =>
 		connection.log.findLast((entry) => entry.kind === 'look' && entry.player === view.viewer && entry.secret?.cards)
 	const [seenLookId, setSeenLookId] = useState(() => findLatestLook()?.id ?? -1)
@@ -223,7 +236,7 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		targets,
 		selected,
 		onPick: toggle,
-		onOpenDetail: setDetailDefId,
+		onOpenDetail: (defId: string) => setDetail({ defId }),
 		onDrag: (uid: string, lane: number | null) =>
 			setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane })),
 		onDrop: (uid: string, lane: number | null) => {
@@ -246,11 +259,17 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 	)
 
 	return (
-		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_26rem]">
+		<div className="flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_var(--sidebar-w)]">
 			<div className="flex min-h-0 flex-1 flex-col">
-				<PlayerBar snapshot={snapshot} view={view} side={view.opponent} onLeave={connection.leaveRoom} />
+				<PlayerBar
+					snapshot={snapshot}
+					view={view}
+					side={view.opponent}
+					onLeave={connection.leaveRoom}
+					onOpenHowToPlay={() => setHowToPlayOpen(true)}
+				/>
 				{promptBar && (
-					<div className="pointer-events-none fixed inset-x-0 top-14 z-40 flex justify-center px-2 lg:right-[26rem]">
+					<div className="pointer-events-none fixed inset-x-0 top-14 z-40 flex justify-center px-2 lg:right-(--sidebar-w)">
 						<div className="pointer-events-auto">{promptBar}</div>
 					</div>
 				)}
@@ -268,9 +287,8 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 								dragPreview={getDragPreviewForLane(lane)}
 								canChoosePlay={getPlayChoicesForLane(lane) !== null}
 								onChoosePlay={() => activeUid && setPlayIntent({ uid: activeUid, lane })}
-								onShowScore={(side) => setScoreView({ lane, side })}
 								onPick={toggle}
-								onOpenDetail={setDetailDefId}
+								onOpenDetail={(defId, breakdown) => setDetail({ defId, breakdown })}
 							/>
 						))}
 					</div>
@@ -321,7 +339,8 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 				</div>
 			)}
 
-			{detailDefId && <CardDetail defId={detailDefId} onClose={() => setDetailDefId(null)} />}
+			{detail && <CardDetail defId={detail.defId} breakdown={detail.breakdown} onClose={() => setDetail(null)} />}
+			{isHowToPlayOpen && <HowToPlay onClose={() => setHowToPlayOpen(false)} />}
 
 			{playIntent && getPlayChoices(playIntent.uid, playIntent.lane) && (
 				<Modal
@@ -344,57 +363,6 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 							)
 						})}
 					</div>
-				</Modal>
-			)}
-
-			{scoreView && (
-				<Modal
-					title={`${scoreView.side === view.viewer ? 'Your' : 'Their'} score in ${getBattlefieldInfo(view.lanes[scoreView.lane]?.battlefield ?? '').name}`}
-					onClose={() => setScoreView(null)}
-				>
-					<ul className="flex flex-col gap-1 text-sm">
-						{(view.lanes[scoreView.lane]?.stacks[scoreView.side] ?? []).map((card, index) => {
-							const printed = card.faceUp && card.defId ? getCardInfo(card.defId).card.value : null
-							const change = printed === null ? 0 : (card.value ?? 0) - printed
-							return (
-								<li key={card.uid ?? index} className="flex items-baseline justify-between gap-6">
-									<span>
-										{card.faceUp && card.defId ? getCardInfo(card.defId).card.name : 'Face-down card'}
-										<span className="text-ash">
-											{printed === null
-												? ' (face-down base)'
-												: change === 0
-													? ` (printed ${printed})`
-													: ` (printed ${printed}, ${change > 0 ? '+' : ''}${change} from effects)`}
-										</span>
-									</span>
-									<span className="font-display text-lg font-extrabold tabular-nums">{card.value ?? 0}</span>
-								</li>
-							)
-						})}
-						{(() => {
-							const laneView = view.lanes[scoreView.lane]
-							const total = laneView?.totals[scoreView.side] ?? 0
-							const sum = (laneView?.stacks[scoreView.side] ?? []).reduce((acc, card) => acc + (card.value ?? 0), 0)
-							return (
-								<>
-									{total !== sum && (
-										<li className="flex items-baseline justify-between gap-6 text-ash">
-											<span>Battlefield-wide bonus</span>
-											<span className="font-display text-lg font-extrabold tabular-nums">
-												{total - sum > 0 ? '+' : ''}
-												{total - sum}
-											</span>
-										</li>
-									)}
-									<li className="mt-1 flex items-baseline justify-between gap-6 border-t border-line pt-1 font-semibold">
-										<span>Total</span>
-										<span className="font-display text-2xl font-extrabold tabular-nums">{total}</span>
-									</li>
-								</>
-							)
-						})()}
-					</ul>
 				</Modal>
 			)}
 

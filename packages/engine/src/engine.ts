@@ -379,9 +379,27 @@ export const continueGame = (state: GameState) => {
 	}
 }
 
-type GameConfig = { seed: number; loadout?: Loadout; alwaysAsk?: [boolean, boolean] }
+export const SETUP_MODES = ['draft', 'randomSpecies', 'randomAll'] as const
+export type SetupMode = (typeof SETUP_MODES)[number]
 
-export const createGame = ({ seed, loadout, alwaysAsk = [false, false] }: GameConfig) => {
+type GameConfig = { seed: number; loadout?: Loadout; setup?: SetupMode; alwaysAsk?: [boolean, boolean] }
+
+const SPECIES_PER_PLAYER = DRAFT_ORDER.length / 2
+
+const assignRandomSpecies = (state: GameState, withSubfactions: boolean) => {
+	const pool = [...SPECIES]
+	shuffleInPlace(state, pool)
+	const { firstDrafter } = state.draft
+	pool.slice(0, SPECIES_PER_PLAYER * 2).forEach(({ id, subfactions }, index) => {
+		const player = index < SPECIES_PER_PLAYER ? firstDrafter : getOpponent(firstDrafter)
+		state.players[player].species.push(id)
+		state.events.push({ kind: 'draftPick', player, data: { species: id } })
+		if (withSubfactions)
+			state.players[player].subfactions[id] = subfactions[randomInt(state, 0, subfactions.length - 1)]
+	})
+}
+
+export const createGame = ({ seed, loadout, setup = 'draft', alwaysAsk = [false, false] }: GameConfig) => {
 	const state: GameState = {
 		rng: seedRng(seed),
 		phase: 'draft',
@@ -417,15 +435,20 @@ export const createGame = ({ seed, loadout, alwaysAsk = [false, false] }: GameCo
 		const second = getOpponent(firstDrafter)
 		state.draft = { pickIndex: 0, firstDrafter }
 		state.firstPlayer = second
-		state.steps = [
-			{ kind: 'draftPick' },
-			{ kind: 'chooseSubfactions', player: firstDrafter },
-			{ kind: 'chooseSubfactions', player: second },
+		if (setup === 'draft') state.steps.push({ kind: 'draftPick' })
+		else assignRandomSpecies(state, setup === 'randomAll')
+		if (setup !== 'randomAll') {
+			state.steps.push(
+				{ kind: 'chooseSubfactions', player: firstDrafter },
+				{ kind: 'chooseSubfactions', player: second },
+			)
+		}
+		state.steps.push(
 			{ kind: 'revealBattlefields' },
 			{ kind: 'assignBanners', player: firstDrafter },
 			{ kind: 'assignBanners', player: second },
 			{ kind: 'deal' },
-		]
+		)
 	}
 	continueGame(state)
 	return state

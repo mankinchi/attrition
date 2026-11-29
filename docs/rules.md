@@ -19,6 +19,8 @@ Mark all 3 lanes. You mark a lane by winning it.
 4. Both of you secretly put one of your species in each lane as its **Banner**, then reveal.
 5. Shuffle and draw 5. The second drafter goes first.
 
+In the lobby you can skip the draft: **Random species** deals species at random, and **Random all** deals sub-factions at random too.
+
 ## 🃏 Reading a card
 Every card has a **value** (0–6) and up to three effects. Cards in a stack overlap, so a buried card's top line stays visible:
 - **Presence (top):** always on while the card is face-up, even when buried under other cards.
@@ -30,7 +32,7 @@ Face-down cards are worth 2 and do nothing. Only you know what yours are.
 The simple rule: **if a card's middle goes from hidden to visible, it fires.** A buried card that gets flipped face-up doesn't fire yet. It waits until it's on top.
 
 ## 🔄 Your turn
-1. **Check lanes.** If any lane has your total at 10 or more and higher than your opponent's, you win one of them (your pick). If you took the second turn of the game, a tie at 10 or more is enough. **That's your whole turn**: no other effects, no play. Discard down to 5 and pass.
+1. **Check lanes.** If any lane has your total at 10 or more and higher than your opponent's, you win one of them (your pick). **That's your whole turn**: no other effects, no play. Discard down to 5 and pass.
 2. Otherwise, **start-of-turn effects** happen.
 3. **Do one thing:**
    - **Play** a card on top of one of your stacks. Face-up only in a lane carrying that card's species. Face-down anywhere.

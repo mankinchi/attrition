@@ -194,8 +194,8 @@ export const describeAbility = (ability: Ability): string => {
 			}
 			return `${capitalise(describeFilter(ability.applies, true))} get ${sign}${condition}.`
 		}
-		case 'faceDownWorth':
-			return `Your face-down cards${ability.lane === 'this' ? ' in this lane' : ''} are worth ${ability.value}.`
+		case 'faceDownBonus':
+			return `Your face-down cards${ability.lane === 'this' ? ' in this lane' : ''} get +${ability.amount}.`
 		case 'laneTotal': {
 			const [noun, place] = {
 				ownStackCards: ['card', 'in your stack here'],
@@ -254,8 +254,8 @@ export const describeBattlefield = (rule: BattlefieldRule) => {
 			return `Each player’s uncovered card here gets +${rule.amount}.`
 		case 'winnerDraws':
 			return `Whoever wins this lane draws ${rule.count}.`
-		case 'faceDownWorth':
-			return `Face-down cards here are worth ${rule.value}.`
+		case 'faceDownBonus':
+			return `Face-down cards here get +${rule.amount}.`
 		case 'leaderSeesHand':
 			return 'Start of each turn: if the active player leads here, they look at their opponent’s hand.'
 		case 'noFaceDown':

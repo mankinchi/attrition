@@ -95,6 +95,8 @@ Face-down cards have no active slots.
 5. **Shuffle and draw.** Each player shuffles their deck and draws 5 **[tune]**. There is no mulligan **[tune]**.
 6. **First turn.** The player who drafted second takes the first turn and is the **first player** for the rest of the game. The other player is the **second player**.
 
+The room picks a setup mode. **Random species** replaces step 1: the first drafter is still picked at random, and each player is dealt 3 random species. **Random all** also replaces step 2 with a random sub-faction for each species.
+
 Decklists are public after step 2. Scrap piles are public at all times. Hands, deck order and face-down cards are hidden (§11).
 
 ## 5. 🔄 Turn structure
@@ -102,7 +104,6 @@ Decklists are public after step 2. Scrap piles are public at all times. Hands, d
 ### 5.1 Lane check
 At the very start of the active player's turn, before anything else:
 - A lane **qualifies** if the active player's total there is at least the lane's threshold (10 **[tune]**, changed by battlefields) **and** strictly higher than the opponent's total.
-- On the second player's turn, a total **equal** to the opponent's also qualifies, as long as it reaches the threshold.
 - If one or more lanes qualify, the active player must win **exactly one** of them, choosing which (§8).
 - Winning a lane **is the whole turn**. Then:
   1. Event effects from winning and from the clear still happen ("whenever you win a lane", "whoever wins this lane", "when this card's lane is cleared", "whenever a lane is cleared").
@@ -129,7 +130,7 @@ There is no draw at the start of a turn. Drawing only comes from Resupply and ef
 
 ### 6.1 Base value
 - **Face-up:** the printed value.
-- **Face-down:** 2 **[tune]**. "Worth N" effects (e.g. "your face-down cards are worth 3") replace that base. When several apply, use the highest.
+- **Face-down:** 2 **[tune]**. Face-down bonuses (e.g. "your face-down cards get +1") are modifiers and stack.
 
 ### 6.2 Modifiers
 - Modifiers add to or subtract from a card's value. Value never goes below 0.

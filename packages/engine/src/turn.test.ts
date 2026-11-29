@@ -50,20 +50,11 @@ describe('applyAction', () => {
 			expect(beginTurn(state, 0).players[0].marks).toStrictEqual([false, false, false])
 		})
 
-		it('claims a lane at 10 that ties the opponent on the second player’s turn', () => {
+		it('skips a lane at 10 that ties the opponent on the second player’s turn', () => {
 			expect.hasAssertions()
 			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
 			addFaceDownCards(state, 0, 0, 5)
 			addFaceDownCards(state, 1, 0, 5)
-
-			expect(choose(beginTurn(state, 1), isLane(0)).players[1].marks).toStrictEqual([true, false, false])
-		})
-
-		it('skips a lane at 8 that ties the opponent on the second player’s turn', () => {
-			expect.hasAssertions()
-			const state = createTestGame(['BF-01', 'BF-01', 'BF-01'])
-			addFaceDownCards(state, 0, 0, 4)
-			addFaceDownCards(state, 1, 0, 4)
 
 			expect(beginTurn(state, 1).players[1].marks).toStrictEqual([false, false, false])
 		})

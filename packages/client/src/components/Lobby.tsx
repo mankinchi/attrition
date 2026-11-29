@@ -1,11 +1,19 @@
+import type { SetupMode } from '@attrition/engine'
 import { CODE_LENGTH, type Difficulty, NAME_LIMIT } from '@attrition/server/protocol'
 import { useState } from 'react'
 import type { ConnectionApi } from '../connection.ts'
+import { HowToPlay } from './HowToPlay.tsx'
 
 const DIFFICULTIES: { id: Difficulty; label: string; hint: string }[] = [
 	{ id: 'easy', label: 'Easy', hint: 'Plays the best move it sees right now' },
 	{ id: 'normal', label: 'Normal', hint: 'Weights tuned by thousands of games' },
 	{ id: 'hard', label: 'Hard', hint: 'Searches ahead; thinks for about a second' },
+]
+
+const SETUPS: { id: SetupMode; label: string; hint: string }[] = [
+	{ id: 'draft', label: 'Draft', hint: 'Take turns drafting species, then choose sub-factions' },
+	{ id: 'randomSpecies', label: 'Random species', hint: 'Species are dealt at random; you still choose sub-factions' },
+	{ id: 'randomAll', label: 'Random all', hint: 'Species and sub-factions are dealt at random' },
 ]
 
 const BUTTON = 'rounded-md px-4 py-2 font-semibold transition disabled:opacity-40'
@@ -14,12 +22,21 @@ export const Lobby = ({ connection }: { connection: ConnectionApi }) => {
 	const [name, setName] = useState('')
 	const [code, setCode] = useState('')
 	const [difficulty, setDifficulty] = useState<Difficulty>('normal')
+	const [setup, setSetup] = useState<SetupMode>('draft')
+	const [isHowToPlayOpen, setHowToPlayOpen] = useState(false)
 
 	return (
 		<main className="mx-auto flex w-full flex-col gap-8 px-4 py-12 sm:w-128">
-			<header className="flex flex-col gap-2 text-center">
+			<header className="flex flex-col items-center gap-2 text-center">
 				<h1 className="font-display text-5xl font-bold tracking-widest text-bone">ATTRITION</h1>
 				<p className="text-ash">Three lanes. One dying world. Hold the line.</p>
+				<button
+					type="button"
+					className="text-sm text-ember underline-offset-4 hover:underline"
+					onClick={() => setHowToPlayOpen(true)}
+				>
+					How to play
+				</button>
 			</header>
 
 			<label className="flex flex-col gap-1">
@@ -34,13 +51,32 @@ export const Lobby = ({ connection }: { connection: ConnectionApi }) => {
 				/>
 			</label>
 
+			<div className="flex flex-col gap-1">
+				<span className="text-sm text-ash">Species setup</span>
+				<div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Species setup">
+					{SETUPS.map((option) => (
+						<button
+							key={option.id}
+							type="button"
+							role="radio"
+							aria-checked={setup === option.id}
+							onClick={() => setSetup(option.id)}
+							className={`rounded-md border px-2 py-2 text-sm ${setup === option.id ? 'border-ember text-ember' : 'border-line text-ash'}`}
+						>
+							{option.label}
+						</button>
+					))}
+				</div>
+				<p className="text-xs text-ash">{SETUPS.find((option) => option.id === setup)?.hint}</p>
+			</div>
+
 			<section className="flex flex-col gap-3 rounded-lg border border-line bg-panel p-5">
 				<h2 className="font-display text-lg">Play a friend</h2>
 				<button
 					type="button"
 					className={`${BUTTON} bg-ember text-ink hover:brightness-110`}
 					disabled={!connection.connected}
-					onClick={() => connection.createRoom(name, null)}
+					onClick={() => connection.createRoom(name, null, setup)}
 				>
 					Create a room
 				</button>
@@ -85,7 +121,7 @@ export const Lobby = ({ connection }: { connection: ConnectionApi }) => {
 					type="button"
 					className={`${BUTTON} bg-bone text-ink hover:brightness-110`}
 					disabled={!connection.connected}
-					onClick={() => connection.createRoom(name, difficulty)}
+					onClick={() => connection.createRoom(name, difficulty, setup)}
 				>
 					Start a game against the AI
 				</button>
@@ -93,6 +129,7 @@ export const Lobby = ({ connection }: { connection: ConnectionApi }) => {
 
 			{!connection.connected && <p className="text-center text-sm text-ash">Connecting to the server…</p>}
 			{connection.error && <p className="text-center text-sm text-blood">{connection.error}</p>}
+			{isHowToPlayOpen && <HowToPlay onClose={() => setHowToPlayOpen(false)} />}
 		</main>
 	)
 }

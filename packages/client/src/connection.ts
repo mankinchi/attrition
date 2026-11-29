@@ -1,3 +1,4 @@
+import type { SetupMode } from '@attrition/engine'
 import type {
 	AckResult,
 	ClientToServer,
@@ -108,9 +109,9 @@ export const useConnection = () => {
 		}
 	}
 
-	const createRoom = useCallback((name: string, difficulty: Difficulty | null) => {
+	const createRoom = useCallback((name: string, difficulty: Difficulty | null, setup: SetupMode) => {
 		resetGame()
-		socketRef.current?.emit('room:create', { name, difficulty }, handleJoined)
+		socketRef.current?.emit('room:create', { name, difficulty, setup }, handleJoined)
 	}, [])
 
 	const joinRoom = useCallback((code: string, name: string) => {

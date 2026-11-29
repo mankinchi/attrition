@@ -45,9 +45,14 @@
 	--board-text: 11px;
 	--hand-card-w: 11rem;
 	--hand-text: 11px;
+	--sidebar-w: 30rem;
 }
 
 :root {
+	@variant max-xl {
+		--sidebar-w: 26rem;
+	}
+
 	@variant max-lg {
 		--hand-card-w: 9.5rem;
 		--hand-text: 9px;
