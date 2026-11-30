@@ -163,8 +163,10 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		setActiveUid(null)
 	}
 
-	const choosePlayIn = (uid: string, lane: number | null) => {
-		if (lane !== null && getPlayChoices(uid, lane)) setPlayIntent({ uid, lane })
+	const choosePlayIn = (uid: string, lane: number) => {
+		if (!getPlayChoices(uid, lane)) return
+		setHandOpen(false)
+		setPlayIntent({ uid, lane })
 	}
 
 	const toggle = (index: number) => {
@@ -188,14 +190,18 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 		playUids,
 		targets,
 		selected,
+		activePlayUid: isPlayChoice ? activeUid : null,
 		onPick: toggle,
 		onOpenDetail: (defId: string) => setDetail({ defId }),
+		onSelectPlayCard: (uid: string) => {
+			setActiveUid(uid)
+			setHandOpen(false)
+		},
 		onDrag: (uid: string, lane: number | null) =>
 			setDragTarget((current) => (current?.uid === uid && current.lane === lane ? current : { uid, lane })),
 		onDrop: (uid: string, lane: number | null) => {
 			setDragTarget(null)
-			setHandOpen(false)
-			choosePlayIn(uid, lane)
+			if (lane !== null) choosePlayIn(uid, lane)
 		},
 	}
 	const opponentName = snapshot.seats[view.opponent]?.name ?? 'your opponent'
@@ -295,7 +301,9 @@ export const Table = ({ snapshot, view, connection }: TableProps) => {
 				</button>
 			)}
 			{isHandOpen && winner === null && (
-				<div className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-line bg-ink/95 p-3 lg:hidden">
+				<div
+					className={`fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-line bg-ink/95 p-3 transition-opacity lg:hidden ${dragTarget ? 'pointer-events-none opacity-0' : ''}`}
+				>
 					<div className="flex items-center justify-between">
 						<h2 className="font-display text-lg font-semibold tracking-wide">Your hand</h2>
 						<button type="button" onClick={() => setHandOpen(false)} className="text-sm text-ash hover:text-bone">

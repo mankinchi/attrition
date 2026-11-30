@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { type CSSProperties, useState } from 'react'
+import { type CSSProperties, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { findLaneAt, type Point, toClientPoint } from '../drag.ts'
 import type { View } from '../prompts.ts'
@@ -13,8 +13,10 @@ type HandProps = {
 	playUids: Set<string>
 	targets: Map<string, number>
 	selected: number[]
+	activePlayUid: string | null
 	onPick: (optionIndex: number) => void
 	onOpenDetail: (defId: string) => void
+	onSelectPlayCard: (uid: string) => void
 	onDrag: (uid: string, lane: number | null) => void
 	onDrop: (uid: string, lane: number | null) => void
 }
@@ -25,6 +27,8 @@ const getFanTransform = (index: number, count: number) => {
 	return { rotate: offset * 3, y: Math.abs(offset) ** 1.6 * 4 }
 }
 /* oxlint-enable eslint(no-magic-numbers) */
+
+const isUpwardSwipe = (offset: Point) => offset.y < 0 && Math.abs(offset.y) > Math.abs(offset.x)
 
 const findNearestCardUid = (fan: HTMLElement, pointerX: number) => {
 	let nearest: { uid: string; distance: number } | null = null
@@ -42,13 +46,16 @@ export const Hand = ({
 	playUids,
 	targets,
 	selected,
+	activePlayUid,
 	onPick,
 	onOpenDetail,
+	onSelectPlayCard,
 	onDrag,
 	onDrop,
 }: HandProps) => {
 	const [hoveredUid, setHoveredUid] = useState<string | null>(null)
 	const [dragging, setDragging] = useState<{ uid: string; defId: string; point: Point } | null>(null)
+	const draggingUid = useRef<string | null>(null)
 	const isFan = layout === 'fan'
 
 	return (
@@ -72,7 +79,11 @@ export const Hand = ({
 					const optionIndex = targets.get(card.uid)
 					const isDragged = dragging?.uid === card.uid
 					const isRaised = card.uid === hoveredUid || isDragged
-					const press = () => (optionIndex === undefined ? onOpenDetail(defId) : onPick(optionIndex))
+					const press = () => {
+						if (optionIndex !== undefined) onPick(optionIndex)
+						else if (!isFan && playable) onSelectPlayCard(card.uid)
+						else onOpenDetail(defId)
+					}
 					const fanTransform = getFanTransform(index, cards.length)
 					return (
 						<div
@@ -98,18 +109,24 @@ export const Hand = ({
 										: { y: 0, rotate: 0, scale: 1, opacity: isDragged ? 0.4 : 1 }
 								}
 								transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-								onPanStart={(_event, info) => playable && setDragging({ uid: card.uid, defId, point: info.point })}
+								onPanStart={(_event, info) => {
+									if (!playable || (!isFan && !isUpwardSwipe(info.offset))) return
+									draggingUid.current = card.uid
+									setDragging({ uid: card.uid, defId, point: info.point })
+								}}
 								onPan={(_event, info) => {
-									if (!playable) return
+									if (draggingUid.current !== card.uid) return
 									setDragging({ uid: card.uid, defId, point: info.point })
 									onDrag(card.uid, findLaneAt(info.point))
 								}}
-								onPanEnd={(_event, info) => {
-									if (!playable) return
+								onPanEnd={(event, info) => {
+									if (draggingUid.current !== card.uid) return
+									draggingUid.current = null
 									setDragging(null)
-									onDrop(card.uid, findLaneAt(info.point))
+									onDrop(card.uid, event.type === 'pointercancel' ? null : findLaneAt(info.point))
 								}}
 								onTap={(event) => {
+									if (dragging) return
 									if (event.target instanceof Element && event.target.closest('button')) return
 									press()
 								}}
@@ -122,7 +139,10 @@ export const Hand = ({
 							>
 								<Card
 									defId={defId}
-									selected={optionIndex !== undefined && selected.includes(optionIndex)}
+									selected={
+										(!isFan && card.uid === activePlayUid) ||
+										(optionIndex !== undefined && selected.includes(optionIndex))
+									}
 									targetable={playable || optionIndex !== undefined}
 									dimmed={playUids.size > 0 && !playable}
 									onInfo={() => onOpenDetail(defId)}
